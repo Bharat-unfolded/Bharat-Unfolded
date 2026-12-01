@@ -61,8 +61,9 @@ function render(raw){
  panel.innerHTML='<div class="bu-search-results-head"><span>'+label+' · '+results.length+'</span><button class="bu-search-clear" type="button" data-clear>Clear ×</button></div><div class="bu-search-list">'+results.map(d=>'<a class="bu-search-card" href="'+d.href+'"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml([d.city,d.state].filter(Boolean).join(' · '))+'</span></a>').join('')+'</div>';
  panel.querySelector('[data-clear]').addEventListener('click',clear);
 }
-input.addEventListener('input',()=>render(input.value));
-form.addEventListener('submit',e=>{e.preventDefault();render(input.value);});
+input.addEventListener('input',()=>{if(input.value.trim().length>=2)ensureLoaded();render(input.value);});
+form.addEventListener('submit',e=>{e.preventDefault();ensureLoaded();render(input.value);});
 document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!form.contains(e.target))panel.hidden=true;});
-loadAll();
+let loading=false;
+function ensureLoaded(){if(loaded||loading)return;loading=true;loadAll();}
 })();
