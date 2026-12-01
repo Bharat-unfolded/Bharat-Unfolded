@@ -60,5 +60,15 @@
       root.classList.add('map-fallback');
     }
   }
-  loadLocalMap();
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        loadLocalMap();
+      }
+    }, { rootMargin: '500px 0px' });
+    observer.observe(root);
+  } else {
+    loadLocalMap();
+  }
 })();
