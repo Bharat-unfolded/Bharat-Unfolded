@@ -39,7 +39,7 @@
  if(pageNote)footer.before(pageNote);
  function enhanceSearchAndGrids(){
   document.querySelectorAll('input[type="search"]').forEach(input=>{
-   const host=input.closest('form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search');
+   const host=input.closest(' .bu-bihar-tools,form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search,label');
    if(!host||host.querySelector('button'))return;
    const button=document.createElement('button');button.type='button';button.className='bu-search-button';button.textContent='Search ↗';button.setAttribute('aria-label','Search destinations');
    button.addEventListener('click',()=>{
@@ -141,11 +141,11 @@ body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
  const old=[...document.querySelectorAll('input[type="search"]')].filter(i=>!i.closest('.bu-site-header'));
  const form=document.createElement('form');form.className='bu-local-search';form.setAttribute('role','search');form.innerHTML='<input type="search" aria-label="Search destinations" placeholder="Search a place or city…" autocomplete="off"><button type="submit">Search ↗</button><output aria-live="polite"></output>';
  const input=form.querySelector('input'),out=form.querySelector('output');
- const host=old[0]?.closest('form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search');
+ const host=old[0]?.closest(' .bu-bihar-tools,form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search,label');
  if(host&&!host.contains(cards[0]))host.after(form);else if(hero)hero.append(form);else cards[0].parentElement.before(form);
- for(const i of old){const h=i.closest('form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search');if(h&&!h.contains(cards[0])&&!h.contains(form))h.hidden=true;else i.hidden=true;}
- function filter(go){const q=norm(input.value),exact=entries.filter(e=>[e.name,e.en,e.hi].includes(q)),found=!q?entries:exact.length?exact:entries.filter(e=>q.split(' ').every(w=>(e.name+' '+e.en+' '+e.hi+' '+e.city).includes(w)));const set=new Set(found.map(e=>e.card));for(const e of entries){e.card.classList.toggle('bu-local-hidden',!set.has(e.card));if(set.has(e.card))e.card.hidden=false;}out.textContent=found.length?found.length+' destinations':'No matching place';if(go&&q&&found.length){found[0].card.style.scrollMarginTop='110px';found[0].card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
- input.addEventListener('input',()=>filter(false));form.addEventListener('submit',e=>{e.preventDefault();filter(true)});out.textContent=entries.length+' destinations';
+ for(const i of old){const h=i.closest(' .bu-bihar-tools,form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search,label');if(h&&!h.contains(cards[0])&&!h.contains(form))h.style.setProperty('display','none','important');else {i.style.setProperty('display','none','important');const b=i.parentElement.querySelector('.bu-search-button');if(b)b.style.setProperty('display','none','important');}}
+ function filter(go){const q=norm(input.value),exact=entries.filter(e=>[e.name,e.en,e.hi].includes(q)),found=!q?entries:exact.length?exact:entries.filter(e=>q.split(' ').every(w=>(e.name+' '+e.en+' '+e.hi+' '+e.city).includes(w)));const set=new Set(found.map(e=>e.card));for(const e of entries){e.card.classList.toggle('bu-local-hidden',!set.has(e.card));if(set.has(e.card)){e.card.hidden=false;e.card.style.removeProperty('display');}}out.textContent=found.length?found.length+' destinations':'No matching place';if(go&&q&&found.length){found[0].card.style.scrollMarginTop='110px';found[0].card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+ input.addEventListener('input',()=>filter(false));form.addEventListener('submit',e=>{e.preventDefault();filter(true)});form.querySelector('button').addEventListener('click',e=>{e.preventDefault();filter(true)});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();filter(true)}});const initial=new URLSearchParams(location.search);input.value=initial.get('place')||initial.get('city')||'';filter(false);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',regionalGlass,{once:true});else regionalGlass();
 
