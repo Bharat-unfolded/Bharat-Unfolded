@@ -17,3 +17,22 @@
 .bu-ai-status{font-size:12px!important;min-height:18px;color:#1b6645!important}
 @media(max-width:480px){.bu-ai-orb{width:56px;height:56px;right:15px;bottom:17px}.bu-ai-panel{bottom:85px;max-height:calc(100dvh - 108px)}.bu-ai-content{padding:16px}}
 @media(prefers-reduced-motion:reduce){.bu-ai-orb{animation:none!important;transition:none!important}}
+
+/* Chat is entirely inside the floating panel; no popup or new tab */
+.bu-ai-chat-panel{height:min(590px,calc(100dvh - 135px));display:flex;flex-direction:column;overflow:hidden}
+.bu-ai-chat-panel header{flex-shrink:0}
+.bu-ai-chat-panel .bu-ai-content{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;padding:14px}
+.bu-ai-chat{flex:1;min-height:100px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:5px 4px 14px;scrollbar-width:thin}
+.bu-ai-message{max-width:93%;width:fit-content;border-radius:16px;padding:11px 13px;font:500 13px/1.55 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 12px #0b34201a}
+.bu-ai-bot{background:#ffffff;color:#214535;align-self:flex-start;border:1px solid #dfebdf;border-bottom-left-radius:4px}
+.bu-ai-user{align-self:flex-end;background:#175f49;color:#fff;border-bottom-right-radius:4px}
+.bu-ai-pending{opacity:.7}.bu-ai-error{color:#8d2c26;background:#fff0ed;border-color:#f2b3aa}
+.bu-ai-chat-panel .bu-ai-suggestions{flex-shrink:0;margin:8px 0}
+.bu-ai-chat-panel #buAiForm{flex-shrink:0}
+.bu-ai-chat-panel .bu-ai-question{min-height:54px;max-height:110px;resize:vertical}
+.bu-ai-chat-panel .bu-ai-content label{margin:2px 0 5px;font-size:12px}
+.bu-ai-chat-panel .bu-ai-submit{margin:9px 0 5px;padding:11px}
+.bu-ai-chat-panel .bu-ai-submit:disabled{opacity:.55;cursor:wait}
+.bu-ai-chat-panel .bu-ai-status{margin:2px 0!important;min-height:0}
+.bu-ai-chat-panel .bu-ai-hint{font-size:10px!important;margin:5px 0 0!important;flex-shrink:0}
+@media(max-width:480px){.bu-ai-chat-panel{height:min(590px,calc(100dvh - 107px));bottom:85px}}
