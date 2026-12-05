@@ -1,6 +1,42 @@
-/* Floating AI handoff. No secret/API key in the browser; ChatGPT runs separately. */
+/* Bharat Unfolded inline AI assistant — Cloudflare Workers AI, no redirect or login. */
 (()=>{'use strict';if(document.getElementById('buAiOrb'))return;
-const orb=document.createElement('button');orb.id='buAiOrb';orb.className='bu-ai-orb';orb.type='button';orb.setAttribute('aria-label','Ask AI about India');orb.setAttribute('aria-controls','buAiPanel');orb.setAttribute('aria-expanded','false');orb.innerHTML='<span>AI ✦</span>';
-const panel=document.createElement('section');panel.id='buAiPanel';panel.className='bu-ai-panel';panel.hidden=true;panel.setAttribute('aria-label','Ask AI travel assistant');panel.innerHTML='<header><div><strong>✦ Ask AI · Bharat Unfolded</strong><small>Questions about India, travel and more</small></div><button class="bu-ai-close" type="button" aria-label="Close AI panel">×</button></header><div class="bu-ai-content"><p>अपना सवाल लिखें। जवाब पाने के लिए ChatGPT खुलेगा। यह वेबसाइट का सीधे जुड़ा हुआ लाइव AI चैट नहीं है।</p><form id="buAiForm"><label for="buAiQuestion">Your question / आपका सवाल</label><textarea id="buAiQuestion" class="bu-ai-question" maxlength="1200" placeholder="जैसे: बिहार में घूमने की अच्छी जगहें कौन-सी हैं?" required></textarea><div class="bu-ai-suggestions"><button type="button" data-prompt="Rajasthan me ghumne ki best jagah kaun si hai?">Rajasthan places</button><button type="button" data-prompt="Bihar ke popular tourist places aur travel tips batao">Bihar travel</button><button type="button" data-prompt="India me budget trip plan karne me madad karo">Budget trip</button></div><button class="bu-ai-submit" type="submit">Ask on ChatGPT ↗</button><p class="bu-ai-hint">सवाल कॉपी करके ChatGPT खोलेंगे। वहाँ Paste/Send करें।</p><p class="bu-ai-status" id="buAiStatus" role="status" aria-live="polite"></p></form></div>';
-document.body.append(orb,panel);const field=panel.querySelector('#buAiQuestion'),status=panel.querySelector('#buAiStatus');function toggle(open){panel.hidden=!open;orb.setAttribute('aria-expanded',String(open));if(open)field.focus();else orb.focus()}orb.addEventListener('click',()=>toggle(panel.hidden));panel.querySelector('.bu-ai-close').addEventListener('click',()=>toggle(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)toggle(false)});panel.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{field.value=b.dataset.prompt;field.focus()}));panel.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const question=field.value.trim();if(!question){field.focus();return}const prepared='Please answer in the same language as my question, clearly and accurately: '+question;const chat=window.open('https://chatgpt.com/','_blank','noopener,noreferrer');if(!chat){status.textContent='Popup blocked. Open chatgpt.com and paste your question.'}else{status.textContent='ChatGPT opened. Paste your copied question and send.'}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(prepared).then(()=>{status.textContent='Question copied! Paste into ChatGPT and send.'}).catch(()=>{status.textContent='Open ChatGPT, then copy the question from this box.'})}else{field.focus();field.select();status.textContent='Copy the selected question, then paste into ChatGPT.'}});
+const API='https://bharat-unfolded-ai.bharatunfolded.workers.dev/chat';
+const orb=document.createElement('button');
+orb.id='buAiOrb';orb.className='bu-ai-orb';orb.type='button';
+orb.setAttribute('aria-label','Open Bharat Unfolded AI chat');
+orb.setAttribute('aria-controls','buAiPanel');orb.setAttribute('aria-expanded','false');
+orb.innerHTML='<span>AI ✦</span>';
+const panel=document.createElement('section');
+panel.id='buAiPanel';panel.className='bu-ai-panel bu-ai-chat-panel';panel.hidden=true;
+panel.setAttribute('aria-label','Bharat Unfolded AI chat');
+panel.innerHTML='<header><div><strong>✦ Bharat Unfolded AI</strong><small>यहीं सवाल पूछें · No login needed</small></div><button class="bu-ai-close" type="button" aria-label="Close AI chat">×</button></header><div class="bu-ai-content"><div class="bu-ai-chat" id="buAiChat" role="log" aria-live="polite" aria-label="AI conversation"><div class="bu-ai-message bu-ai-bot">नमस्ते! भारत की जगहों, मंदिरों, यात्रा या किसी विषय पर सवाल पूछिए। मैं यहीं जवाब दूँगा।</div></div><div class="bu-ai-suggestions"><button type="button" data-prompt="Rajasthan me ghumne ki best jagah kaun si hai?">Rajasthan</button><button type="button" data-prompt="Bihar ke popular tourist places batao">Bihar</button><button type="button" data-prompt="Kam budget me India trip kaise plan karen?">Budget trip</button></div><form id="buAiForm"><label for="buAiQuestion">Your question / आपका सवाल</label><textarea id="buAiQuestion" class="bu-ai-question" maxlength="1200" rows="2" placeholder="अपना सवाल लिखें..." required></textarea><button class="bu-ai-submit" type="submit">Send ✦</button><p class="bu-ai-status" id="buAiStatus" role="status" aria-live="polite"></p></form><p class="bu-ai-hint">AI जवाब में गलती हो सकती है; जरूरी यात्रा जानकारी आधिकारिक स्रोत से जाँचें।</p></div>';
+document.body.append(orb,panel);
+const field=panel.querySelector('#buAiQuestion'),status=panel.querySelector('#buAiStatus'),log=panel.querySelector('#buAiChat'),submit=panel.querySelector('.bu-ai-submit');
+const history=[];let busy=false;
+function toggle(open){panel.hidden=!open;orb.setAttribute('aria-expanded',String(open));if(open)field.focus();else orb.focus()}
+orb.addEventListener('click',()=>toggle(panel.hidden));
+panel.querySelector('.bu-ai-close').addEventListener('click',()=>toggle(false));
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden)toggle(false)});
+function bubble(text,kind){const el=document.createElement('div');el.className='bu-ai-message bu-ai-'+kind;el.textContent=text;log.append(el);while(log.children.length>22)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;return el}
+panel.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{field.value=button.dataset.prompt;field.focus()}));
+field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();panel.querySelector('form').requestSubmit()}});
+panel.querySelector('form').addEventListener('submit',async event=>{
+ event.preventDefault();const message=field.value.trim();if(!message||busy)return;
+ busy=true;submit.disabled=true;submit.textContent='Thinking…';status.textContent='AI जवाब लिख रहा है…';
+ bubble(message,'user');field.value='';
+ const previous=history.slice(-4);const pending=bubble('जवाब तैयार हो रहा है…','bot');pending.classList.add('bu-ai-pending');
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
+ try{
+  const response=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message,history:previous}),signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+  const body=await response.json().catch(()=>({}));
+  if(!response.ok||typeof body.answer!=='string')throw new Error(body.error||'AI unavailable right now.');
+  pending.textContent=body.answer;pending.classList.remove('bu-ai-pending');
+  history.push({role:'user',content:message},{role:'assistant',content:body.answer.slice(0,1000)});
+  if(history.length>12)history.splice(0,history.length-12);
+  status.textContent='';log.scrollTop=log.scrollHeight;
+ }catch(error){
+  pending.textContent=error.name==='AbortError'?'जवाब आने में देर हो रही है। कृपया फिर से कोशिश करें।':(error.message==='Failed to fetch'?'AI से संपर्क नहीं हो पाया। कुछ देर बाद फिर कोशिश करें।':error.message);
+  pending.classList.remove('bu-ai-pending');pending.classList.add('bu-ai-error');status.textContent='आप दूसरा सवाल भी पूछ सकते हैं।';
+ }finally{clearTimeout(timer);busy=false;submit.disabled=false;submit.textContent='Send ✦';field.focus()}
+});
 })();
