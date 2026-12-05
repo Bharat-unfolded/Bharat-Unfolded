@@ -777,22 +777,8 @@ footer{margin-top:36px;text-align:center}.footer-back{display:inline-flex;paddin
  /* Keep the current viewport position when opening a single destination. */
 })();
 </script>
-<script id="bihar-search-and-filter">
-(()=>{
- const cards=[...document.querySelectorAll('.bihar-destinations .place-card')],host=document.querySelector('.bihar-destinations');
- if(!cards.length||!host)return;
- const params=new URLSearchParams(location.search);if(params.has('place')||params.has('city'))return;
- const tools=document.createElement('section');tools.className='bu-bihar-tools';tools.setAttribute('aria-label','Search and filter Bihar destinations');
- tools.innerHTML='<label class="bu-bihar-search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" placeholder="Search Bihar destinations…" aria-label="Search Bihar destinations"><span class="bu-bihar-count" aria-live="polite"></span></label><div class="bu-category-filters" aria-label="Destination categories"></div>';
- (document.querySelector('.history-section')||document.querySelector('h1')).insertAdjacentElement('afterend',tools);
- const input=tools.querySelector('input'),count=tools.querySelector('.bu-bihar-count'),bar=tools.querySelector('.bu-category-filters');
- const groups=[['All',''],['Temples','temple|mandir|shrine|darshan'],['History & Forts','fort|mahal|museum|heritage|historical|nalanda|vikramshila|ruins'],['Nature','waterfall|river|lake|dam|hill|forest|wildlife|sanctuary|park'],['Cities & Landmarks','city|town|ghat|bridge|market|memorial|landmark']];let active='';
- groups.forEach(([label,pattern],i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(i===0));b.addEventListener('click',()=>{active=pattern;bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update()});bar.appendChild(b)});
- function update(){const q=input.value.trim().toLocaleLowerCase();let shown=0;cards.forEach(card=>{const t=card.innerText.toLocaleLowerCase(),ok=(!q||t.includes(q))&&(!active||new RegExp(active,'i').test(t));card.hidden=!ok;if(ok)shown++});count.textContent=shown+' / '+cards.length+' places'}
- input.addEventListener('input',update);update();
-})();
-</script>
-<script src="../assets/region-ui.js" defer></script>
+
+<script src="../assets/region-ui.js?v=20261206-5" defer></script>
 <footer><a class="footer-back" href="../index.html" aria-label="Back to Bharat Unfolded">← Back to Bharat Unfolded</a></footer>
 </div>
 </body>
