@@ -130,7 +130,7 @@ body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
 .bu-regional-liquid .bu-region-hero p{color:#fff!important;text-shadow:0 1px 4px #000}
 .bu-regional-liquid .place-card h1,.bu-regional-liquid .place-card h2,.bu-regional-liquid .place-card h3{color:#63451a!important;text-shadow:none!important}
 .bu-regional-liquid .place-card p{color:#30271a!important;text-shadow:none!important}
-`;document.head.append(style);
+\nbody.bu-has-shared-search .bu-glass-search:not(.bu-local-search){display:none!important}\n`;document.head.append(style);
  if(hero)hero.classList.add('bu-region-hero');
  const backdrop=document.createElement('div');backdrop.className='bu-region-backdrop';backdrop.setAttribute('aria-hidden','true');document.body.prepend(backdrop);
  const photo=cards.map(c=>c.querySelector('img[src]')).find(i=>i&&/^https?:|^\.\.\/assets\//.test(i.getAttribute('src')));
@@ -139,6 +139,7 @@ body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
  const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
  const entries=cards.map(card=>{const h=card.querySelector('.place-copy h2,h2,h3'),hi=h?.querySelector('.hindi-name');return {card,name:norm(card.dataset.place||card.dataset.placeName||card.dataset.name||h?.textContent),en:norm([...h?.childNodes||[]].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ')),hi:norm(hi?.textContent),city:norm(card.dataset.city||card.querySelector('.number,.location,.city')?.textContent)}});
 
+ document.body.classList.add('bu-has-shared-search');
  const old=[...document.querySelectorAll('input[type="search"],input[id$="Query"],input[id="biharDirectQuery"]')].filter(i=>!i.closest('.bu-site-header')&&!i.closest('.bu-local-search'));
  const form=document.createElement('form');form.className='bu-local-search bu-regional-search';form.setAttribute('role','search');form.setAttribute('aria-label','Find a place on this page');
  form.innerHTML='<input type="search" aria-label="Search places on this page" placeholder="Find a tourist place, temple or city…" autocomplete="off"><button type="submit">Find place ↗</button><output aria-live="polite"></output>';
