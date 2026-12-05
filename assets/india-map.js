@@ -27,7 +27,7 @@
   const status = document.getElementById('indiaMapStatus');
   async function loadLocalMap() {
     try {
-      const response = await fetch('assets/india-states.svg', {cache:'no-cache'});
+      const response = await fetch('assets/india-states.svg');
       if (!response.ok) throw new Error('Local map request failed: ' + response.status);
       const source = await response.text();
       const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
