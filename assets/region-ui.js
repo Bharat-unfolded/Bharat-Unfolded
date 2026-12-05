@@ -144,7 +144,13 @@ body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
  const input=form.querySelector('input'),out=form.querySelector('output');
  const wrappers=new Set(old.map(i=>i.closest('.bu-bihar-tools,.bu-search-row,form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search,label')||i));
  for(const w of wrappers){if(!w.contains(cards[0])&&w!==hero)w.remove();else for(const i of old.filter(x=>w.contains(x))){i.parentElement.querySelector('.bu-search-button')?.remove();i.remove();}}
- if(location.pathname.endsWith('/himachal-pradesh.html')){\n  // Himachal's photo hero clips/overlays children; put the search in the normal page flow.\n  const heading=document.querySelector('main .section-title');\n  if(heading)heading.before(form);else cards[0].parentElement.before(form);\n  form.classList.add('bu-himachal-search');\n  form.style.cssText='position:relative;z-index:2;width:100%;max-width:760px;margin:20px auto 30px;background:rgba(17,60,49,.9);box-shadow:0 12px 35px #041b174d';\n }else if(hero)hero.append(form);else cards[0].parentElement.before(form);
+ if(location.pathname.endsWith('/himachal-pradesh.html')){
+  // Himachal's photo hero clips/overlays children; put the search in the normal page flow.
+  const heading=document.querySelector('main .section-title');
+  if(heading)heading.before(form);else cards[0].parentElement.before(form);
+  form.classList.add('bu-himachal-search');
+  form.style.cssText='position:relative;z-index:2;width:100%;max-width:760px;margin:20px auto 30px;background:rgba(17,60,49,.9);box-shadow:0 12px 35px #041b174d';
+ }else if(hero)hero.append(form);else cards[0].parentElement.before(form);
  function filter(go){const q=norm(input.value),exact=entries.filter(e=>[e.name,e.en,e.hi].includes(q)),found=!q?entries:exact.length?exact:entries.filter(e=>q.split(' ').every(w=>(e.name+' '+e.en+' '+e.hi+' '+e.city).includes(w)));const set=new Set(found.map(e=>e.card));for(const e of entries){e.card.classList.toggle('bu-local-hidden',!set.has(e.card));if(set.has(e.card)){e.card.hidden=false;e.card.style.removeProperty('display');}}out.textContent=found.length?found.length+' destinations':'No matching place';if(go&&q&&found.length){found[0].card.style.scrollMarginTop='110px';found[0].card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
  input.addEventListener('input',()=>filter(false));form.addEventListener('submit',e=>{e.preventDefault();filter(true)});form.querySelector('button').addEventListener('click',e=>{e.preventDefault();filter(true)});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();filter(true)}});const initial=new URLSearchParams(location.search);input.value=initial.get('place')||initial.get('city')||'';filter(false);
  }
