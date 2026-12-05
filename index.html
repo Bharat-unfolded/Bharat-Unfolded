@@ -382,7 +382,7 @@ addRegion(states,stateGrid,"states");addRegion(uts,utGrid,"union-territories");
 
 const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementById("mobileMenu");menuBtn.addEventListener("click",()=>{const open=mobileMenu.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(open));menuBtn.textContent=open?"×":"☰"});mobileMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileMenu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");menuBtn.textContent="☰"}));
 </script>
-<script src="assets/destination-search.js" defer></script>
+<script src="assets/destination-search.js?v=20261206-2" defer></script>
 <script src="assets/india-map.js" defer></script>
 <script>
 (function(){
