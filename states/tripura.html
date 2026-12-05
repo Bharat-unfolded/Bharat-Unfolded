@@ -89,5 +89,5 @@ body{margin:0;padding:0 0 70px;color:var(--ink);font-family:system-ui,-apple-sys
  const p=new URLSearchParams(location.search).get('place');if(p){input.value=p;filter(p);const matches=cards.filter(x=>!x.hidden);cards.forEach(x=>x.hidden=true);if(matches.length===1){matches[0].hidden=false;document.body.classList.add('single-place-view');matches[0].scrollIntoView({block:'start',behavior:'instant'})}}
 })();
 </script>
-<script src="../assets/region-ui.js" defer></script>
+<script src="../assets/region-ui.js?v=20261206-searchfix" defer></script>
 </body></html>

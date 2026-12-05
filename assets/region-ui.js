@@ -130,7 +130,7 @@ body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
 .bu-regional-liquid .bu-region-hero p{color:#fff!important;text-shadow:0 1px 4px #000}
 .bu-regional-liquid .place-card h1,.bu-regional-liquid .place-card h2,.bu-regional-liquid .place-card h3{color:#63451a!important;text-shadow:none!important}
 .bu-regional-liquid .place-card p{color:#30271a!important;text-shadow:none!important}
-`;document.head.append(style);
+\nbody.bu-has-shared-search .bu-glass-search:not(.bu-local-search){display:none!important}\n`;document.head.append(style);
  if(hero)hero.classList.add('bu-region-hero');
  const backdrop=document.createElement('div');backdrop.className='bu-region-backdrop';backdrop.setAttribute('aria-hidden','true');document.body.prepend(backdrop);
  const photo=cards.map(c=>c.querySelector('img[src]')).find(i=>i&&/^https?:|^\.\.\/assets\//.test(i.getAttribute('src')));
@@ -139,19 +139,36 @@ body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
  const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
  const entries=cards.map(card=>{const h=card.querySelector('.place-copy h2,h2,h3'),hi=h?.querySelector('.hindi-name');return {card,name:norm(card.dataset.place||card.dataset.placeName||card.dataset.name||h?.textContent),en:norm([...h?.childNodes||[]].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ')),hi:norm(hi?.textContent),city:norm(card.dataset.city||card.querySelector('.number,.location,.city')?.textContent)}});
 
- const old=[...document.querySelectorAll('input[type="search"]')].filter(i=>!i.closest('.bu-site-header'));
- const form=document.createElement('form');form.className='bu-local-search';form.setAttribute('role','search');form.innerHTML='<input type="search" aria-label="Search destinations" placeholder="Search a place or city…" autocomplete="off"><button type="submit">Search ↗</button><output aria-live="polite"></output>';
+ document.body.classList.add('bu-has-shared-search');
+ const old=[...document.querySelectorAll('input[type="search"],input[id$="Query"],input[id="biharDirectQuery"]')].filter(i=>!i.closest('.bu-site-header')&&!i.closest('.bu-local-search'));
+ const form=document.createElement('form');form.className='bu-local-search bu-regional-search';form.setAttribute('role','search');form.setAttribute('aria-label','Find a place on this page');
+ form.innerHTML='<input type="search" aria-label="Search places on this page" placeholder="Find a tourist place, temple or city…" autocomplete="off"><button type="submit">Find place ↗</button><output aria-live="polite"></output>';
  const input=form.querySelector('input'),out=form.querySelector('output');
- const wrappers=new Set(old.map(i=>i.closest('.bu-bihar-tools,.bu-search-row,form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search,label')||i));
- for(const w of wrappers){if(!w.contains(cards[0])&&w!==hero)w.remove();else for(const i of old.filter(x=>w.contains(x))){i.parentElement.querySelector('.bu-search-button')?.remove();i.remove();}}
- if(location.pathname.endsWith('/himachal-pradesh.html')){
-  // Himachal's photo hero clips/overlays children; put the search in the normal page flow.
-  const heading=document.querySelector('main .section-title');
-  if(heading)heading.before(form);else cards[0].parentElement.before(form);
-  form.classList.add('bu-himachal-search');
-  form.style.cssText='position:relative;z-index:2;width:100%;max-width:760px;margin:20px auto 30px;background:rgba(17,60,49,.9);box-shadow:0 12px 35px #041b174d';
- }else if(hero)hero.append(form);else cards[0].parentElement.before(form);
- function filter(go){const q=norm(input.value),exact=entries.filter(e=>[e.name,e.en,e.hi].includes(q)),found=!q?entries:exact.length?exact:entries.filter(e=>q.split(' ').every(w=>(e.name+' '+e.en+' '+e.hi+' '+e.city).includes(w)));const set=new Set(found.map(e=>e.card));for(const e of entries){e.card.classList.toggle('bu-local-hidden',!set.has(e.card));if(set.has(e.card)){e.card.hidden=false;e.card.style.removeProperty('display');}}out.textContent=found.length?found.length+' destinations':'No matching place';if(go&&q&&found.length){found[0].card.style.scrollMarginTop='110px';found[0].card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+ // Keep legacy elements in the DOM: their page scripts may still reference them.
+ // Hide only the legacy control, never remove a section, script or photo hero.
+ for(const previous of old){
+  const wrapper=previous.closest('form,.bu-glass-search,.jh-search,.ap-search,.searchbox,.search-panel,.bu-search-row,.search-form')||previous;
+  if(wrapper===hero||wrapper.contains(cards[0]))continue;
+  if(wrapper.tagName==='FORM'||wrapper!==previous){
+   wrapper.setAttribute('hidden','');wrapper.style.setProperty('display','none','important');wrapper.setAttribute('aria-hidden','true');
+  }else{previous.setAttribute('hidden','');previous.style.setProperty('display','none','important');previous.setAttribute('tabindex','-1');}
+ }
+ // Search must not be placed inside image/gradient heroes: overflow and overlays intercept it.
+ const cardParent=cards[0].parentElement;
+ const anchor=cardParent&&cardParent.matches('main,body,.wrap')?cards[0]:cardParent||cards[0];
+ anchor.before(form);
+ form.style.cssText='position:relative;z-index:5;isolation:isolate;width:min(760px,100%);max-width:100%;margin:20px auto 26px;background:rgba(16,55,45,.92);box-shadow:0 12px 32px #041b1745;';
+ form.classList.add('bu-search-live');
+ function filter(go){
+  const q=norm(input.value),words=q.split(' ').filter(Boolean);
+  const exact=q?entries.filter(e=>[e.name,e.en,e.hi].includes(q)):[];
+  const found=!q?entries:exact.length?exact:entries.filter(e=>words.every(w=>(e.name+' '+e.en+' '+e.hi+' '+e.city).includes(w)));
+  const foundSet=new Set(found.map(e=>e.card));
+  for(const e of entries){const match=foundSet.has(e.card);e.card.classList.toggle('bu-local-hidden',!match);e.card.hidden=!match;if(match)e.card.style.removeProperty('display');}
+  out.textContent=found.length?found.length+' matching '+(found.length===1?'destination':'destinations'):'No matching place — try a different name or city';
+  if(go&&q&&found.length){const target=found[0].card;target.style.scrollMarginTop='110px';target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+ }
+
  input.addEventListener('input',()=>filter(false));form.addEventListener('submit',e=>{e.preventDefault();filter(true)});form.querySelector('button').addEventListener('click',e=>{e.preventDefault();filter(true)});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();filter(true)}});const initial=new URLSearchParams(location.search);input.value=initial.get('place')||initial.get('city')||'';filter(false);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',regionalGlass,{once:true});else regionalGlass();
