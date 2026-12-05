@@ -194,14 +194,8 @@ input,button,a,.place-copy,.place-copy *{user-select:text;-webkit-user-select:te
 <h1>31 Top Tourist Places &amp; Temples in Uttar Pradesh</h1><div class="accent"></div>
 <section class="hero"><div class="hero-copy"><div class="eyebrow">Bharat Unfolded · Uttar Pradesh</div><h2>Explore Uttar Pradesh</h2><p>From the Taj Mahal and the sacred ghats of Varanasi to Ayodhya, Lucknow's Nawabi landmarks, Buddhist heritage and the forests of Dudhwa — discover the many stories of Uttar Pradesh.</p></div></section>
 <p class="intro">Uttar Pradesh brings together the Mughal monuments of Agra, the sacred riverfront of Varanasi and Prayagraj, the Ramayana landscape of Ayodhya and Chitrakoot, the Krishna pilgrimage towns of Mathura and Vrindavan, and the Nawabi heritage of Lucknow. It is also home to Buddhist sites such as Sarnath and Kushinagar, historic forts, protected forests and rich craft, food and festival traditions. This guide features all 31 destinations below. Timings, access rules and ticket prices are indicative and can change with season, festivals, security arrangements and local administration.</p>
-<section class="search-panel" aria-label="Search Uttar Pradesh places">
-<div class="search-label">Find a place in Uttar Pradesh</div>
-<form class="searchbox" id="upSearch" role="search"><input id="upQuery" type="search" autocomplete="off" placeholder="Search Taj Mahal, Kashi Vishwanath, Ayodhya, Lucknow..." aria-label="Search Uttar Pradesh destinations"><button type="submit">Find place ↗</button></form>
-<div class="search-hint">Search by English name, Hindi name, city, temple or monument. Text selection and copying will not change the page.</div>
-<div class="search-status" id="upStatus" aria-live="polite">Try: Taj Mahal · Ayodhya · Varanasi · Lucknow · Mathura</div>
-<button type="button" id="upShowAll" class="show-all" hidden>← Show all 31 places</button>
-</section>
-<div class="no-results" id="upEmpty" role="status">No matching place found. Try a monument, temple, city or another spelling.</div>
+
+
 <section id="places" aria-label="Uttar Pradesh destinations">
 <article class="place-card glass" id="place-1" data-search="taj mahal agra unesco world heritage site · mughal architecture taj mahal agra ताजमहल an ivory-white marble mausoleum commissioned by emperor shah jahan in memory of mumtaz mahal. its gardens, reflecting pool, calligraphy and changing light make it one of india's most recognised monuments." data-name="Taj Mahal" data-city="Agra">
  <div class="place-image"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Taj%20Mahal%20in%20April%202016%2028.jpg" alt="Taj Mahal in Uttar Pradesh" loading="lazy" decoding="async"></div>
@@ -372,63 +366,7 @@ input,button,a,.place-copy,.place-copy *{user-select:text;-webkit-user-select:te
 </section>
 <footer class="footer"><a href="../index.html">← Back to Bharat Unfolded</a><p>BHARAT UNFOLDED · Discover the incredible stories, places and culture of India.</p></footer>
 </main>
-<script>
-(function(){
-const input=document.getElementById('upQuery');
-const form=document.getElementById('upSearch');
-const status=document.getElementById('upStatus');
-const empty=document.getElementById('upEmpty');
-const showAllButton=document.getElementById('upShowAll');
-const cards=Array.from(document.querySelectorAll('#places .place-card'));
-const normalize=value=>(value||'').toLocaleLowerCase('en').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0900-\u097f]+/g,' ').trim();
-function showAll(clearHash=true){
- cards.forEach(card=>{card.hidden=false;card.removeAttribute('data-selected-place')});
- empty.style.display='none';showAllButton.hidden=true;status.classList.remove('error');
- status.textContent='Showing all '+cards.length+' Uttar Pradesh destinations.';
- if(clearHash&&location.hash)history.replaceState(null,'',location.pathname+location.search);
-}
-function findMatches(query){
- const q=normalize(query);if(!q)return [];
- const terms=q.split(/\s+/).filter(Boolean);
- return cards.map(card=>{
-  const name=normalize(card.dataset.name),city=normalize(card.dataset.city);
-  const searchable=normalize([card.dataset.name,card.dataset.city,card.dataset.search,card.textContent].join(' '));
-  let score=0;
-  if(name===q)score+=100;
-  else if(name.startsWith(q))score+=60;
-  else if(name.includes(q))score+=45;
-  if(city===q)score+=35;
-  if(searchable.includes(q))score+=25;
-  if(terms.every(term=>searchable.includes(term)))score+=10;
-  return {card,score};
- }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
-}
-function search(query,focusFirst){
- const matches=findMatches(query);
- cards.forEach(card=>{card.hidden=true;card.removeAttribute('data-selected-place')});
- showAllButton.hidden=matches.length===cards.length;
- if(!matches.length){empty.style.display='block';status.classList.add('error');status.textContent='No match for “'+query+'”. Try a shorter name, city or alternate spelling.';return;}
- empty.style.display='none';status.classList.remove('error');
- if(focusFirst){
-  const chosen=matches[0].card;chosen.hidden=false;chosen.setAttribute('data-selected-place','');
-  status.textContent='Opened: '+chosen.dataset.name+' · '+chosen.dataset.city;
-  history.replaceState(null,'','#'+chosen.id);
-  chosen.scrollIntoView({behavior:'smooth',block:'start'});
- }else{
-  matches.forEach(item=>item.card.hidden=false);
-  status.textContent=matches.length+' matching destination'+(matches.length===1?'':'s')+'. Press Find place to open the best match.';
- }
- showAllButton.hidden=false;
-}
-input.addEventListener('input',()=>{if(input.value.trim())search(input.value,false);else showAll();});
-form.addEventListener('submit',event=>{event.preventDefault();search(input.value,true);});
-showAllButton.addEventListener('click',()=>{input.value='';showAll();document.querySelector('.search-panel').scrollIntoView({behavior:'smooth',block:'center'});input.focus();});
-input.addEventListener('keydown',event=>{if(event.key==='Escape'){input.value='';showAll();}});
-/* Copy, cut and text selection are deliberately left untouched. */
-cards.forEach(card=>{const img=card.querySelector('.place-image img');if(img){img.addEventListener('error',()=>{img.closest('.place-image').classList.add('image-failed');img.remove();},{once:true});}});
-if(location.hash){const target=document.querySelector(location.hash);if(target&&target.classList.contains('place-card')){input.value=target.dataset.name;search(target.dataset.name,true);}else showAll(false);}else showAll(false);
-})();
-</script>
+
 
 <script>
 (()=>{const place=new URLSearchParams(location.search).get('place');if(!place)return;
@@ -620,7 +558,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","DM Sans",san
  else groupCards();
 })();
 </script>
-<script src="../assets/region-ui.js" defer></script>
+<script src="../assets/region-ui.js?v=20261206-5" defer></script>
 <script id="up-image-fallback">
 (()=>{document.querySelectorAll('#places .place-image img').forEach(img=>{
  img.addEventListener('error',()=>{
