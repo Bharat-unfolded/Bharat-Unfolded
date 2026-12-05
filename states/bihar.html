@@ -87,6 +87,8 @@ footer{margin-top:36px;text-align:center}.footer-back{display:inline-flex;paddin
   </article>
 </section>
 
+<style>#biharDirectSearch{position:relative;z-index:20;display:flex!important;flex-wrap:wrap;gap:12px;padding:16px;margin:20px 0;border:1px solid #ffffff99;border-radius:24px;background:#183b34e8;pointer-events:auto!important}#biharDirectSearch input{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex:1 1 180px;min-width:0;padding:14px;border-radius:16px;border:1px solid #d8bd80;background:#fffaf0!important;color:#172c25!important;font:600 16px system-ui}#biharDirectSearch button{display:block!important;pointer-events:auto!important;padding:14px 24px;border:0;border-radius:16px;background:#eac77b!important;color:#30210e!important;font-weight:800;cursor:pointer}#biharDirectSearch output{flex-basis:100%;color:#fff!important}.bihar-search-hidden{display:none!important}</style>
+<form id="biharDirectSearch" role="search"><input id="biharDirectQuery" type="text" aria-label="Search Bihar destinations" placeholder="Search Nalanda, Patna, Gaya…" autocomplete="off"><button type="submit">Search ↗</button><output aria-live="polite"></output></form>
 <section class="bihar-destinations" aria-label="Tourist places in Bihar">
 <article class="place-card glass" id="nalanda-mahavihara">
 <div class="place-image"><img loading="lazy" decoding="async" src="https://commons.wikimedia.org/wiki/Special:FilePath/Ruins_of_Nalanda_University.JPG" alt="Archaeological ruins of ancient Nalanda Mahavihara in Bihar"></div>
@@ -778,8 +780,9 @@ footer{margin-top:36px;text-align:center}.footer-back{display:inline-flex;paddin
 })();
 </script>
 
-<script src="../assets/region-ui.js?v=20261206-5" defer></script>
+<script src="../assets/region-ui.js?v=20261206-6" defer></script>
 <footer><a class="footer-back" href="../index.html" aria-label="Back to Bharat Unfolded">← Back to Bharat Unfolded</a></footer>
 </div>
+<script>(()=>{const f=document.getElementById('biharDirectSearch'),i=document.getElementById('biharDirectQuery'),o=f.querySelector('output'),cards=[...document.querySelectorAll('.bihar-destinations .place-card')];const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();function run(go){const q=norm(i.value),found=cards.filter(c=>!q||q.split(' ').every(w=>norm([c.querySelector('h2,h3')?.textContent,c.querySelector('.number,.location,.city')?.textContent,c.dataset.city,c.querySelector('.place-image img')?.alt].join(' ')).includes(w)));cards.forEach(c=>{c.classList.toggle('bihar-search-hidden',!found.includes(c));if(found.includes(c)){c.hidden=false;c.style.removeProperty('display')}});o.textContent=found.length?found.length+' destinations':'No matching place';if(go&&q&&found.length){found[0].style.scrollMarginTop='110px';found[0].scrollIntoView({block:'start',behavior:'smooth'})}}i.addEventListener('input',()=>run(false));f.addEventListener('submit',e=>{e.preventDefault();run(true)});const p=new URLSearchParams(location.search);i.value=p.get('place')||p.get('city')||'';run(false)})();</script>
 </body>
 </html>
