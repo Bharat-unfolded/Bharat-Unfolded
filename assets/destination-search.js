@@ -41,17 +41,22 @@ async function fetchRegion(region){
 }
 async function loadAll(){
  const batches=[];
- for(let i=0;i<regions.length;i+=4)batches.push(regions.slice(i,i+4));
- for(const batch of batches){const group=await Promise.all(batch.map(fetchRegion));destinations.push(...group.flat());}
+ for(let i=0;i<regions.length;i+=12)batches.push(regions.slice(i,i+12));
+ for(const batch of batches){
+  const group=await Promise.all(batch.map(fetchRegion));
+  destinations.push(...group.flat());
+  if(input.value.trim().length>=2)render(input.value,false);
+ }
  loaded=true;loadError=destinations.length===0;
  if(input.value.trim().length>=2)render(input.value,pendingSubmit);pendingSubmit=false;
 }
 function clear(){pendingSubmit=false;input.value='';panel.hidden=true;panel.innerHTML='';input.focus();}
 function render(raw,submit=false){
+ if(submit&&!loaded){pendingSubmit=true;submit=false;}
  const q=norm(raw);if(q.length<2){panel.hidden=true;panel.innerHTML='';return;}
  panel.hidden=false;
  const exactRegion=regionEntries.find(d=>norm(d.name)===q||({mp:'madhya pradesh',up:'uttar pradesh',odisha:'odisha',orissa:'odisha',uttaranchal:'uttarakhand',pondicherry:'puducherry'})[q]===norm(d.name));if(exactRegion){pendingSubmit=false;if(submit){location.assign(exactRegion.href);return;}panel.innerHTML='<div class="bu-search-results-head"><span>Matching state or territory · 1</span><button class="bu-search-clear" type="button" data-clear>Clear ×</button></div><div class="bu-search-list"><a class="bu-search-card" href="'+exactRegion.href+'"><strong>'+escapeHtml(exactRegion.name)+'</strong><span>Open region guide ↗</span></a></div>';panel.querySelector('[data-clear]').addEventListener('click',clear);return;}
- if(!loaded&&!exactRegion){if(submit)pendingSubmit=true;panel.innerHTML='<div class="bu-search-empty">Loading destination guides…</div>';return;}
+ if(!loaded&&!exactRegion&&!destinations.length){if(submit)pendingSubmit=true;panel.innerHTML='<div class="bu-search-empty">Loading destination guides…</div>';return;}
  const templeQuery=/(^|\s)(temple|mandir|mandirs|temples)(\s|$)/.test(q);
  let source=templeQuery?destinations.filter(d=>d.isTemple):[...regionEntries,...destinations];
  let hits=source.map(d=>({d,s:d===exactRegion?300:Math.max(score(q,d.name)*2,score(q,d.name+' '+d.city+' '+d.state)*1.15,score(q,d.city)*.9,score(q,d.tags)*.35)})).filter(x=>x.s>0);if(exactRegion)hits=[{d:exactRegion,s:300},...hits.filter(x=>x.d!==exactRegion)];
