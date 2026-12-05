@@ -222,12 +222,15 @@ body{padding:0 0 90px!important;color:var(--jh-ink)!important;font-family:system
  }
 })();</script><script>
 (function(){
- const input=document.getElementById('jhSearch'),grid=document.getElementById('jhGrid'),count=document.getElementById('jhCount');
- if(!grid)return;const cards=[...grid.querySelectorAll('.place-card')];
- const norm=s=>(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
- function filter(q){let n=0;cards.forEach(card=>{const hit=!q||norm(card.innerText).includes(norm(q));card.hidden=!hit;if(hit)n++});count.textContent=n+' destination'+(n===1?'':'s');}
- if(input)input.addEventListener('input',()=>filter(input.value));
- const p=new URLSearchParams(location.search).get('place');if(p&&input){input.value=p;filter(p);const found=cards.find(x=>!x.hidden);if(found){found.scrollIntoView({block:'start',behavior:'instant'});}}
+const input=document.getElementById('jhSearch'),grid=document.getElementById('jhGrid'),count=document.getElementById('jhCount');if(!input||!grid||!count)return;
+const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
+const cards=[...grid.querySelectorAll('.place-card')], entries=cards.map(card=>{const h=card.querySelector('.place-copy h2'),hi=h?.querySelector('.hindi-name');return {card,name:norm(h?.textContent),en:norm([...h?.childNodes||[]].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ')),hi:norm(hi?.textContent),city:norm(card.querySelector('.number')?.textContent)}});
+function matches(raw){const q=norm(raw);if(!q)return entries;const exact=entries.filter(e=>[e.name,e.en,e.hi].includes(q));if(exact.length)return exact;const words=q.split(' ');return entries.filter(e=>words.every(w=>(' '+e.name+' '+e.city+' ').includes(w)));}
+const message=document.createElement('p');message.setAttribute('role','status');message.style.cssText='color:#fff5df;background:#203b34dd;padding:12px 18px;border-radius:16px';message.hidden=true;grid.before(message);
+function filter(raw,go=false){const found=matches(raw),set=new Set(found.map(e=>e.card));cards.forEach(c=>c.hidden=!set.has(c));count.textContent=found.length+' destination'+(found.length===1?'':'s');message.hidden=found.length!==0;message.textContent=found.length?'':'No matching place. Try a destination name or city.';if(go&&norm(raw)){const target=found[0]?.card||message;target.style.scrollMarginTop='110px';target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+input.setAttribute('aria-label','Search Jharkhand destinations');count.setAttribute('aria-live','polite');input.addEventListener('input',()=>filter(input.value));input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();filter(input.value,true)}});
+const button=document.createElement('button');button.type='button';button.className='bu-search-button';button.textContent='Search ↗';button.addEventListener('click',()=>filter(input.value,true));input.closest('.jh-search').append(button);
+const p=new URLSearchParams(location.search).get('place');if(p){input.value=p;filter(p,true)}
 })();
 </script><style id="bu-two-card-layout-v2">
 /* Bharat Unfolded: same compact two-card layout on phone, tablet and desktop */
