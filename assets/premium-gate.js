@@ -1,6 +1,8 @@
 (function(){
   'use strict';
   const API='https://bharat-unfolded-payments.bharatunfolded.workers.dev';
+function verifiedCheckoutUrl(value){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||!['rzp.io','razorpay.com'].some(host=>u.hostname===host||u.hostname.endsWith('.'+host)))throw new Error('Unexpected payment checkout address. Please contact support.');return u.href;}
+
   const TOKEN_KEY='bu_premium_access_v1';
 
   const style=document.createElement('style');
@@ -37,7 +39,8 @@
     const old=document.getElementById('buPaymentReceipt');if(old)old.remove();
     const box=document.createElement('section');box.id='buPaymentReceipt';
     box.style.cssText='position:fixed;z-index:100001;right:18px;bottom:18px;width:min(390px,calc(100% - 36px));padding:20px;border:1px solid #d7b76c;border-radius:18px;background:#17251f;color:#fff7e5;box-shadow:0 18px 60px #0009;font:13px/1.6 Arial,sans-serif';
-    box.innerHTML='<div style="color:#e5c477;font-size:10px;letter-spacing:.16em;font-weight:800">BHARAT UNFOLDED · PAYMENT RECEIPT</div><h3 style="margin:8px 0;color:#fff;font:600 22px Georgia">Payment successful ✓</h3><div style="font-size:12px;color:#d8cfbd">'+title+'</div><div style="font:700 30px Georgia;color:#ffdf98;margin:8px 0">₹'+amount+'</div><div style="color:#e8dec9">'+description+'</div><div style="border-top:1px solid #ffffff2b;margin-top:12px;padding-top:10px;font-size:11px;color:#c8bea8">Status: Payment verified<br>Reference: '+ref.replace(/[&<>"]/g,'')+'<br>Date: '+receipt.date+'</div><button type="button" id="buReceiptClose" style="margin-top:12px;padding:9px 15px;border:0;border-radius:30px;background:#e5c477;color:#21190c;font-weight:700;cursor:pointer">Close receipt</button>';
+    box.innerHTML='<div style="color:#e5c477;font-size:10px;letter-spacing:.16em;font-weight:800">BHARAT UNFOLDED · PAYMENT RECEIPT</div><h3 style="margin:8px 0;color:#fff;font:600 22px Georgia">Payment successful ✓</h3><div style="font-size:12px;color:#d8cfbd">'+title+'</div><div style="font:700 30px Georgia;color:#ffdf98;margin:8px 0">₹'+amount+'</div><div style="color:#e8dec9">'+description+'</div><div style="border-top:1px solid #ffffff2b;margin-top:12px;padding-top:10px;font-size:11px;color:#c8bea8">Status: Payment verified<br>Reference: <span data-payment-reference></span><br>Date: '+receipt.date+'</div><button type="button" id="buReceiptClose" style="margin-top:12px;padding:9px 15px;border:0;border-radius:30px;background:#e5c477;color:#21190c;font-weight:700;cursor:pointer">Close receipt</button>';
+    box.querySelector('[data-payment-reference]').textContent=ref;
     document.body.appendChild(box);box.querySelector('#buReceiptClose').addEventListener('click',()=>box.remove());
     history.replaceState({},'',location.pathname);
   }
@@ -46,7 +49,7 @@
   const payBtn=gate.querySelector('#premiumPayButton');
   const codeInput=gate.querySelector('#premiumAccessCode');
   const codeBtn=gate.querySelector('#premiumCodeButton');
-  let token=localStorage.getItem(TOKEN_KEY)||'';
+  let token='';try{token=localStorage.getItem(TOKEN_KEY)||'';}catch(e){}
   let connected=false;
 
   const headers=()=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
@@ -70,7 +73,7 @@
     const session=await request('/api/session',{method:'POST',body:'{}'});
     if(session.token){
       token=session.token;
-      localStorage.setItem(TOKEN_KEY,token);
+      try{localStorage.setItem(TOKEN_KEY,token);}catch(e){throw new Error('Browser storage is required to retain paid access. Enable storage before paying.');}
     }
     if(!token)throw new Error('Secure session could not be created. Please try again.');
     const status=await request('/api/premium-status');
@@ -121,7 +124,7 @@
       if(data.paid){unlock();return;}
       if(!data.payment_url)throw new Error('Razorpay did not return a payment link. Please try again.');
       statusEl.textContent='Opening Razorpay secure checkout…';
-      window.location.assign(data.payment_url);
+      location.assign(verifiedCheckoutUrl(data.payment_url));
     }catch(error){
       statusEl.textContent=error.message||'Payment could not be started. Please try again.';
       payBtn.disabled=false;
