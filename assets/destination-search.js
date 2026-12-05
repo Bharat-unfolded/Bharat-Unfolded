@@ -46,11 +46,11 @@ async function loadAll(){
  loaded=true;loadError=destinations.length===0;
  if(input.value.trim().length>=2)render(input.value,pendingSubmit);pendingSubmit=false;
 }
-function clear(){input.value='';panel.hidden=true;panel.innerHTML='';input.focus();}
+function clear(){pendingSubmit=false;input.value='';panel.hidden=true;panel.innerHTML='';input.focus();}
 function render(raw,submit=false){
  const q=norm(raw);if(q.length<2){panel.hidden=true;panel.innerHTML='';return;}
  panel.hidden=false;
- const exactRegion=regionEntries.find(d=>norm(d.name)===q||({mp:'madhya pradesh',up:'uttar pradesh',odisha:'odisha',orissa:'odisha',uttaranchal:'uttarakhand',pondicherry:'puducherry'})[q]===norm(d.name));if(exactRegion&&submit){location.assign(exactRegion.href);return;}
+ const exactRegion=regionEntries.find(d=>norm(d.name)===q||({mp:'madhya pradesh',up:'uttar pradesh',odisha:'odisha',orissa:'odisha',uttaranchal:'uttarakhand',pondicherry:'puducherry'})[q]===norm(d.name));if(exactRegion){pendingSubmit=false;if(submit){location.assign(exactRegion.href);return;}panel.innerHTML='<div class="bu-search-results-head"><span>Matching state or territory · 1</span><button class="bu-search-clear" type="button" data-clear>Clear ×</button></div><div class="bu-search-list"><a class="bu-search-card" href="'+exactRegion.href+'"><strong>'+escapeHtml(exactRegion.name)+'</strong><span>Open region guide ↗</span></a></div>';panel.querySelector('[data-clear]').addEventListener('click',clear);return;}
  if(!loaded&&!exactRegion){if(submit)pendingSubmit=true;panel.innerHTML='<div class="bu-search-empty">Loading destination guides…</div>';return;}
  const templeQuery=/(^|\s)(temple|mandir|mandirs|temples)(\s|$)/.test(q);
  let source=templeQuery?destinations.filter(d=>d.isTemple):[...regionEntries,...destinations];
@@ -63,7 +63,7 @@ function render(raw,submit=false){
  panel.innerHTML='<div class="bu-search-results-head"><span>'+label+' · '+results.length+'</span><button class="bu-search-clear" type="button" data-clear>Clear ×</button></div><div class="bu-search-list">'+results.map(d=>'<a class="bu-search-card" href="'+d.href+'"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml([d.city,d.state].filter(Boolean).join(' · '))+'</span></a>').join('')+'</div>';
  panel.querySelector('[data-clear]').addEventListener('click',clear);
 }
-input.addEventListener('input',()=>{if(input.value.trim().length>=2)ensureLoaded();render(input.value);});
+input.addEventListener('input',()=>{pendingSubmit=false;if(input.value.trim().length>=2)ensureLoaded();render(input.value);});
 form.addEventListener('submit',e=>{e.preventDefault();ensureLoaded();render(input.value,true);});
 document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!form.contains(e.target))panel.hidden=true;});
 let loading=false;
