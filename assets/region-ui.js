@@ -60,7 +60,9 @@
   });
   groups.forEach((count,parent)=>{if(count>1)parent.classList.add('bu-destination-grid');});
  }
+ function openSearchTarget(){if(!location.hash.startsWith('#bu-place='))return;let name;try{name=decodeURIComponent(location.hash.slice(10))}catch{return}const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();const cards=[...document.querySelectorAll('.place-card,article.card,.destination-card,article.place,[data-place-name]')];const card=cards.find(c=>norm(c.dataset.place||c.dataset.placeName||c.dataset.name||c.querySelector('.place-copy h2,h2,h3')?.textContent)===norm(name));if(card){card.hidden=false;card.scrollIntoView({block:'start'});card.style.scrollMarginTop='100px';card.setAttribute('tabindex','-1');card.focus({preventScroll:true});}}
  enhanceSearchAndGrids();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openSearchTarget);else openSearchTarget();window.addEventListener('hashchange',openSearchTarget);
  document.addEventListener('DOMContentLoaded',enhanceSearchAndGrids);
 
  let soundOn=true;
