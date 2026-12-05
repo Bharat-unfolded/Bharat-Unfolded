@@ -64,5 +64,5 @@ query.addEventListener('input',applyFilter);document.getElementById('apSearch').
 document.querySelectorAll('#apFilters button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.filter;document.querySelectorAll('#apFilters button').forEach(x=>x.classList.toggle('active',x===b));applyFilter()}));
 const requested=new URLSearchParams(location.search).get('place');if(requested){query.value=decodeURIComponentSafe(requested);applyFilter();const card=[...grid.children].find(x=>!x.hidden);if(card)setTimeout(()=>card.scrollIntoView({behavior:'instant',block:'start'}),120)}
 function decodeURIComponentSafe(s){try{return decodeURIComponent(s)}catch{return s}}
-</script><script src="../assets/region-ui.js" defer></script>
+</script><script src="../assets/region-ui.js?v=20261206-searchfix" defer></script>
 </body></html>

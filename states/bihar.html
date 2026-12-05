@@ -788,7 +788,7 @@ footer{margin-top:36px;text-align:center}.footer-back{display:inline-flex;paddin
 })();
 </script>
 
-<script src="../assets/region-ui.js?v=20261206-6" defer></script>
+<script src="../assets/region-ui.js?v=20261206-searchfix" defer></script>
 <footer><a class="footer-back" href="../index.html" aria-label="Back to Bharat Unfolded">← Back to Bharat Unfolded</a></footer>
 </div>
 <script>(()=>{const f=document.getElementById('biharDirectSearch'),i=document.getElementById('biharDirectQuery'),o=f.querySelector('output'),cards=[...document.querySelectorAll('.bihar-destinations .place-card')];const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();function run(go){const q=norm(i.value),found=cards.filter(c=>!q||q.split(' ').every(w=>norm([c.querySelector('h2,h3')?.textContent,c.querySelector('.number,.location,.city')?.textContent,c.dataset.city,c.querySelector('.place-image img')?.alt].join(' ')).includes(w)));cards.forEach(c=>{c.classList.toggle('bihar-search-hidden',!found.includes(c));if(found.includes(c)){c.hidden=false;c.style.removeProperty('display')}});o.textContent=found.length?found.length+' destinations':'No matching place';if(go&&q&&found.length){found[0].style.scrollMarginTop='110px';found[0].scrollIntoView({block:'start',behavior:'smooth'})}}i.addEventListener('input',()=>run(false));f.addEventListener('submit',e=>{e.preventDefault();run(true)});const p=new URLSearchParams(location.search);i.value=p.get('place')||p.get('city')||'';run(false)})();</script>
