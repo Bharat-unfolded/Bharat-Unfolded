@@ -96,4 +96,49 @@
   if(target.closest('[data-sound-toggle]')){tick();return;}
   tick();
  },true);
+
+ function regionalGlass(){
+ if(!/^\/(?:states|union-territories)\//.test(location.pathname)||location.pathname.endsWith('/jharkhand.html'))return;
+ const selector='.place-card,article.card,.destination-card,article.place,[data-place-name]';
+ const cards=[...document.querySelectorAll(selector)].filter(c=>c.querySelector('h2,h3'));
+ const hero=document.querySelector('.hero,.ap-hero,.history-hero,.page-hero,.region-hero,section[class*="hero"]');
+ document.body.classList.add('bu-regional-liquid');
+ const style=document.createElement('style');style.textContent=`
+body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
+.bu-regional-liquid .bu-region-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(120deg,#142e29b0,#142e2955);overflow:hidden}
+.bu-region-backdrop img{width:100%;height:100%;object-fit:cover;filter:blur(9px);transform:scale(1.04);opacity:.62}
+.bu-regional-liquid .bu-site-header{background:rgba(15,35,30,.38)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;border:1px solid #ffffff99!important;box-shadow:inset 0 1px 2px #ffffff80,0 10px 30px #0003!important;border-radius:24px!important}
+.bu-regional-liquid .bu-site-header a,.bu-regional-liquid .bu-site-header button,.bu-regional-liquid .bu-brand small{color:#ffe4a7!important}
+.bu-regional-liquid .bu-region-hero{background:linear-gradient(115deg,#102c27b0,#102c2744)!important;backdrop-filter:blur(4px) saturate(145%)!important;-webkit-backdrop-filter:blur(4px) saturate(145%)!important;border:1px solid #ffffff99!important;border-radius:30px!important;box-shadow:inset 0 1px 2px #ffffff88,0 16px 40px #0003!important}
+.bu-region-hero h1,.bu-region-hero h2,.bu-region-hero small{color:#ffe2a0!important;text-shadow:0 2px 8px #0007}
+.bu-region-hero p{color:#fff!important}
+.bu-regional-liquid .place-card,.bu-regional-liquid article.card,.bu-regional-liquid .destination-card,.bu-regional-liquid article.place{background:#fffaf0e8!important;border:1px solid #ffffffb0!important;backdrop-filter:blur(12px);border-radius:24px!important}
+.bu-regional-liquid .bu-local-search{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;margin:18px 0;border:1px solid #ffffffa0;border-radius:24px;background:#ffffff24;backdrop-filter:blur(12px);box-shadow:inset 0 1px 1px #ffffff88}
+.bu-local-search input{flex:1 1 180px;min-width:0;background:#fffaf0ed!important;color:#30271a!important;border:1px solid #ffffffa0!important;border-radius:18px;padding:12px 15px;font:600 15px system-ui}
+.bu-local-search button{border:1px solid #fff3cc;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#ffe7a5,#c99b46);color:#30210e;font-weight:800;cursor:pointer}
+.bu-local-search output{flex-basis:100%;color:#fff5df;font:600 13px system-ui}
+.bu-regional-liquid .bu-local-hidden{display:none!important}
+.bu-regional-liquid .bu-site-header a,.bu-regional-liquid .bu-site-header button,.bu-local-search button{transition:transform .45s cubic-bezier(.2,1.6,.45,1)!important}
+.bu-regional-liquid .bu-site-header a:active,.bu-regional-liquid .bu-site-header button:active,.bu-local-search button:active{transform:scale(.92)!important}
+@media(prefers-reduced-motion:reduce){.bu-regional-liquid .bu-site-header a,.bu-regional-liquid .bu-site-header button,.bu-local-search button{transition:none!important;transform:none!important}}
+@media(prefers-reduced-transparency:reduce){.bu-region-backdrop{display:none}.bu-regional-liquid .bu-region-hero,.bu-regional-liquid .bu-site-header,.bu-local-search{background:#203b34!important;backdrop-filter:none!important}}
+`;document.head.append(style);
+ if(hero)hero.classList.add('bu-region-hero');
+ const backdrop=document.createElement('div');backdrop.className='bu-region-backdrop';backdrop.setAttribute('aria-hidden','true');document.body.prepend(backdrop);
+ const photo=cards.map(c=>c.querySelector('img[src]')).find(i=>i&&/^https?:|^\.\.\/assets\//.test(i.getAttribute('src')));
+ if(photo){const img=document.createElement('img');img.alt='';img.src=photo.src;img.decoding='async';img.onerror=()=>img.remove();backdrop.append(img);}
+ if(!cards.length)return;
+ const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
+ const entries=cards.map(card=>{const h=card.querySelector('.place-copy h2,h2,h3'),hi=h?.querySelector('.hindi-name');return {card,name:norm(card.dataset.place||card.dataset.placeName||card.dataset.name||h?.textContent),en:norm([...h?.childNodes||[]].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ')),hi:norm(hi?.textContent),city:norm(card.dataset.city||card.querySelector('.number,.location,.city')?.textContent)}});
+ const old=[...document.querySelectorAll('input[type="search"]')].filter(i=>!i.closest('.bu-site-header'));
+ const form=document.createElement('form');form.className='bu-local-search';form.setAttribute('role','search');form.innerHTML='<input type="search" aria-label="Search destinations" placeholder="Search a place or city…" autocomplete="off"><button type="submit">Search ↗</button><output aria-live="polite"></output>';
+ const input=form.querySelector('input'),out=form.querySelector('output');
+ const host=old[0]?.closest('form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search');
+ if(host&&!host.contains(cards[0]))host.after(form);else if(hero)hero.append(form);else cards[0].parentElement.before(form);
+ for(const i of old){const h=i.closest('form,.bu-glass-search,.searchbox,.search,.search-panel,.jh-search,.ap-search');if(h&&!h.contains(cards[0])&&!h.contains(form))h.hidden=true;else i.hidden=true;}
+ function filter(go){const q=norm(input.value),exact=entries.filter(e=>[e.name,e.en,e.hi].includes(q)),found=!q?entries:exact.length?exact:entries.filter(e=>q.split(' ').every(w=>(e.name+' '+e.en+' '+e.hi+' '+e.city).includes(w)));const set=new Set(found.map(e=>e.card));for(const e of entries){e.card.classList.toggle('bu-local-hidden',!set.has(e.card));if(set.has(e.card))e.card.hidden=false;}out.textContent=found.length?found.length+' destinations':'No matching place';if(go&&q&&found.length){found[0].card.style.scrollMarginTop='110px';found[0].card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+ input.addEventListener('input',()=>filter(false));form.addEventListener('submit',e=>{e.preventDefault();filter(true)});out.textContent=entries.length+' destinations';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',regionalGlass,{once:true});else regionalGlass();
+
 })();
