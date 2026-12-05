@@ -36,3 +36,40 @@
 .bu-ai-chat-panel .bu-ai-status{margin:2px 0!important;min-height:0}
 .bu-ai-chat-panel .bu-ai-hint{font-size:10px!important;margin:5px 0 0!important;flex-shrink:0}
 @media(max-width:480px){.bu-ai-chat-panel{height:min(590px,calc(100dvh - 107px));bottom:85px}}
+
+/* Mobile keyboard-safe chat: size against the visible viewport (iOS Safari). */
+.bu-ai-panel.bu-ai-chat-panel{
+  box-sizing:border-box;
+  max-height:none;
+}
+@media(max-width:600px){
+  .bu-ai-panel.bu-ai-chat-panel{
+    position:fixed!important;
+    top:var(--bu-ai-visible-top,12px)!important;
+    bottom:auto!important;
+    left:12px!important;
+    right:12px!important;
+    width:auto!important;
+    height:var(--bu-ai-visible-height,calc(100dvh - 100px))!important;
+    max-height:var(--bu-ai-visible-height,calc(100dvh - 100px))!important;
+    min-height:0!important;
+    border-radius:18px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .bu-ai-chat-panel header{padding:11px 14px;flex-shrink:0}
+  .bu-ai-chat-panel .bu-ai-content{padding:9px 12px 10px;min-height:0;overflow:hidden}
+  .bu-ai-chat-panel .bu-ai-chat{min-height:0;flex:1 1 auto;padding:3px 3px 8px}
+  .bu-ai-chat-panel .bu-ai-suggestions{gap:5px;margin:5px 0}
+  .bu-ai-chat-panel .bu-ai-suggestions button{padding:5px 9px}
+  .bu-ai-chat-panel .bu-ai-question{min-height:42px;max-height:70px;resize:none;font-size:16px}
+  .bu-ai-chat-panel .bu-ai-submit{margin:5px 0 2px;padding:9px 12px;min-height:42px}
+  .bu-ai-chat-panel .bu-ai-content label{margin:0 0 3px}
+  .bu-ai-chat-panel .bu-ai-hint{display:none}
+  .bu-ai-chat-panel .bu-ai-status{font-size:11px!important}
+  .bu-ai-chat-panel.bu-ai-keyboard-open .bu-ai-suggestions{display:none}
+  .bu-ai-chat-panel.bu-ai-keyboard-open header{padding:7px 12px}
+  .bu-ai-chat-panel.bu-ai-keyboard-open header strong{font-size:15px}
+  .bu-ai-chat-panel.bu-ai-keyboard-open header small{display:none}
+}
