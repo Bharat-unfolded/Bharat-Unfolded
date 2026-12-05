@@ -135,7 +135,7 @@ body.bu-regional-liquid{isolation:isolate;background:#203b34!important}
  const backdrop=document.createElement('div');backdrop.className='bu-region-backdrop';backdrop.setAttribute('aria-hidden','true');document.body.prepend(backdrop);
  const photo=cards.map(c=>c.querySelector('img[src]')).find(i=>i&&/^https?:|^\.\.\/assets\//.test(i.getAttribute('src')));
  if(photo){const img=document.createElement('img');img.alt='';img.src=photo.src;img.decoding='async';img.onerror=()=>img.remove();backdrop.append(img);}
- if(!cards.length)return;
+ if(!cards.length||document.getElementById('biharDirectSearch'))return;
  const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
  const entries=cards.map(card=>{const h=card.querySelector('.place-copy h2,h2,h3'),hi=h?.querySelector('.hindi-name');return {card,name:norm(card.dataset.place||card.dataset.placeName||card.dataset.name||h?.textContent),en:norm([...h?.childNodes||[]].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ')),hi:norm(hi?.textContent),city:norm(card.dataset.city||card.querySelector('.number,.location,.city')?.textContent)}});
 
