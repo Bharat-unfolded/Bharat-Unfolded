@@ -195,6 +195,18 @@ body:before,body:after{display:none!important}
   }
 }
 </style>
+<style id="delhi-hero-image-reliability">
+.delhi-hero-media{background:linear-gradient(155deg,#214a42,#093329 50%,#1d5b49)}
+.delhi-hero-media.delhi-photo-failed::before{
+  content:"DELHI • HERITAGE & HISTORY";
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:28px;text-align:center;color:#efcf88;font-size:clamp(18px,3vw,34px);
+  font-weight:800;letter-spacing:.12em;z-index:0
+}
+.delhi-photo-credit{font-size:11px;line-height:1.5;margin:0;padding:7px 18px;
+  background:#f4f6ef;color:#3b5d4d}
+.delhi-photo-credit a{color:#0d6447;text-underline-offset:2px}
+</style>
 <style id="delhi-header-card-fix">
 /* Keep the title, image and introduction together in one responsive hero card. */
 .delhi-header-card{isolation:isolate;overflow:hidden;border-radius:24px;background:#f8faf7}
@@ -240,13 +252,14 @@ body:before,body:after{display:none!important}
 <div class="top"><a class="back" href="../index.html">← BHARAT UNFOLDED</a></div>
 <article class="hero glass delhi-header-card">
   <div class="delhi-hero-media">
-    <img src="https://delhitourism.travel/images/places-to-visit/headers/humayun-s-tomb-delhi-entry-fee-timings-holidays-reviews-header.jpg" alt="Humayun's Tomb in Delhi" fetchpriority="high" loading="eager" decoding="async">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Humayun%27s%20Tomb-Delhi.jpg" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Humayun%27s-Tomb.jpg';}else{this.style.display='none';this.parentElement.classList.add('delhi-photo-failed');}" alt="Humayun's Tomb in Delhi" fetchpriority="high" loading="eager" decoding="async">
     <div class="delhi-hero-overlay">
       <span class="delhi-hero-eyebrow">BHARAT UNFOLDED · DELHI</span>
       <h1>33 Incredible Tourist Places to Visit in Delhi</h1>
       <p>Historic monuments, culture, markets and memorable journeys.</p>
     </div>
   </div>
+  <p class="delhi-photo-credit">Header photograph: <a href="https://commons.wikimedia.org/wiki/File:Humayun%27s_Tomb-Delhi.jpg" target="_blank" rel="noopener noreferrer">IshaGupta03 / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Backup: <a href="https://commons.wikimedia.org/wiki/File:Humayun%27s-Tomb.jpg" target="_blank" rel="noopener noreferrer">In2ute / CC BY-SA 4.0</a>.</p>
   <div class="copy"><div class="accent"></div>
 <p>Capital of India, the historical and vivacious Delhi is blessed with innumerable monuments, scenic locations and prominent shrines. From historic buildings showcasing the Mughal Era and British Raj to some of the country's best markets, entertainment zones and cuisines, Delhi has something for everyone.</p>
 <p>Delhi also boasts art galleries, rich museums and educational institutions. This metropolitan city brings together the modern and ancient worlds. Explore the popular sightseeing locations below.</p></div></article>
