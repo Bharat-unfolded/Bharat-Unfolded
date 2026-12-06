@@ -181,7 +181,7 @@ function queryFor(lat,lon,metres){
  'nwr(around:'+around+')[leisure~"^(park|garden|nature_reserve)$"][name];',
  'nwr(around:'+around+')[natural~"^(waterfall|beach|peak|cave_entrance)$"][name];'
  ];
- return '[out:json][timeout:18];('+tags.join('')+');out center 450;';
+ return '[out:json][timeout:25];('+tags.join('')+');out center 450;';
 }
 async function withTimeout(url,options,timeout){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
@@ -193,7 +193,7 @@ async function search(lat,lon,label){
  const serial=++searchNumber;
  setBusy(true);setStatus('Looking for nearby tourist places around '+label+'…');
  try{
-  const metres=Number(radius.value);
+  const metres=Math.min(50000,Math.max(3000,Number(radius.value)||5000));
   const data=new URLSearchParams({data:queryFor(lat,lon,metres)}).toString();
   let body=null,failures=[];
   for(const endpoint of endpoints){
