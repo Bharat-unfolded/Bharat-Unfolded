@@ -145,7 +145,7 @@ function isTempleTrip(style,preferences){return style==='temple'||style==='cultu
 function matchGuide(place,chosen){
  if(chosen)return plannerRegions.find(r=>r[1]===chosen);
  const q=guideNorm(place);
- const direct=plannerRegions.find(r=>q===guideNorm(r[0])||(' '+q+' ').includes(' '+guideNorm(r[0])+' '));
+ const direct=plannerRegions.slice().sort((a,b)=>b[0].length-a[0].length).find(r=>q===guideNorm(r[0])||(' '+q+' ').includes(' '+guideNorm(r[0])+' '));
  if(direct)return direct;
  const alias=Object.keys(guideAliases).sort((a,b)=>b.length-a.length).find(x=>(' '+q+' ').includes(' '+guideNorm(x)+' '));
  return alias?plannerRegions.find(r=>r[1]===guideAliases[alias]):null;
@@ -221,7 +221,7 @@ function downloadPrintFile(){
  sheet.className='print-sheet';sheet.removeAttribute('id');
  const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bharat Unfolded trip plan</title><style>@page{size:A4;margin:16mm}body{margin:24px auto;padding:0 18px;max-width:800px;font:15px/1.65 Arial,sans-serif;color:#20251f}h1,h2{color:#173e32}h1{border-bottom:2px solid #d7b66c}.print-meta{color:#59645d}.print-body{white-space:pre-wrap;overflow-wrap:anywhere}li{break-inside:avoid}@media print{body{margin:0;padding:0;max-width:none}}</style></head><body>'+sheet.outerHTML+'</body></html>';
  const url=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='bharat-unfolded-trip-plan.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
- $('saved').textContent='Printable file prepared. Open it in your browser and use Print or Save as PDF.';
+ $('saved').textContent='Printable HTML file prepared. Open it in your browser and use Print or Save as PDF.';
 }
 
 async function requestSmartTrip(trip){
@@ -246,6 +246,7 @@ try{
  const trip={place,from,days,people,budget,style,preferences,language,guideRegion:$('guideRegion').value,temple:isTempleTrip(style,preferences)};
  const guides=await loadPlannerGuides(trip);
  renderGuideMatches(guides,trip.temple);
+ if(!guides&&trip.temple){const root=$('guideMatches');root.hidden=false;const note=document.createElement('p');note.textContent='Our temple guide could not be matched or loaded. For named local places, select the destination state / UT and check its guide before planning.';root.append(note);}
  if(guides?.items.length){
   const note=document.createElement('p');note.textContent='Suggested places from our '+guides.region+' guide: '+guides.items.slice(0,Math.min(days+2,6)).map(x=>x.name).join(' · ')+'. Choose nearby places and confirm local travel times.';
   $('itinerary').append(note);
@@ -265,6 +266,8 @@ try{
 $('save').addEventListener('click',()=>{if(!currentPlan){$('saved').textContent='Create an itinerary first, then save it.';return;}try{localStorage.setItem('bu_saved_trip_plan',JSON.stringify(currentPlan));$('saved').textContent='✓ Plan saved on this device.';}catch(e){$('saved').textContent='Could not save in this browser. You can print your plan instead.';}});
 document.querySelectorAll('[data-ai-pref]').forEach(btn=>btn.addEventListener('click',()=>{const field=$('aiPreferences'), value=btn.dataset.aiPref;field.value=(field.value.trim()?field.value.trim()+'; ':'')+value;field.value=field.value.slice(0,400);if(/temples/i.test(value))$('style').value='temple';field.focus();}));
 $('print').addEventListener('click',printCurrentPlan);
+window.addEventListener('beforeprint',()=>{const sheet=makePrintSheet();if(!sheet)return;document.getElementById('buPrintSheet')?.remove();document.body.append(sheet);document.body.classList.add('bu-print-ready');});
+window.addEventListener('afterprint',()=>{document.body.classList.remove('bu-print-ready');document.getElementById('buPrintSheet')?.remove();});
 $('downloadPrint').addEventListener('click',downloadPrintFile);
 $('destination').addEventListener('input',()=>{if($('destination').value.trim())updateSearchLinks($('destination').value.trim(),$('start').value.trim());});
 </script></body></html>
