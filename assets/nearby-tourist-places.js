@@ -6,7 +6,8 @@ const status = byId('status'), summary=byId('summary'), results=byId('results');
 const locate=byId('locate'),citySearch=byId('citySearch'),city=byId('city'),radius=byId('radius');
 const filters=[...document.querySelectorAll('.filter')];
 let places=[],kind='all',working=false,searchNumber=0,center=null;
-const endpoint='https://overpass-api.de/api/interpreter';
+// Community Overpass instances may rate-limit or become unavailable. No API key or server proxy.
+const endpoints=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
 const classify=t=>{
  if(t.amenity==='place_of_worship'||t.building==='temple'||t.religion||t.historic==='wayside_shrine')return 'temple';
  if(t.historic||['museum','gallery'].includes(t.tourism))return 'heritage';
@@ -19,6 +20,19 @@ function distance(a,b,c,d){const deltaLat=deg(c-a),deltaLon=deg(d-b);const h=Mat
 function setStatus(message,error=false){status.textContent=message;status.classList.toggle('error',error);}
 function setBusy(on){working=on;locate.disabled=on;citySearch.disabled=on;radius.disabled=on;citySearch.textContent=on?'Searching…':'🔎 Search this city';}
 function errorResults(message){results.replaceChildren();const p=document.createElement('p');p.className='empty';p.textContent=message;results.append(p);summary.textContent='No results to display.';}
+function mapFallback(lat,lon,label,message){
+ places=[];results.replaceChildren();summary.textContent='Live place listings unavailable; search nearby on Google Maps instead.';
+ const box=document.createElement('div');box.className='empty';
+ const note=document.createElement('p');note.textContent=message;box.append(note);
+ const query=encodeURIComponent('tourist attractions near '+label);
+ const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+query;
+ a.target='_blank';a.rel='noopener noreferrer';a.textContent='🔎 Explore nearby places on Google Maps ↗';
+ a.style.cssText='display:inline-block;margin:12px 0;padding:13px 16px;border-radius:99px;background:#e5c477;color:#163629;font-weight:850;text-decoration:none';
+ box.append(a);
+ const alternative=document.createElement('p');alternative.textContent='Or browse our India travel guides to find known attractions. These links do not claim verified distances.';
+ const guide=document.createElement('a');guide.href='destinations.html';guide.textContent='Bharat Unfolded destination guides ↗';
+ box.append(alternative,guide);results.append(box);
+}
 function draw(){
  results.replaceChildren();
  const current=places.filter(p=>kind==='all'||p.kind===kind).slice(0,60);
@@ -62,10 +76,20 @@ async function search(lat,lon,label){
  setBusy(true);setStatus('Looking for nearby tourist places around '+label+'…');
  try{
   const metres=Number(radius.value);
-  const data=new URLSearchParams({data:queryFor(lat,lon,metres)});
-  const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data.toString(),cache:'no-store'},26000);
-  if(!res.ok)throw new Error('OpenStreetMap search is busy (HTTP '+res.status+').');
-  const body=await res.json();
+  const data=new URLSearchParams({data:queryFor(lat,lon,metres)}).toString();
+  let body=null,failures=[];
+  for(const endpoint of endpoints){
+    try{
+      const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data,cache:'no-store'},14000);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const candidate=await res.json();
+      if(!Array.isArray(candidate.elements))throw new Error('Invalid place response');
+      body=candidate;break;
+    }catch(error){
+      failures.push(error.message||'Connection problem');
+    }
+  }
+  if(!body)throw Error('All community map servers unavailable: '+failures.join(', '));
   if(serial!==searchNumber)return;
   const unique=new Map();
   for(const element of body.elements||[]){
@@ -82,8 +106,9 @@ async function search(lat,lon,label){
   setStatus('Results near '+label+'. Open a card to see directions or the map listing.');
   draw();
  }catch(error){
-  setStatus('Nearby search could not be completed. The public map service may be busy; try again later.',true);
-  errorResults('You can still browse Bharat Unfolded destination guides or open Google Maps to look for attractions.');
+  console.warn('[Bharat Unfolded nearby] Public map query unavailable',error);
+  setStatus('The public map services did not respond. Use the backup map search below.',true);
+  mapFallback(lat,lon,label,'Public OpenStreetMap servers are busy or could not be reached. You can still find nearby attractions using this map search.');
  }finally{setBusy(false);}
 }
 locate.addEventListener('click',()=>{
@@ -109,7 +134,11 @@ async function findCity(){
   const item=matches[0],lat=Number(item.lat),lon=Number(item.lon);
   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Invalid map coordinates');
   center={lat,lon,label:item.display_name.split(',').slice(0,2).join(', ')};
- }catch(error){setStatus(error.message||'City search failed. Please try again.',true);setBusy(false);return;}
+ }catch(error){
+   setStatus('City lookup is unavailable. You can search attractions using Google Maps below.',true);
+   mapFallback(null,null,q,'The public city lookup did not respond. Open a nearby attractions search for '+q+'.');
+   setBusy(false);return;
+ }
  setBusy(false);search(center.lat,center.lon,center.label);
 }
 citySearch.addEventListener('click',findCity);
