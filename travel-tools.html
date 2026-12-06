@@ -62,7 +62,7 @@ body:not(.planner-ready) .grid{visibility:hidden}#plannerGate{position:fixed;ins
 
 .trip-day-list{list-style:none;padding:0!important;margin:12px 0!important;display:grid;gap:10px}.trip-day-list .trip-day{padding:13px 14px;border:1px solid #94d6bd45;border-radius:14px;background:#102922;min-width:0}.trip-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.trip-day-head strong{color:#bcf3dd;font-size:15px}.trip-day-head .trip-day-tag{color:#c7d8cf;border:1px solid #95ccaf44;border-radius:20px;padding:2px 7px;font-size:10px}.trip-day-list .trip-day p{white-space:pre-wrap;overflow-wrap:anywhere;color:#f5f4e7;font-size:14px;line-height:1.7;margin:0}.result button:disabled,#planner button:disabled{opacity:.55;cursor:wait}@media print{.trip-day-list .trip-day{background:#fff!important;color:#20251f!important;break-inside:avoid}.trip-day-list .trip-day p,.trip-day-head strong,.trip-day-tag{color:#20251f!important}}
 
-#retryAI[hidden]{display:none!important}#retryAI{margin:6px 0 12px}.trip-day-tag{white-space:normal;text-align:right}@media print{#retryAI{display:none!important}}
+#retryAI[hidden]{display:none!important}.trip-day-list .trip-day .travel-caution{font-size:12px;color:#f0d7a4;margin-top:9px}#retryAI{margin:6px 0 12px}.trip-day-tag{white-space:normal;text-align:right}@media print{#retryAI{display:none!important}}
 </style></head><body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NG4D682R" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
@@ -182,9 +182,13 @@ function selectGuidePlaces(all,region,place,temple){
   return {items:sorted,nearby:false};
  }
  const matches=sorted.filter(x=>score(x)>0);
- return {items:matches.length?matches:sorted,nearby:!matches.length};
+ return {items:matches,nearby:!matches.length};
 }
+const kotaGuideSource='https://www.tourism.rajasthan.gov.in/kota.html';
+const kotaNames=[['Godavari Dham','गोदावरी धाम',true],['Khade Ganesh Ji Temple','खड़े गणेश जी मंदिर',true],['Kansua Shiv Temple','कंसुआ शिव मंदिर',true],['Mathuradheesh Temple','मथुराधीश मंदिर',true],['Daadh Devi Temple','दाढ़ देवी मंदिर',true],['Charan Chauki','चरण चौकी',true],['Karni Mata Temple near Abheda Mahal','अभेड़ा महल के पास करणी माता मंदिर',true],['Karneshwar Temple','कर्णेश्वर मंदिर',true],['Garadia Mahadev','गरडिया महादेव',true],['Geparnath Temple','गेपरनाथ मंदिर',true],['Garh Palace','गढ़ पैलेस',false],['Rao Madho Singh Museum','राव माधो सिंह संग्रहालय',false],['Kishore Sagar and Kota Jagmandir','किशोर सागर और कोटा जगमंदिर',false],['Chambal Garden','चंबल उद्यान',false],['Abheda Mahal','अभेड़ा महल',false]];
+function kotaGuide(trip){if(!/^(kota|कोटा)(?:\s*[,]?\s*(rajasthan|राजस्थान))?$/i.test(trip.place.trim()))return null;const dev=trip.language==='Hindi'||trip.language==='Maithili';return {region:'Kota',url:kotaGuideSource,official:true,nearby:false,items:kotaNames.filter(x=>!trip.temple||x[2]).map(x=>({name:x[dev?1:0],location:'Kota district',desc:'',temple:x[2],href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x[0]+' Kota Rajasthan')}))};}
 async function loadPlannerGuides(trip){
+ const official=kotaGuide(trip);if(official)return official;
  const region=matchGuide(trip.place,trip.guideRegion);
  if(!region)return null;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
@@ -196,10 +200,10 @@ async function loadPlannerGuides(trip){
 function renderGuideMatches(guides,temple){
  const root=$('guideMatches');root.replaceChildren();root.hidden=!guides;if(!guides)return;
  const title=document.createElement('h4');title.textContent=(temple?'Temple & pilgrimage places':'Destination suggestions')+' · '+guides.region;
- const note=document.createElement('p');note.textContent=guides.items.length?(guides.nearby?'Other places in the selected state guide; check their distance from your destination.':'From Bharat Unfolded’s destination guide. Select any place to read more; confirm access and opening times before travelling.'):'No matching place cards found in this guide.';
+ const note=document.createElement('p');note.textContent=guides.official?'Kota city and nearby district attractions from Rajasthan Tourism. Individual links open map searches; confirm access and opening times.':guides.items.length?(guides.nearby?'Other places in the selected state guide; check their distance from your destination.':'From Bharat Unfolded’s destination guide. Select any place to read more; confirm access and opening times before travelling.'):'No matching place cards found in this guide.';
  const list=document.createElement('div');list.className='guide-list';
  for(const item of guides.items){const link=document.createElement('a');link.href=item.href;link.textContent=item.name;list.append(link);}
- const full=document.createElement('a');full.href=guides.url;full.textContent='Open full '+guides.region+' guide ↗';list.append(full);root.append(title,note,list);
+ const full=document.createElement('a');full.href=guides.url;full.textContent=guides.official?'Official Rajasthan Tourism · Kota ↗':'Open full '+guides.region+' guide ↗';list.append(full);root.append(title,note,list);
 }
 function makePrintSheet(){
  if(!currentPlan)return null;
@@ -273,7 +277,7 @@ function renderTripRows(rows,trip){
   const head=document.createElement('div');head.className='trip-day-head';
   const title=document.createElement('strong');title.textContent=(trip.language==='Hindi'?'दिन ':'Day ')+row.day;
   const tag=document.createElement('span');tag.className='trip-day-tag';tag.textContent=row.ai?'AI-generated':'Awaiting AI · starter';head.append(title,tag);
-  const p=document.createElement('p');p.textContent=row.plan;card.append(head,p);list.append(card);
+  const p=document.createElement('p');p.textContent=row.plan;card.append(head,p);if(trip.from&&trip.from.toLowerCase()!==trip.place.toLowerCase()&&(row.day===1||row.day===trip.days)){const caution=document.createElement('p');caution.className='travel-caution';caution.textContent=trip.language==='Hindi'?'यात्रा में एक दिन से अधिक लग सकता है। ट्रेन या बस का वास्तविक समय देखकर ही दर्शन और ठहरने की योजना बनाएं।':'Travel may take more than one day. Confirm actual train/bus timings before scheduling sightseeing or stays.';card.append(caution);}list.append(card);
  }
  root.append(list);
  if(trip.budget){const p=document.createElement('p');p.textContent='Total budget: ₹'+trip.budget.toLocaleString('en-IN')+' · Approx. ₹'+Math.round(trip.budget/trip.people/trip.days).toLocaleString('en-IN')+' per person per day (allocation, not live prices).';root.append(p);}
@@ -309,7 +313,7 @@ try{
   $('itinerary').append(note);
   currentPlan.html=$('itinerary').innerHTML;
  }
- const guideNames=guides?.items.slice(0,14).map(x=>x.name+(x.location?' ('+x.location.slice(0,60)+')':'')+(x.desc?' — '+x.desc.slice(0,90):'')).join('; ')||'';
+ const guideNames=guides&&!guides.nearby?guides.items.slice(0,14).map(x=>x.name+(x.location?' ('+x.location.slice(0,60)+')':'')+(x.desc?' — '+x.desc.slice(0,90):'')).join('; '):'';
  const rows=makeTripRows(trip,tasks,guides);
  retryTrip={trip:{...trip,guideNames},rows};
  renderTripRows(rows,trip);
