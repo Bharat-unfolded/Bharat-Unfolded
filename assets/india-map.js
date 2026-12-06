@@ -25,6 +25,79 @@
   const href = r => (r[2] === 'ut' ? 'union-territories/' : 'states/') + r[1] + '.html';
   const svgHost = document.getElementById('indiaMapSvg');
   const status = document.getElementById('indiaMapStatus');
+  const smart = document.createElement('section');
+  smart.id = 'buSmartMap';
+  smart.className = 'bu-smart-map';
+  smart.setAttribute('aria-label', 'Smart India Map destination explorer');
+  smart.innerHTML = '<div class="bu-smart-head"><div><span class="bu-smart-kicker">SMART INDIA MAP</span><h3 id="buSmartTitle">Choose a state or Union Territory</h3><p id="buSmartMessage">Tap any region to explore its tourist places, temples and heritage on this page.</p></div><a id="buSmartGuide" href="destinations.html">Browse all destinations ↗</a></div><div class="bu-smart-tools"><label for="buSmartFind">Find a place in this region</label><input id="buSmartFind" type="search" placeholder="Search temples, forts, lakes, markets…" autocomplete="off" disabled><div id="buSmartFilters" class="bu-smart-filters" role="group" aria-label="Filter places"><button type="button" data-filter="all" aria-pressed="true">All places</button><button type="button" data-filter="temple" aria-pressed="false">Temples</button><button type="button" data-filter="heritage" aria-pressed="false">Heritage</button><button type="button" data-filter="nature" aria-pressed="false">Nature</button></div></div><div id="buSmartPlaces" class="bu-smart-places" aria-live="polite"><p class="bu-smart-empty">Select a region above to see its places.</p></div>';
+  root.append(smart);
+  const smartTitle=smart.querySelector('#buSmartTitle'),smartMessage=smart.querySelector('#buSmartMessage'),smartGuide=smart.querySelector('#buSmartGuide');
+  const smartInput=smart.querySelector('#buSmartFind'),smartPlaces=smart.querySelector('#buSmartPlaces');
+  let chosen=null,places=[],activeFilter='all',regionRequest=0,svgSelection=null;
+  const normalise=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const templeRx=/temple|mandir|shrine|gurudwara|gurdwara|masjid|mosque|dargah|church|monastery|math|jyotirlinga|mahaveer|mahavir|akshardham|देव|मंदिर|धाम/;
+  const heritageRx=/fort|palace|mahal|museum|heritage|monument|tomb|memorial|qila|quila|stepwell|archaeolog|histor|ruins|किला|महल/;
+  const natureRx=/lake|waterfall|forest|wildlife|park|garden|hill|mountain|beach|river|valley|falls|desert|sanctuary|झील|झरना/;
+  const categoryOf=name=>templeRx.test(normalise(name))?'temple':heritageRx.test(normalise(name))?'heritage':natureRx.test(normalise(name))?'nature':'other';
+  function drawPlaces(){
+    smartPlaces.replaceChildren();
+    const q=normalise(smartInput.value);
+    const matches=places.filter(p=>(activeFilter==='all'||p.category===activeFilter)&&(!q||normalise(p.name+' '+p.location).includes(q)));
+    if(!matches.length){const empty=document.createElement('p');empty.className='bu-smart-empty';empty.textContent=places.length?'No matching places in this guide. Try another category or search term.':'No listed attractions found in this guide. Open the complete regional guide for more information.';smartPlaces.append(empty);return;}
+    const list=document.createElement('div');list.className='bu-smart-grid';
+    for(const p of matches.slice(0,80)){
+      const a=document.createElement('a');a.className='bu-smart-place';a.href=p.href;
+      const tag=document.createElement('small');tag.textContent=p.category==='other'?'Destination':p.category==='temple'?'Temple & spiritual':p.category==='heritage'?'Heritage':'Nature';
+      const strong=document.createElement('strong');strong.textContent=p.name;
+      const label=document.createElement('span');label.textContent=(p.location||chosen[0])+' · View details ↗';
+      a.append(tag,strong,label);list.append(a);
+    }
+    smartPlaces.append(list);
+    if(matches.length>80){const n=document.createElement('p');n.className='bu-smart-empty';n.textContent='Showing first 80 matches. Refine your search for more.';smartPlaces.append(n);}
+  }
+  async function selectRegion(region){
+    if(!region)return;chosen=region;const requestId=++regionRequest;
+    select.value=region[1];go.disabled=false;
+    smartTitle.textContent=region[0]+' · Places to explore';
+    smartMessage.textContent='Loading destinations from the existing Bharat Unfolded travel guide…';
+    smartGuide.href=href(region);smartGuide.textContent='Open full '+region[0]+' guide ↗';
+    smartInput.value='';smartInput.disabled=true;places=[];activeFilter='all';
+    smart.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='all')));
+    smartPlaces.replaceChildren();const waiting=document.createElement('p');waiting.className='bu-smart-empty';waiting.textContent='Loading verified guide entries…';smartPlaces.append(waiting);
+    if(svgSelection)svgSelection.classList.remove('is-selected');
+    svgSelection=svgHost.querySelector('.map-region[data-slug="'+region[1]+'"]');
+    if(svgSelection)svgSelection.classList.add('is-selected');
+    status.textContent=region[0]+' selected — explore places below or open its guide.';
+    try{
+      const response=await fetch(href(region),{cache:'default'});
+      if(!response.ok)throw Error('Guide HTTP '+response.status);
+      const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+      if(requestId!==regionRequest)return;
+      const used=new Set(),entries=[];
+      for(const card of doc.querySelectorAll('.place-card,article.card,.destination-card,article.place,[data-place-name]')){
+        const title=card.dataset.place||card.dataset.placeName||card.querySelector('.place-copy h2,h2,h3,[data-place-name]')?.textContent;
+        const name=String(title||'').replace(/\s+/g,' ').trim();if(!name||used.has(normalise(name)))continue;
+        used.add(normalise(name));
+        const location=(card.querySelector('.location,.loc,.meta,.kicker,[data-location]')?.textContent||region[0]).replace(/\s+/g,' ').trim().slice(0,90);
+        const anchor=card.id?'#'+encodeURIComponent(card.id):'#bu-place='+encodeURIComponent(name);
+        entries.push({name,location,category:categoryOf(name),href:href(region)+anchor});
+      }
+      places=entries;smartInput.disabled=false;
+      smartMessage.textContent=places.length+' places listed in our '+region[0]+' guide. Filter or search, then open a place for details.';
+      drawPlaces();
+    }catch(error){
+      if(requestId!==regionRequest)return;
+      smartMessage.textContent='Could not load this regional guide right now.';
+      smartPlaces.replaceChildren();const p=document.createElement('p');p.className='bu-smart-empty';p.textContent='Please open the full guide using the link above, or try another region.';smartPlaces.append(p);
+    }
+  }
+  smartInput.addEventListener('input',drawPlaces);
+  smart.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+    activeFilter=button.dataset.filter;
+    smart.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    drawPlaces();
+  }));
+
   const picker = document.createElement('form');
   picker.className = 'bu-map-picker';
   const select = document.createElement('select');
@@ -36,7 +109,7 @@
   go.type = 'submit';
   go.textContent = 'Open guide ↗';
   go.disabled = true;
-  select.addEventListener('change', () => { go.disabled = !select.value; const r = regions.find(item => item[1] === select.value); status.textContent = r ? r[0] + ' · ' + (r[2] === 'ut' ? 'Union Territory' : 'State') + ' · Open travel guide ↗' : 'Choose a region to open its guide.'; });
+  select.addEventListener('change', () => { go.disabled = !select.value; const r = regions.find(item => item[1] === select.value); if(r)selectRegion(r); });
   picker.addEventListener('submit', event => {
     event.preventDefault();
     const region = regions.find(r => r[1] === select.value);
@@ -106,11 +179,11 @@
         el.addEventListener('focus', showRegion);
         el.addEventListener('blur', resetStatus);
 
-        el.addEventListener('click', () => { window.location.href = href(region); });
+        el.addEventListener('click', () => { selectRegion(region); smart.scrollIntoView({behavior:'smooth',block:'nearest'}); });
         el.addEventListener('keydown', event => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            window.location.href = href(region);
+            selectRegion(region); smart.scrollIntoView({behavior:'auto',block:'nearest'});
           }
         });
       });
@@ -144,6 +217,8 @@
         }
         marker.addEventListener('pointerenter', () => { status.textContent = region[0] + ' · Union Territory · Open travel guide ↗'; });
         marker.addEventListener('focus', () => { status.textContent = region[0] + ' · Union Territory · Open travel guide ↗'; });
+        marker.addEventListener('click', event => {event.preventDefault();selectRegion(region);smart.scrollIntoView({behavior:'smooth',block:'nearest'});});
+        marker.addEventListener('keydown', event => {if(event.key===' '){event.preventDefault();selectRegion(region);}});
         svg.append(marker);
       }
       svgHost.replaceChildren(svg);
