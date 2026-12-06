@@ -1,0 +1,74 @@
+name: Lighthouse site speed audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'union-territories/delhi.html'
+      - 'news-stories.html'
+      - 'assets/**'
+      - '.github/workflows/lighthouse-audit.yml'
+  schedule:
+    - cron: '30 2 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: ${{ matrix.page }} / ${{ matrix.device }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - page: homepage
+            url: https://vezorex.shop/
+            device: mobile
+          - page: homepage
+            url: https://vezorex.shop/
+            device: desktop
+          - page: delhi
+            url: https://vezorex.shop/union-territories/delhi.html
+            device: mobile
+          - page: news
+            url: https://vezorex.shop/news-stories.html
+            device: mobile
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run real Lighthouse browser test
+        shell: bash
+        env:
+          PAGE_URL: ${{ matrix.url }}
+          DEVICE: ${{ matrix.device }}
+          PAGE_NAME: ${{ matrix.page }}
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          EXTRA_ARGS=()
+          if [ "$DEVICE" = "desktop" ]; then
+            EXTRA_ARGS+=(--preset=desktop)
+          fi
+          npx --yes lighthouse@12 "$PAGE_URL" \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --output=json --output=html \
+            --output-path="./reports/${PAGE_NAME}-${DEVICE}" \
+            "${EXTRA_ARGS[@]}" \
+            --quiet
+
+      - name: Save HTML and JSON reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ matrix.page }}-${{ matrix.device }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
