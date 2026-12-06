@@ -36,7 +36,7 @@
   go.type = 'submit';
   go.textContent = 'Open guide ↗';
   go.disabled = true;
-  select.addEventListener('change', () => { go.disabled = !select.value; });
+  select.addEventListener('change', () => { go.disabled = !select.value; const r = regions.find(item => item[1] === select.value); status.textContent = r ? r[0] + ' · ' + (r[2] === 'ut' ? 'Union Territory' : 'State') + ' · Open travel guide ↗' : 'Choose a region to open its guide.'; });
   picker.addEventListener('submit', event => {
     event.preventDefault();
     const region = regions.find(r => r[1] === select.value);
@@ -44,6 +44,21 @@
   });
   picker.append(select, go);
   status.after(picker);
+  const utList = document.createElement('section');
+  utList.className = 'bu-ut-list';
+  const utTitle = document.createElement('h3');
+  utTitle.textContent = 'All 8 Union Territories';
+  const utLinks = document.createElement('div');
+  utLinks.className = 'bu-ut-links';
+  regions.filter(r => r[2] === 'ut').forEach(r => {
+    const link = document.createElement('a');
+    link.href = href(r);
+    link.textContent = r[0];
+    utLinks.append(link);
+  });
+  utList.append(utTitle, utLinks);
+  picker.after(utList);
+
 
   async function loadLocalMap() {
     try {
@@ -99,6 +114,38 @@
           }
         });
       });
+
+      // Approximate marker anchors from the largest component of each small UT in the existing SVG.
+      // Keep original paths intact; markers make tiny regions visible at mobile scale.
+      const anchors = [
+        ['chandigarh',312.2,268.7],['delhi',322.8,344.2],
+        ['dadra-nagar-haveli-and-daman-and-diu',195.6,636.4],
+        ['puducherry',407.3,939],['lakshadweep',182,950.8],
+        ['andaman-and-nicobar-islands',816.8,885.4]
+      ];
+      for (const [slug,x,y] of anchors) {
+        const region = regions.find(r => r[1] === slug && r[2] === 'ut');
+        if (!region) continue;
+        const marker = document.createElementNS(ns,'a');
+        marker.setAttribute('class','bu-ut-marker');
+        marker.setAttribute('href',href(region));
+        marker.setAttribute('aria-label','Open ' + region[0] + ' guide');
+        marker.setAttribute('tabindex','0');
+        const title = document.createElementNS(ns,'title');
+        title.textContent = region[0];
+        marker.append(title);
+        for (const [cls,radius] of [['ut-ring',15],['ut-center',7]]) {
+          const circle = document.createElementNS(ns,'circle');
+          circle.setAttribute('class',cls);
+          circle.setAttribute('cx',String(x));
+          circle.setAttribute('cy',String(y));
+          circle.setAttribute('r',String(radius));
+          marker.append(circle);
+        }
+        marker.addEventListener('pointerenter', () => { status.textContent = region[0] + ' · Union Territory · Open travel guide ↗'; });
+        marker.addEventListener('focus', () => { status.textContent = region[0] + ' · Union Territory · Open travel guide ↗'; });
+        svg.append(marker);
+      }
       svgHost.replaceChildren(svg);
       root.classList.add('map-ready');
       root.classList.remove('map-fallback');
