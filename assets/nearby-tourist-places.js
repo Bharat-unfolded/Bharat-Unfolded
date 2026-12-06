@@ -57,6 +57,9 @@ const curatedCityPlaces={
 };
 const curatedAliases={'पटना':'patna','कोटा':'kota'};
 let directCity=null;
+let gpsRequest=0;
+const knownCityCenters=[{name:'kota',lat:25.18,lon:75.83},{name:'patna',lat:25.61,lon:85.14}];
+function closeCity(lat,lon){const candidate=knownCityCenters.map(c=>({...c,km:distance(lat,lon,c.lat,c.lon)})).sort((a,b)=>a.km-b.km)[0];return candidate&&candidate.km<=25?candidate.name:null;}
 function directCityName(q){
  const clean=normCity(q),first=clean.split(',')[0].trim();
  return curatedAliases[first]||(['patna','kota'].includes(first)?first:null);
@@ -132,8 +135,9 @@ async function localGuideFallback(label){
 }
 async function mapFallback(lat,lon,label,message){
  places=[];results.replaceChildren();summary.textContent='Live map unavailable; checking our destination guides…';
- const shown=await localGuideFallback(label);
- if(shown){setStatus('Showing existing Bharat Unfolded guide places for '+label+'. Live kilometre distances are unavailable.');}
+ const nearbyCity=Number.isFinite(lat)&&Number.isFinite(lon)?closeCity(lat,lon):null;
+ const shown=nearbyCity?showDirectCity(nearbyCity):await localGuideFallback(label);
+ if(shown){setStatus('Showing city-guide suggestions near '+label+'. Exact GPS distances have not been verified.');}
  else{
   results.replaceChildren();const box=document.createElement('div');box.className='empty';
   const p=document.createElement('p');p.textContent=message;box.append(p);results.append(box);
@@ -225,15 +229,47 @@ async function search(lat,lon,label){
   await mapFallback(lat,lon,label,'Public OpenStreetMap servers are busy or could not be reached. You can still find nearby attractions using this map search.');
  }finally{setBusy(false);}
 }
+// Location is browser-controlled: never promise access when denied by Safari or an embedded webview.
+function locationHelp(message){
+ setStatus(message,true);
+ results.replaceChildren();
+ const wrap=document.createElement('div');wrap.className='empty';
+ const para=document.createElement('p');para.textContent='To enable location on iPhone: open this page directly in Safari, allow location for the site when asked, and check Settings → Privacy & Security → Location Services → Safari Websites. If the in-app browser blocks location, open the page in Safari instead.';wrap.append(para);
+ const safari=document.createElement('a');safari.href=location.href;safari.textContent='Open this page in your browser ↗';safari.style.cssText='display:inline-block;margin:12px 0;color:#ffe1a0;font-weight:800';wrap.append(safari);
+ const alternative=document.createElement('p');alternative.textContent='You can always enter Kota, Patna or another city above and choose Search this city without giving GPS permission.';wrap.append(alternative);
+ results.append(wrap);
+ summary.textContent='Location access unavailable; city search remains available.';
+}
 locate.addEventListener('click',()=>{
  if(working)return;
- if(!navigator.geolocation){setStatus('Location access is not supported in this browser. Search a town or city instead.',true);return;}
- setStatus('Please approve the location request in your browser…');
- navigator.geolocation.getCurrentPosition(
-  p=>{center={lat:p.coords.latitude,lon:p.coords.longitude,label:'your location'};search(center.lat,center.lon,center.label);},
-  e=>{setStatus(e.code===1?'Location permission was denied. Search a city instead.':'Could not get your location. Search a city instead.',true);},
-  {enableHighAccuracy:false,timeout:12000,maximumAge:120000}
- );
+ const request=++gpsRequest;
+ if(!window.isSecureContext){locationHelp('Location requires a secure HTTPS page. Open https://vezorex.shop/nearby-tourist-places.html directly in Safari.');return;}
+ if(!navigator.geolocation){locationHelp('This browser does not provide location access. Open in Safari or use city search.');return;}
+ setBusy(true);
+ setStatus('Waiting for location permission… Please allow location in your browser.');
+ let finished=false;
+ const watchdog=setTimeout(()=>finishError({code:3}),20000);
+ function done(){if(finished||request!==gpsRequest)return false;finished=true;clearTimeout(watchdog);setBusy(false);return true;}
+ function finishError(error){
+  if(!done())return;
+  if(error.code===1)locationHelp('Location permission blocked or denied. Allow it in Safari settings, or search by city.');
+  else if(error.code===3)locationHelp('Location timed out. Turn on Location Services and try Safari, or search by city.');
+  else locationHelp('Could not determine your location. Try moving near a window or search by city.');
+ }
+ try{
+  navigator.geolocation.getCurrentPosition(
+   p=>{
+    if(!done())return;
+    const lat=p.coords.latitude,lon=p.coords.longitude;
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)){locationHelp('Invalid GPS location returned. Search a city instead.');return;}
+    center={lat,lon,label:'your GPS location'};directCity=null;
+    setStatus('Location found. Loading mapped places near you…');
+    search(lat,lon,center.label);
+   },
+   finishError,
+   {enableHighAccuracy:false,timeout:16000,maximumAge:60000}
+  );
+ }catch(error){finishError({code:2});}
 });
 async function findCity(){
  const q=city.value.trim();if(working)return;
