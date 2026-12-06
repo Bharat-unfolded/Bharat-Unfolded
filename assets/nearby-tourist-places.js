@@ -40,6 +40,55 @@ const guideCities={
  'srinagar':['jammu-and-kashmir','jammu and kashmir','union-territories']
 };
 const normCity=value=>String(value||'').toLowerCase().trim().replace(/\s+/g,' ');
+/* Direct city suggestions from existing Bharat Unfolded guides. No live distance claims. */
+const curatedCityPlaces={
+ patna:[
+ ['Buddha Smriti Park (Buddha Memorial Park)','Fraser Road, near Patna Junction','nature'],
+ ['Bihar Museum','Bailey Road, Patna','heritage'],
+ ['Golghar','Near Gandhi Maidan, Patna','heritage'],
+ ['Mahavir Mandir (Patna)','Fraser Road, beside Patna Junction','temple'],
+ ['Takhat Shri Harimandir Ji Patna Sahib','Harimandir Gali, Patna City','temple'],
+ ['Shri Badi Patan Devi Temple, Patna','Sadikpur, Patna City','temple']
+ ],
+ kota:[
+ ['Seven Wonders Park','Kota, Rajasthan','nature'],
+ ['Chambal Riverfront','Kota, Rajasthan','attraction']
+ ]
+};
+const curatedAliases={'पटना':'patna','कोटा':'kota'};
+let directCity=null;
+function directCityName(q){
+ const clean=normCity(q),first=clean.split(',')[0].trim();
+ return curatedAliases[first]||(['patna','kota'].includes(first)?first:null);
+}
+function showDirectCity(q){
+ const name=directCityName(q);
+ if(!name)return false;
+ directCity=name;places=[];center=null;
+ const region=name==='patna'?'bihar':'rajasthan';
+ const entries=curatedCityPlaces[name].filter(item=>kind==='all'||item[2]===kind);
+ results.replaceChildren();
+ const box=document.createElement('div');box.className='empty';
+ const note=document.createElement('p');note.textContent='Places listed in our '+name[0].toUpperCase()+name.slice(1)+' travel guide. These are city suggestions, NOT verified within '+Number(radius.value)/1000+' km. Exact distance and opening hours are not available here.';box.append(note);
+ const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:15px';
+ for(const item of entries){
+  const card=document.createElement('article');card.className='card';
+  const tag=document.createElement('span');tag.className='category';tag.textContent=categoryName[item[2]];
+  const h=document.createElement('h2');h.textContent=item[0];
+  const p=document.createElement('p');p.textContent=item[1];
+  const link=document.createElement('a');link.href='states/'+region+'.html#bu-place='+encodeURIComponent(item[0]);link.textContent='View full guide ↗';
+  const map=document.createElement('a');map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item[0]+' '+name);map.rel='noopener noreferrer';map.target='_blank';map.textContent=' Find on map ↗';
+  card.append(tag,h,p,link,map);list.append(card);
+ }
+ if(!entries.length){const empty=document.createElement('p');empty.textContent='No city suggestions for this category. Try All places.';box.append(empty);}
+ box.append(list);
+ const all=document.createElement('a');all.href='states/'+region+'.html';all.textContent='Open complete '+region+' guide ↗';box.append(all);
+ results.append(box);
+ summary.textContent=entries.length+' of '+curatedCityPlaces[name].length+' city-guide suggestions · not a live radius search.';
+ setStatus('Showing '+name+' suggestions from Bharat Unfolded. Live nearby distances are not verified.');
+ return true;
+}
+
 function cityGuide(label){
  const text=normCity(label);
  const key=Object.keys(guideCities).sort((a,b)=>b.length-a.length).find(city=>
@@ -189,6 +238,8 @@ locate.addEventListener('click',()=>{
 async function findCity(){
  const q=city.value.trim();if(working)return;
  if(q.length<2){setStatus('Enter a town or city name (at least 2 characters).',true);city.focus();return;}
+ directCity=null;
+ if(showDirectCity(q))return;
  setBusy(true);setStatus('Finding '+q+' on the map…');
  try{
   const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q='+encodeURIComponent(q);
@@ -208,6 +259,6 @@ async function findCity(){
 }
 citySearch.addEventListener('click',findCity);
 city.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();findCity();}});
-radius.addEventListener('change',()=>{if(center&&!working)search(center.lat,center.lon,center.label);});
-filters.forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(places.length)draw();}));
+radius.addEventListener('change',()=>{if(directCity)showDirectCity(directCity);else if(center&&!working)search(center.lat,center.lon,center.label);});
+filters.forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(directCity)showDirectCity(directCity);else if(places.length)draw();}));
 })();
