@@ -1,0 +1,73 @@
+name: SEO metadata and sitemap checks
+on:
+  pull_request:
+    paths:
+      - '**/*.html'
+      - 'sitemap.xml'
+      - '.github/workflows/seo-metadata-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - 'sitemap.xml'
+      - '.github/workflows/seo-metadata-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate canonical URLs and unique page metadata
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, html, xml.etree.ElementTree as ET, json
+          from html.parser import HTMLParser
+
+          class MetaReader(HTMLParser):
+            def __init__(self):
+              super().__init__(convert_charrefs=True)
+              self.title_parts=[];self.in_title=False;self.descriptions=[];self.canonicals=[];self.og_titles=[]
+            def handle_starttag(self,tag,attrs):
+              attrs=dict(attrs)
+              if tag=='title': self.in_title=True
+              if tag=='meta' and (attrs.get('name') or '').lower()=='description':self.descriptions.append(attrs.get('content',''))
+              if tag=='link' and (attrs.get('rel') or '').lower()=='canonical':self.canonicals.append(attrs.get('href',''))
+              if tag=='meta' and attrs.get('property')=='og:title':self.og_titles.append(attrs.get('content',''))
+            def handle_data(self,data):
+              if self.in_title:self.title_parts.append(data)
+            def handle_endtag(self,tag):
+              if tag=='title':self.in_title=False
+
+          root=pathlib.Path('.')
+          sitemap=ET.fromstring((root/'sitemap.xml').read_text(encoding='utf-8'))
+          namespace={'sm':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          urls=[x.text for x in sitemap.findall('.//sm:loc',namespace)]
+          assert len(urls)==len(set(urls)), 'Duplicate URLs in sitemap'
+          errors=[]
+          checked=0
+          for url in urls:
+            if not url.startswith('https://vezorex.shop/'):errors.append('Wrong domain: '+url);continue
+            path=url.removeprefix('https://vezorex.shop/')
+            if not path:path='index.html'
+            target=root/path
+            if not target.is_file():errors.append('Sitemap file missing: '+path);continue
+            if target.suffix!='.html':continue
+            document=target.read_text(encoding='utf-8')
+            reader=MetaReader();reader.feed(document)
+            title=' '.join(reader.title_parts).strip()
+            if not title:errors.append(path+': missing title')
+            if len(reader.descriptions)!=1:errors.append(path+': expected one meta description, found '+str(len(reader.descriptions)))
+            elif len(reader.descriptions[0].strip())<35:errors.append(path+': vague meta description')
+            if reader.canonicals!=[url]:errors.append(path+': canonical mismatch '+repr(reader.canonicals))
+            for raw in re.findall(r'<script[^>]+type=["\']application/ld[+]json["\'][^>]*>(.*?)</script>',document,re.I|re.S):
+              try:json.loads(raw)
+              except Exception as e: errors.append(path+': invalid JSON-LD '+str(e))
+            checked+=1
+          print('Checked',checked,'sitemap HTML pages; errors:',len(errors))
+          for issue in errors:print('ERROR:',issue)
+          if errors:raise SystemExit(1)
+          PY
