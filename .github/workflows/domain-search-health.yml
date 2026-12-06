@@ -1,0 +1,56 @@
+name: Canonical domain and search index health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - CNAME
+      - robots.txt
+      - sitemap.xml
+      - index.html
+      - assets/destination-search.js
+      - assets/destination-index.json
+      - .github/workflows/domain-search-health.yml
+  schedule:
+    - cron: '10 2 * * 0'
+permissions:
+  contents: read
+jobs:
+  consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate domain and local destination index
+        run: |
+          python3 - <<'PY'
+          import json,re,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path('.')
+          assert (root/'CNAME').read_text().strip()=='vezorex.shop', 'Wrong GitHub Pages domain'
+          assert 'https://vezorex.shop/sitemap.xml' in (root/'robots.txt').read_text(), 'Robots sitemap mismatch'
+          page=(root/'index.html').read_text()
+          assert '<link rel="canonical" href="https://vezorex.shop/">' in page, 'Homepage canonical mismatch'
+          assert 'destination-search.js?v=20261207-index' in page, 'Search script cache version mismatch'
+          data=json.loads((root/'assets/destination-index.json').read_text())
+          assert len(data['regions'])==36, 'Expected 36 regions'
+          assert len(data['places'])>=900, 'Search index has unexpectedly few destinations'
+          for item in data['places']:
+            assert item['n'] and item['h'] and not item['h'].startswith('http'), 'Invalid local search link'
+          xml=(root/'sitemap.xml').read_text()
+          ET.fromstring(xml)
+          assert 'https://vezorex.shop/nearby-tourist-places.html' in xml
+          print('Domain configuration, sitemap, and search index passed.')
+          PY
+      - name: Check public HTTPS apex and www canonical redirects
+        shell: bash
+        run: |
+          set -euo pipefail
+          for address in "https://vezorex.shop/" "https://www.vezorex.shop/"; do
+            echo "Checking $address"
+            final=$(curl -sSL --max-time 25 --retry 2 -o /dev/null -w '%{url_effective} %{http_code}' "$address")
+            echo "Resolved: $final"
+            case "$final" in
+              "https://vezorex.shop/ 200"|"https://vezorex.shop/index.html 200") echo "Canonical host OK";;
+              *) echo "::error::Canonical HTTPS redirect/response mismatch: $address -> $final";exit 1;;
+            esac
+          done

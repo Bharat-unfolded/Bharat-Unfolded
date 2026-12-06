@@ -10,67 +10,53 @@ const style=document.createElement('style');style.textContent=`
 .bu-search-results{position:relative;z-index:30;width:min(760px,90%);margin:14px auto;padding:14px;border:1px solid rgba(229,196,119,.4);border-radius:20px;background:rgba(20,18,13,.97);box-shadow:0 20px 65px #0007;backdrop-filter:blur(22px);color:#fffaf0}.bu-search-results[hidden]{display:none!important}.bu-search-results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;color:#e5c477;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.bu-search-clear{border:1px solid #e5c47777;border-radius:30px;background:#e5c47718;color:#f7edcf;padding:7px 12px}.bu-search-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:420px;overflow:auto}.bu-search-card{display:block;padding:13px;border:1px solid #e5c47733;border-radius:13px;background:#ffffff0b;color:#fffaf0;text-decoration:none}.bu-search-card strong{display:block;color:#f4d895;font:600 16px Georgia,serif;margin-bottom:5px}.bu-search-card span{color:#d3c7ad;font-size:11px;line-height:1.5}.bu-search-empty{padding:15px 5px;color:#e5dac3;font-size:13px;line-height:1.7}@media(max-width:600px){.bu-search-results{width:100%}.bu-search-list{grid-template-columns:1fr;max-height:55vh}}`;document.head.appendChild(style);
 const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/&amp;/g,'&').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim().replace(/\s+/g,' ');
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function score(q,v){q=norm(q);v=norm(v);if(!q||!v)return 0;if(q===v)return 100;if(v.startsWith(q))return 90;if(v.includes(q))return 80;const words=v.split(' '),parts=q.split(' ');if(parts.every(p=>words.some(w=>w.startsWith(p)||w.includes(p))))return 65;return 0;}
-const templeWords=/temple|mandir|devalaya|devasthan|jyotirlinga|shrine|matha|math|gurudwara|gurdwara|harmandir|jagannath|amarnath|vaishno|badrinath|kedarnath|somnath|meenakshi|brihadeeswarar|lingaraj|kamakhya|mahakaleshwar|omkareshwar|tirupati|venkateswara|rameswaram|ramanathaswamy|kashi vishwanath|golden temple|akshardham|ram janmabhoomi|bodh gaya|mahavir mandir/i;
-const regionEntries=regions.map(([state,slug,prefix])=>({name:state,state,city:'',href:prefix+'/'+slug+'.html',region:true,tags:''}));
-let destinations=[],loaded=false,loadError=false,pendingSubmit=false;
-function parsePage(html,state,slug,prefix){
- const doc=new DOMParser().parseFromString(html,'text/html'),cards=[...doc.querySelectorAll('.place-card,article.card,.destination-card,article.place,[data-place-name]')],out=[],seen=new Set();
- for(const card of cards){
-  const heading=card.querySelector('.place-copy h2,h2,h3,[data-place-name]');
-  const name=String(card.dataset.place||card.dataset.placeName||card.dataset.name||heading?.textContent||'').replace(/\s+/g,' ').trim();
-  if(!name)continue;
-  const id=card.id||'',key=norm(name)+'|'+id;if(seen.has(key))continue;seen.add(key);
-  const loc=card.dataset.city||card.querySelector('.location,.loc,.meta,.kicker,[data-location]')?.textContent||'';
-  const desc=card.querySelector('.place-copy p,.description,.desc,p')?.textContent||'';
-  const tags=[card.dataset.search,card.dataset.tags,card.dataset.keywords,card.dataset.category,card.dataset.type,loc,desc].filter(Boolean).join(' ');
-  const parts=loc.split(/[·,]/).map(x=>x.trim()).filter(Boolean);
-  out.push({name,state,city:parts[0]||state,slug,id,tags,isTemple:templeWords.test(name),href:prefix+'/'+slug+'.html'+(id?'#'+encodeURIComponent(id):'#bu-place='+encodeURIComponent(name))});
- }
- const dynamic=html.match(/const places\s*=\s*(\[[\s\S]*?\]);/);if(dynamic){try{for(const p of JSON.parse(dynamic[1]))if(p.n)out.push({name:p.n,state,city:p.loc||state,tags:p.desc||'',isTemple:templeWords.test(p.n),href:prefix+'/'+slug+'.html?place='+encodeURIComponent(p.n)});}catch{}}
- return out;
+const regionEntries=regions.map(([name,slug,folder])=>({name,state:name,city:'',href:folder+'/'+slug+'.html',region:true}));
+const templeRx=/temple|mandir|shrine|math|monastery|gurudwara|gurdwara|mosque|church|dargah|jyotirlinga|mahavir|mahaveer|मंदिर|धाम/i;
+let destinations=[],loaded=false,loading=false,loadError=false,submitted=false;
+function score(q,v){
+ const text=norm(v);if(!text)return 0;
+ if(text===q)return 100;
+ if(text.startsWith(q))return 85;
+ if(text.includes(q))return 65;
+ const terms=q.split(' ').filter(Boolean);
+ return terms.every(term=>text.split(' ').some(w=>w.startsWith(term)))?45:0;
 }
-async function fetchRegion(region){
- const [state,slug,prefix]=region;
+async function loadIndex(){
+ if(loaded||loading)return;loading=true;
  try{
-  const url=new URL(prefix+'/'+slug+'.html',document.baseURI);
-  const res=await fetch(url.href,{cache:'no-cache'});
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  return parsePage(await res.text(),state,slug,prefix);
- }catch(err){console.warn('[Bharat Unfolded search] Could not load '+state,err);return[];}
+  const response=await fetch('assets/destination-index.json?v=20261207',{cache:'force-cache'});
+  if(!response.ok)throw Error('Index HTTP '+response.status);
+  const data=await response.json();
+  if(!data||!Array.isArray(data.places)||data.regions?.length!==36)throw Error('Incomplete destination index');
+  destinations=data.places.filter(p=>p&&p.n&&p.h).map(p=>({name:p.n,state:p.s||'',city:p.c||'',href:p.h,isTemple:templeRx.test(p.n),region:false}));
+  loaded=true;
+ }catch(err){loadError=true;console.warn('[Bharat Unfolded search] Index unavailable',err);}
+ finally{loading=false;if(input.value.trim().length>=2)render(input.value,submitted);submitted=false;}
 }
-async function loadAll(){
- const batches=[];
- for(let i=0;i<regions.length;i+=12)batches.push(regions.slice(i,i+12));
- for(const batch of batches){
-  const group=await Promise.all(batch.map(fetchRegion));
-  destinations.push(...group.flat());
-  if(input.value.trim().length>=2)render(input.value,false);
- }
- loaded=true;loadError=destinations.length===0;
- if(input.value.trim().length>=2)render(input.value,pendingSubmit);pendingSubmit=false;
-}
-function clear(){pendingSubmit=false;input.value='';panel.hidden=true;panel.innerHTML='';input.focus();}
-function render(raw,submit=false){
- if(submit&&!loaded){pendingSubmit=true;submit=false;}
- const q=norm(raw);if(q.length<2){panel.hidden=true;panel.innerHTML='';return;}
+function clear(){submitted=false;input.value='';panel.hidden=true;panel.replaceChildren();input.focus();}
+function render(value,submit=false){
+ const q=norm(value);
+ if(q.length<2){panel.hidden=true;panel.replaceChildren();return;}
+ const exactRegion=regionEntries.find(r=>norm(r.name)===q||({mp:'madhya pradesh',up:'uttar pradesh',orissa:'odisha',pondicherry:'puducherry'})[q]===norm(r.name));
+ if(exactRegion&&submit){location.assign(exactRegion.href);return;}
+ if(submit&&!loaded&&!loadError){submitted=true;loadIndex();}
+ let source=[...regionEntries,...destinations];
+ const templeFilter=/(^|\s)(temple|mandir|mandirs|temples)(\s|$)/.test(q);
+ if(templeFilter)source=source.filter(p=>p.isTemple);
+ let found=source.map(p=>({p,rank:Math.max(score(q,p.name)*2,score(q,p.city)*1.4,score(q,p.state)*.7,score(q,p.name+' '+p.city+' '+p.state))})).filter(v=>v.rank>0);
+ found.sort((a,b)=>b.rank-a.rank||a.p.name.localeCompare(b.p.name));
+ const unique=new Map();for(const hit of found)if(!unique.has(hit.p.href))unique.set(hit.p.href,hit.p);
+ const matches=[...unique.values()].slice(0,80);
+ if(submit&&loaded&&matches.length===1){location.assign(matches[0].href);return;}
  panel.hidden=false;
- const exactRegion=regionEntries.find(d=>norm(d.name)===q||({mp:'madhya pradesh',up:'uttar pradesh',odisha:'odisha',orissa:'odisha',uttaranchal:'uttarakhand',pondicherry:'puducherry'})[q]===norm(d.name));if(exactRegion){pendingSubmit=false;if(submit){location.assign(exactRegion.href);return;}panel.innerHTML='<div class="bu-search-results-head"><span>Matching state or territory · 1</span><button class="bu-search-clear" type="button" data-clear>Clear ×</button></div><div class="bu-search-list"><a class="bu-search-card" href="'+exactRegion.href+'"><strong>'+escapeHtml(exactRegion.name)+'</strong><span>Open region guide ↗</span></a></div>';panel.querySelector('[data-clear]').addEventListener('click',clear);return;}
- if(!loaded&&!exactRegion&&!destinations.length){if(submit)pendingSubmit=true;panel.innerHTML='<div class="bu-search-empty">Loading destination guides…</div>';return;}
- const templeQuery=/(^|\s)(temple|mandir|mandirs|temples)(\s|$)/.test(q);
- let source=templeQuery?destinations.filter(d=>d.isTemple):[...regionEntries,...destinations];
- let hits=source.map(d=>({d,s:d===exactRegion?300:Math.max(score(q,d.name)*2,score(q,d.name+' '+d.city+' '+d.state)*1.15,score(q,d.city)*.9,score(q,d.tags)*.35)})).filter(x=>x.s>0);if(exactRegion)hits=[{d:exactRegion,s:300},...hits.filter(x=>x.d!==exactRegion)];
- hits.sort((a,b)=>b.s-a.s||a.d.name.localeCompare(b.d.name));
- const unique=new Map();for(const h of hits)if(!unique.has(h.d.href))unique.set(h.d.href,h.d);
- const results=[...unique.values()].slice(0,100);if(submit&&results.length){const exact=results.filter(d=>norm(d.name)===q);if(exact.length===1){location.assign(exact[0].href);return;}if(results.length===1){location.assign(results[0].href);return;}}
- if(!results.length){panel.innerHTML='<div class="bu-search-empty">“'+escapeHtml(raw)+'” ke liye result nahi mila. Place, city, state ya temple ka naam try karo. <button class="bu-search-clear" type="button" data-clear>Clear</button></div>';panel.querySelector('[data-clear]').addEventListener('click',clear);return;}
- const label=templeQuery?'Only matching temples': 'Matching destinations';
- panel.innerHTML='<div class="bu-search-results-head"><span>'+label+' · '+results.length+'</span><button class="bu-search-clear" type="button" data-clear>Clear ×</button></div><div class="bu-search-list">'+results.map(d=>'<a class="bu-search-card" href="'+d.href+'"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml([d.city,d.state].filter(Boolean).join(' · '))+'</span></a>').join('')+'</div>';
- panel.querySelector('[data-clear]').addEventListener('click',clear);
+ const header='<div class="bu-search-results-head"><span>'+escapeHtml(matches.length+' matching places')+'</span><button class="bu-search-clear" type="button" data-clear>Clear ×</button></div>';
+ let body;
+ if(matches.length)body='<div class="bu-search-list">'+matches.map(p=>'<a class="bu-search-card" href="'+escapeHtml(p.href)+'"><strong>'+escapeHtml(p.name)+'</strong><span>'+escapeHtml([p.city,p.state].filter(Boolean).join(' · '))+'</span></a>').join('')+'</div>';
+ else body='<div class="bu-search-empty">'+(!loaded&&!loadError?'Loading local destination index…':loadError?'Destination index is temporarily unavailable. Try a state name or <a href="destinations.html">browse destinations</a>.':'No match for “'+escapeHtml(value)+'”. Try a state, city, temple or attraction.')+'</div>';
+ panel.innerHTML=header+body;
+ panel.querySelector('[data-clear]')?.addEventListener('click',clear);
 }
-input.addEventListener('input',()=>{pendingSubmit=false;if(input.value.trim().length>=2)ensureLoaded();render(input.value);});
-form.addEventListener('submit',e=>{e.preventDefault();ensureLoaded();render(input.value,true);});
-document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!form.contains(e.target))panel.hidden=true;});
-let loading=false;
-function ensureLoaded(){if(loaded||loading)return;loading=true;loadAll();}
+input.addEventListener('input',()=>{submitted=false;render(input.value,false);if(input.value.trim().length>=2)loadIndex();});
+form.addEventListener('submit',event=>{event.preventDefault();submitted=true;render(input.value,true);});
+document.addEventListener('click',event=>{if(!panel.contains(event.target)&&!form.contains(event.target))panel.hidden=true;});
 })();
