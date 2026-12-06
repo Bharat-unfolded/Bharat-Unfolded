@@ -347,6 +347,22 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 @media(max-width:600px){#india-map .india-map-visual{padding:12px 9px;border-radius:20px}#india-map .india-map-svg{padding:10px 0}#india-map .india-map-hint{font-size:12px}#india-map .india-map-status{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#india-map .map-region path{transition:none}}
 </style>
+<style id="bu-all-ut-visible">
+#india-map .map-region[data-type="Union Territory"] path{fill:#74dacf;stroke:#173f40;stroke-width:.65}
+#india-map .map-region[data-type="Union Territory"]:hover path,#india-map .map-region[data-type="Union Territory"]:focus-visible path,#india-map .map-region[data-type="Union Territory"]:active path{fill:#c1fff1!important;stroke:#fff;stroke-width:1.5}
+#india-map .india-map-legend .ut-dot{background:#74dacf}
+#india-map .bu-ut-marker{cursor:pointer;outline:none}
+#india-map .bu-ut-marker .ut-ring{fill:#153b38;stroke:#a2fff0;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#india-map .bu-ut-marker .ut-center{fill:#74dacf;pointer-events:none}
+#india-map .bu-ut-marker:hover .ut-ring,#india-map .bu-ut-marker:focus-visible .ut-ring{fill:#468e86;stroke:#fff;stroke-width:2.5}
+#india-map .bu-ut-list{margin:16px 0 0;padding:14px;border:1px solid #74dacf55;border-radius:16px;background:#142b29}
+#india-map .bu-ut-list h3{font-size:13px;color:#a2fff0;margin:0 0 10px}
+#india-map .bu-ut-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#india-map .bu-ut-links a{display:flex;gap:7px;align-items:center;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid #74dacf55;background:#74dacf18;color:#d6fff5;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#india-map .bu-ut-links a:before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#74dacf}
+#india-map .bu-ut-links a:hover,#india-map .bu-ut-links a:focus-visible{background:#74dacf35;border-color:#a2fff0}
+@media(max-width:350px){#india-map .bu-ut-links{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -407,7 +423,7 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
   <div class="section-head"><div><div class="kicker">Explore India visually</div><h2>One map. <span class="gold">36 places to begin.</span></h2><p class="section-intro">Tap any state or Union Territory to open its Bharat Unfolded destination guide, or choose a region from the menu.</p></div><span class="text-link">28 STATES · 8 UTs</span></div>
   <div class="india-map-panel glass" id="indiaMapExplorer">
    <div class="india-map-layout india-map-layout-direct">
-    <div class="india-map-visual"><div class="india-map-legend"><span><i></i> States</span><span><i class="ut-dot"></i> Union Territories</span></div><p class="india-map-hint">✦ Select any state or Union Territory on the map to open its guide directly.</p><div id="indiaMapSvg" class="india-map-svg"><div class="india-map-loading"><span class="india-map-loader"></span><b>Preparing the India map…</b><small>Loading state and Union Territory boundaries</small></div></div><p class="india-map-status" id="indiaMapStatus" aria-live="polite">Choose a region on the map to visit its page.</p></div>
+    <div class="india-map-visual"><div class="india-map-legend"><span><i></i> States</span><span><i class="ut-dot"></i> Union Territories</span></div><p class="india-map-hint">✦ Tap a region to open its guide. Turquoise dots mark small Union Territories.</p><div id="indiaMapSvg" class="india-map-svg"><div class="india-map-loading"><span class="india-map-loader"></span><b>Preparing the India map…</b><small>Loading state and Union Territory boundaries</small></div></div><p class="india-map-status" id="indiaMapStatus" aria-live="polite">Choose a region on the map to visit its page.</p></div>
    </div>
    <p class="india-map-credit">Map geometry: <a href="https://github.com/nikhilsawantse/india-map-studio" target="_blank" rel="noopener noreferrer">India Map Studio</a>, derived from the MIT-licensed <a href="https://github.com/datta07/INDIAN-SHAPEFILES" target="_blank" rel="noopener noreferrer">INDIAN-SHAPEFILES dataset</a>. For discovery and travel guidance, not legal boundary reference.</p>
   </div>
@@ -468,7 +484,7 @@ addRegion(states,stateGrid,"states");addRegion(uts,utGrid,"union-territories");
 const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementById("mobileMenu");menuBtn.addEventListener("click",()=>{const open=mobileMenu.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(open));menuBtn.textContent=open?"×":"☰"});mobileMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileMenu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");menuBtn.textContent="☰"}));
 </script>
 <script src="assets/destination-search.js?v=20261206-searchfix" defer></script>
-<script src="assets/india-map.js?v=liquid-map-1" defer></script>
+<script src="assets/india-map.js?v=all-ut-2" defer></script>
 <script>
 (function(){
  const card=document.querySelector('.surprise-feature');
