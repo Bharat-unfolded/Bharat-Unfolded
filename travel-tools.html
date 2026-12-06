@@ -9,7 +9,7 @@
      crossorigin="anonymous"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17130d">
-<title>AI Smart Trip Planner & Travel Toolkit | Bharat Unfolded</title>
+<title>AI Smart Trip Planner 2.0 & Travel Toolkit | Bharat Unfolded</title>
 <meta name="description" content="Plan an India trip with itinerary tools, packing checklists and transport resources. Explore the trip planner and its paid features.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://vezorex.shop/travel-tools.html">
@@ -97,13 +97,22 @@ body:not(.planner-ready) .grid{visibility:hidden}#plannerGate{position:fixed;ins
 @media print{.bu-document{-webkit-print-color-adjust:exact;print-color-adjust:exact}.bu-document .doc-guide{columns:2}.bu-document .doc-brand-url{display:block}.bu-document .doc-stat{flex:1 1 22%}.bu-document .doc-day{overflow:visible}.bu-document .doc-day-text{orphans:2;widows:2}}
 
 @media print{#buPrintSheet.bu-document{font:10.5pt/1.58 Arial,"Noto Sans Devanagari","Mangal",sans-serif!important}#buPrintSheet.bu-document .doc-hero .doc-title{font:700 24pt/1.2 Georgia,"Noto Sans Devanagari",serif!important;margin:5px 0 8px!important;padding:0!important;border:0!important}#buPrintSheet.bu-document .doc-section-title{font:700 15pt/1.35 Georgia,"Noto Sans Devanagari",serif!important;margin:16px 0 9px!important}#buPrintSheet.bu-document .doc-status{margin:0 0 10px!important}#buPrintSheet.bu-document a{color:#174a3c!important;text-decoration:underline!important}#buPrintSheet.bu-document .doc-hero{display:block!important;position:static!important;min-height:0!important;width:100%!important}#buPrintSheet.bu-document .doc-hero::before,#buPrintSheet.bu-document .doc-hero::after{display:none!important}}
+</style><style id="planner-v2-navigation">
+.trip-day-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 17px;padding:13px;border:1px solid #88c9ae55;border-radius:16px;background:#102c24}
+.trip-day-nav[hidden]{display:none!important}
+.trip-day-nav-label{width:100%;font-size:11px;font-weight:800;letter-spacing:.08em;color:#c3e8d6;text-transform:uppercase}
+.trip-day-jump{min-height:40px;cursor:pointer;padding:9px 12px;border:1px solid #99d6b563;border-radius:999px;background:#173c31;color:#edfff5;font-size:12px;font-weight:700}
+.trip-day-jump:hover,.trip-day-jump:focus-visible{background:#2b614c;outline:2px solid #e5c477;outline-offset:2px}
+.trip-day{scroll-margin-top:120px}
+@media(max-width:600px){.trip-day-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.trip-day-nav-label{width:auto;flex:0 0 auto}.trip-day-jump{flex:0 0 auto}}
+@media print{#tripDayNav{display:none!important}}
 </style></head><body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NG4D682R" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
 <div class="top"><div class="wrap"><a href="/">← BHARAT UNFOLDED</a></div></div>
-<header class="wrap hero"><div class="eyebrow">✦ BHARAT UNFOLDED · AI SMART TRIP PLANNER</div><h1>Your journey.<br><em>Designed by AI.</em></h1><p>Tell AI where you want to go, your budget, travel dates or interests. Get a personalised day-wise plan with destination suggestions, transport ideas and estimated costs.</p><div class="ai-hero-chips"><span>✦ Personalised itinerary</span><span>₹ Budget guidance</span><span>अ English · Hindi · Hinglish · Maithili</span></div></header>
+<header class="wrap hero"><div class="eyebrow">✦ BHARAT UNFOLDED · AI SMART TRIP PLANNER 2.0</div><h1>Your journey.<br><em>Designed by AI.</em></h1><p>Tell AI where you want to go, your budget, travel dates or interests. Get a personalised day-wise plan with destination suggestions, transport ideas and estimated costs.</p><div class="ai-hero-chips"><span>✦ Personalised itinerary</span><span>₹ Budget guidance</span><span>अ English · Hindi · Hinglish · Maithili</span></div></header>
 <div class="wrap"><div id="plannerCreditsBadge" role="status" aria-live="polite"></div></div>
 <main class="wrap grid">
 <section class="panel">
@@ -112,11 +121,13 @@ body:not(.planner-ready) .grid{visibility:hidden}#plannerGate{position:fixed;ins
 <div class="field full"><label for="destination">Where do you want to go?</label><input id="destination" maxlength="100" required placeholder="e.g. Jaipur, Rajasthan"></div>
 <div class="field"><label for="start">Starting city</label><input id="start" maxlength="100" placeholder="e.g. Kota"></div>
 <div class="field"><label for="days">Number of days</label><input id="days" type="number" min="1" max="30" placeholder="Enter days" required></div>
+<div class="field"><label for="departureDate">Departure date (optional)</label><input id="departureDate" type="date"></div>
+<div class="field"><label for="travelMode">Preferred transport</label><select id="travelMode"><option value="flexible">Flexible</option><option value="train">Train</option><option value="bus">Bus</option><option value="car">Car / taxi</option><option value="flight">Flight</option></select></div>
 <div class="field"><label for="people">Travellers</label><input id="people" type="number" min="1" max="20" value="1"></div>
 <div class="field"><label for="budget">Total budget (₹)</label><input id="budget" type="number" min="0" placeholder="e.g. 12000"></div>
 <div class="field full"><label for="guideRegion">Destination state / UT (optional)</label><select id="guideRegion"><option value="">Auto-detect from destination</option></select><p class="guide-help">Choose a state if your town or temple is not detected. The planner uses places from our own guides.</p></div><div class="field full"><label for="style">Trip style</label><select id="style"><option value="balanced">Balanced sightseeing</option><option value="culture">Culture, history & temples</option><option value="temple">Temple & pilgrimage trip</option><option value="nature">Nature & outdoors</option><option value="relaxed">Relaxed pace</option></select></div>
 <div class="field full ai-prompt-box"><label for="aiPreferences">✦ Tell AI what kind of trip you want (optional)</label><textarea id="aiPreferences" maxlength="400" rows="3" placeholder="e.g. We are a family with children. Prefer vegetarian food, short walks and scenic places. Avoid expensive hotels."></textarea><div class="ai-prompt-chips"><button type="button" data-ai-pref="Family-friendly trip, relaxed pace">Family trip</button><button type="button" data-ai-pref="Budget-friendly hotels and transport">Low budget</button><button type="button" data-ai-pref="Nature, mountains and adventure">Adventure</button><button type="button" data-ai-pref="Temples, heritage and vegetarian food">Temple trip</button></div></div><div class="field full"><label for="aiLanguage">Plan language</label><select id="aiLanguage"><option value="English">English</option><option value="Hindi">Hindi / हिंदी</option><option value="Hinglish">Hinglish</option><option value="Maithili">Maithili / मैथिली</option></select></div></div><p class="ai-planner-disclosure">Your trip details are sent to the existing Bharat Unfolded AI service to generate suggestions. Do not include personal contact, payment or identity information. AI suggestions may be inaccurate.</p><div class="actions"><button type="submit">Generate AI itinerary ✦</button><button class="secondary" type="button" id="save">Save this plan</button></div></form>
-<div class="result ai-result-panel" id="result" aria-live="polite"><h3 id="itineraryTitle">Your suggested itinerary</h3><p id="itineraryMeta" style="display:none"></p><div id="itinerary"></div><p id="aiPlanStatus" role="status" aria-live="polite"></p><button class="secondary" type="button" id="retryAI" hidden>Retry missing AI days · no extra credit</button><section id="guideMatches" class="guide-matches" hidden></section><p id="budgetNote"></p><div class="actions"><a class="btn" id="mapLink" target="_blank" rel="noopener">Open destination map ↗</a><button class="secondary" type="button" id="print">Print / Save PDF</button><button class="secondary" type="button" id="downloadPrint">Download print file</button></div><p class="print-help">On iPhone, if Print does not open, download the printable file and open it in Safari. Use Share → Print or save the PDF from print preview.</p></div>
+<div class="result ai-result-panel" id="result" aria-live="polite"><h3 id="itineraryTitle">Your suggested itinerary</h3><p id="itineraryMeta" style="display:none"></p><nav id="tripDayNav" class="trip-day-nav" aria-label="Jump to an itinerary day" hidden></nav><div id="itinerary"></div><p id="aiPlanStatus" role="status" aria-live="polite"></p><button class="secondary" type="button" id="retryAI" hidden>Retry missing AI days · no extra credit</button><section id="guideMatches" class="guide-matches" hidden></section><p id="budgetNote"></p><div class="actions"><a class="btn" id="mapLink" target="_blank" rel="noopener">Open destination map ↗</a><button class="secondary" type="button" id="print">Print / Save PDF</button><button class="secondary" type="button" id="downloadPrint">Download print file</button></div><p class="print-help">On iPhone, if Print does not open, download the printable file and open it in Safari. Use Share → Print or save the PDF from print preview.</p></div>
 <div class="saved" id="saved" aria-live="polite"></div>
 </section>
 <aside class="side">
@@ -251,6 +262,8 @@ function makePrintSheet(){
  const hero=el(sheet,'header','doc-hero');el(hero,'div','doc-eyebrow','AI SMART TRIP PLANNER  /  PERSONAL ITINERARY');el(hero,'h1','doc-title',lang('Your trip to ','आपकी यात्रा: ','अहाँक यात्रा: ')+plan.place);
  el(hero,'div','doc-route',plan.from?plan.from+' → '+plan.place:plan.place);
  el(hero,'div','doc-date',lang('Prepared on ','योजना तैयार: ','योजना तैयार: ')+new Date().toLocaleDateString(hi?'hi-IN':dev?'hi-IN':'en-IN',{day:'numeric',month:'short',year:'numeric'}));
+ if(plan.departureDate)el(hero,'div','doc-date',lang('Departure: ','प्रस्थान: ','प्रस्थान: ')+plan.departureDate);
+ if(plan.travelMode&&plan.travelMode!=='flexible')el(hero,'div','doc-date',lang('Preferred transport: ','पसंदीदा साधन: ','पसंदीदा साधन: ')+plan.travelMode);
  const stats=el(sheet,'div','doc-stats');const money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
  const metrics=[[lang('Duration','अवधि','अवधि'),plan.days+lang(' days',' दिन',' दिन')],[lang('Travellers','यात्री','यात्री'),plan.people],[lang('Total budget','कुल बजट','कुल बजट'),plan.budget?money(plan.budget):lang('Not set','तय नहीं','तय नहि')],[lang('Per person / day','प्रति व्यक्ति / दिन','प्रति व्यक्ति / दिन'),plan.budget?money(plan.budget/Math.max(1,plan.people)/Math.max(1,plan.days)):'—']];
  for(const [label,value] of metrics){const stat=el(stats,'div','doc-stat');el(stat,'span','doc-label',label);el(stat,'span','doc-value',value);}
@@ -318,6 +331,16 @@ function makeTripRows(trip,tasks,guides){
 function renderTripRows(rows,trip){
  const root=$('itinerary');root.replaceChildren();
  const heading=document.createElement('h4');heading.textContent=trip.days+' / '+trip.days+' days · '+(trip.language==='Hindi'?'यात्रा योजना':'Complete itinerary');root.append(heading);
+ const dayNav=$('tripDayNav');dayNav.replaceChildren();dayNav.hidden=false;
+ const navLabel=document.createElement('span');navLabel.className='trip-day-nav-label';navLabel.textContent='Jump to day';dayNav.append(navLabel);
+ for(let i=1;i<=trip.days;i++){
+  const jump=document.createElement('button');jump.type='button';jump.className='trip-day-jump';
+  const date=trip.departureDate?new Date(trip.departureDate+'T12:00:00'):null;
+  if(date&&!Number.isNaN(date.getTime()))date.setDate(date.getDate()+i-1);
+  jump.textContent='Day '+i+(date&&!Number.isNaN(date.getTime())?' · '+date.toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'');
+  jump.addEventListener('click',()=>{const card=$('itinerary').querySelectorAll('.trip-day')[i-1];if(card){card.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});card.setAttribute('tabindex','-1');card.focus({preventScroll:true});}});
+  dayNav.append(jump);
+ }
  const list=document.createElement('ol');list.className='trip-day-list';
  for(const row of rows){
   const card=document.createElement('li');card.className='trip-day';
@@ -351,18 +374,21 @@ $('saved').textContent='';
 $('guideMatches').hidden=true;$('guideMatches').replaceChildren();
 try{
  const preferences=$('aiPreferences').value.trim(),language=$('aiLanguage').value;
- const trip={place,from,days,people,budget,style,preferences,language,guideRegion:$('guideRegion').value,temple:isTempleTrip(style,preferences)};
+ const departureDate=$('departureDate').value;
+  const travelMode=$('travelMode').value;
+  const enrichedPreferences=[preferences,departureDate?'Trip departure date: '+departureDate:'',travelMode!=='flexible'?'Preferred travel mode: '+travelMode:''].filter(Boolean).join('; ').slice(0,300);
+  const trip={place,from,days,people,budget,style,preferences:enrichedPreferences,language,departureDate,travelMode,guideRegion:$('guideRegion').value,temple:isTempleTrip(style,preferences)};
  const guides=await loadPlannerGuides(trip);
  renderGuideMatches(guides,trip.temple);
  if(!guides&&trip.temple){const root=$('guideMatches');root.hidden=false;const note=document.createElement('p');note.textContent='Our temple guide could not be matched or loaded. For named local places, select the destination state / UT and check its guide before planning.';root.append(note);}
  if(guides?.items.length){
   const note=document.createElement('p');note.textContent='Suggested places from our '+guides.region+' guide: '+guides.items.slice(0,Math.min(days+2,6)).map(x=>x.name).join(' · ')+'. Choose nearby places and confirm local travel times.';
   $('itinerary').append(note);
-  currentPlan.html=$('itinerary').innerHTML;
  }
  const guideNames=guides&&!guides.nearby?guides.items.slice(0,14).map(x=>x.name+(x.location?' ('+x.location.slice(0,60)+')':'')+(x.desc?' — '+x.desc.slice(0,90):'')).join('; '):'';
  const rows=makeTripRows(trip,tasks,guides);
  retryTrip={trip:{...trip,guideNames},rows};
+ currentPlan={...trip,html:'',aiGenerated:false,aiDays:0,rows};
  renderTripRows(rows,trip);
  currentPlan.html=$('itinerary').innerHTML;
  const outcome=await fillTripRows({...trip,guideNames},rows,finished=>{
@@ -373,7 +399,7 @@ try{
  const aiDays=rows.filter(x=>x.ai).length;
  $('aiPlanStatus').textContent=aiDays===days?'Complete AI itinerary · '+days+' / '+days+' days. Verify details before booking.':'AI itinerary incomplete: '+aiDays+' / '+days+' days. Other cards are starter suggestions, not AI. '+(outcome.errors[0]||'Retry missing days without an extra planner credit.');$('retryAI').hidden=aiDays===days;
  $('budgetNote').textContent='Suggestions and budget allocations are not verified live schedules or prices. Confirm fares, opening days, weather, permits and transport before departure.';
- currentPlan={place,from,days,people,budget,style,preferences,language,html:$('itinerary').innerHTML,aiGenerated:aiDays>0,aiDays,rows};
+ currentPlan={...trip,html:$('itinerary').innerHTML,aiGenerated:aiDays>0,aiDays,rows};
 }catch(error){
  $('aiPlanStatus').textContent='AI generation interrupted. Starter suggestions remain; retry missing AI days without an extra credit if available.';$('retryAI').hidden=!retryTrip;
 }finally{submitButton.disabled=false;submitButton.textContent='Generate AI itinerary ✦';for(const id of ['print','downloadPrint','save'])$(id).disabled=false;}
