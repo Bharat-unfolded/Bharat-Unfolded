@@ -20,18 +20,83 @@ function distance(a,b,c,d){const deltaLat=deg(c-a),deltaLon=deg(d-b);const h=Mat
 function setStatus(message,error=false){status.textContent=message;status.classList.toggle('error',error);}
 function setBusy(on){working=on;locate.disabled=on;citySearch.disabled=on;radius.disabled=on;citySearch.textContent=on?'Searching…':'🔎 Search this city';}
 function errorResults(message){results.replaceChildren();const p=document.createElement('p');p.className='empty';p.textContent=message;results.append(p);summary.textContent='No results to display.';}
-function mapFallback(lat,lon,label,message){
- places=[];results.replaceChildren();summary.textContent='Live place listings unavailable; search nearby on Google Maps instead.';
- const box=document.createElement('div');box.className='empty';
- const note=document.createElement('p');note.textContent=message;box.append(note);
- const query=encodeURIComponent('tourist attractions near '+label);
- const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+query;
- a.target='_blank';a.rel='noopener noreferrer';a.textContent='🔎 Explore nearby places on Google Maps ↗';
- a.style.cssText='display:inline-block;margin:12px 0;padding:13px 16px;border-radius:99px;background:#e5c477;color:#163629;font-weight:850;text-decoration:none';
+// Read only existing, human-curated destination cards when external map services fail.
+const guideCities={
+ 'patna':['bihar','bihar'], 'पटना':['bihar','bihar'], 'gaya':['bihar','bihar'], 'bodh gaya':['bihar','bihar'],
+ 'nalanda':['bihar','bihar'], 'rajgir':['bihar','bihar'], 'darbhanga':['bihar','bihar'],
+ 'kota':['rajasthan','rajasthan'], 'कोटा':['rajasthan','rajasthan'],
+ 'jaipur':['rajasthan','rajasthan'], 'jodhpur':['rajasthan','rajasthan'], 'udaipur':['rajasthan','rajasthan'],
+ 'jaisalmer':['rajasthan','rajasthan'], 'ajmer':['rajasthan','rajasthan'], 'pushkar':['rajasthan','rajasthan'],
+ 'bhopal':['madhya-pradesh','madhya pradesh'], 'indore':['madhya-pradesh','madhya pradesh'],
+ 'ujjain':['madhya-pradesh','madhya pradesh'], 'gwalior':['madhya-pradesh','madhya pradesh'],
+ 'delhi':['delhi','delhi','union-territories'], 'नई दिल्ली':['delhi','delhi','union-territories'],
+ 'agra':['uttar-pradesh','uttar pradesh'], 'varanasi':['uttar-pradesh','uttar pradesh'],
+ 'lucknow':['uttar-pradesh','uttar pradesh'], 'prayagraj':['uttar-pradesh','uttar pradesh'],
+ 'mumbai':['maharashtra','maharashtra'], 'pune':['maharashtra','maharashtra'],
+ 'kolkata':['west-bengal','west bengal'], 'chennai':['tamil-nadu','tamil nadu'],
+ 'hyderabad':['telangana','telangana'], 'bengaluru':['karnataka','karnataka'],
+ 'bangalore':['karnataka','karnataka'], 'kochi':['kerala','kerala'],
+ 'amritsar':['punjab','punjab'], 'chandigarh':['chandigarh','chandigarh','union-territories'],
+ 'srinagar':['jammu-and-kashmir','jammu and kashmir','union-territories']
+};
+const normCity=value=>String(value||'').toLowerCase().trim().replace(/\s+/g,' ');
+function cityGuide(label){
+ const text=normCity(label);
+ const key=Object.keys(guideCities).sort((a,b)=>b.length-a.length).find(city=>
+   text===city||text.startsWith(city+',')||text.startsWith(city+' ')||text.includes(', '+city+','));
+ return key?{city:key,slug:guideCities[key][0],region:guideCities[key][1],folder:guideCities[key][2]||'states'}:null;
+}
+async function localGuideFallback(label){
+ const guide=cityGuide(label);
+ if(!guide)return false;
+ try{
+  const url=guide.folder+'/'+guide.slug+'.html';
+  const response=await withTimeout(url,{cache:'default'},9500);
+  if(!response.ok)throw Error('Guide not available');
+  const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+  const cards=[...doc.querySelectorAll('.place-card,article.card,.destination-card,article.place,[data-place-name]')];
+  const matches=[],seen=new Set();
+  for(const card of cards){
+   const name=String(card.dataset.place||card.dataset.placeName||card.querySelector('.place-copy h2,h2,h3')?.textContent||'').replace(/\s+/g,' ').trim();
+   const location=String(card.dataset.city||card.querySelector('.facts,.location,.loc,.meta,[data-location]')?.textContent||'').replace(/\s+/g,' ').trim();
+   const phrase=normCity(name+' '+location);
+   if(!name||!phrase.includes(guide.city)||seen.has(normCity(name)))continue;
+   seen.add(normCity(name));
+   matches.push({name,location:location.slice(0,140),id:card.id});
+  }
+  if(!matches.length)return false;
+  results.replaceChildren();
+  const box=document.createElement('div');box.className='empty';
+  const expl=document.createElement('p');expl.textContent='Our '+label+' travel-guide suggestions (not verified within your selected radius). The public live-distance map is unavailable. Open a destination for details or use the map search below.';box.append(expl);
+  const list=document.createElement('div');list.className='results';list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:15px;padding:0';
+  for(const match of matches.slice(0,18)){
+   const card=document.createElement('article');card.className='card';
+   const heading=document.createElement('h2');heading.textContent=match.name;card.append(heading);
+   const cityTag=document.createElement('p');cityTag.textContent=match.location||label;card.append(cityTag);
+   const link=document.createElement('a');link.href=url+(match.id?'#'+encodeURIComponent(match.id):'#bu-place='+encodeURIComponent(match.name));link.textContent='View in Bharat Unfolded guide ↗';card.append(link);list.append(card);
+  }
+  box.append(list);
+  const more=document.createElement('a');more.href=url;more.textContent='See all '+guide.region+' attractions ↗';box.append(more);
+  results.append(box);summary.textContent=matches.length+' places from the existing '+guide.region+' guide (no live distance data).';
+  return true;
+ }catch(error){console.warn('[Nearby] Own guide not available',error);return false;}
+}
+async function mapFallback(lat,lon,label,message){
+ places=[];results.replaceChildren();summary.textContent='Live map unavailable; checking our destination guides…';
+ const shown=await localGuideFallback(label);
+ if(shown){setStatus('Showing existing Bharat Unfolded guide places for '+label+'. Live kilometre distances are unavailable.');}
+ else{
+  results.replaceChildren();const box=document.createElement('div');box.className='empty';
+  const p=document.createElement('p');p.textContent=message;box.append(p);results.append(box);
+  summary.textContent='Live listings unavailable. Use map search or our destination guides below.';
+ }
+ const box=results.firstElementChild||results;
+ const query=Number.isFinite(lat)&&Number.isFinite(lon)?'tourist attractions near '+lat.toFixed(5)+','+lon.toFixed(5):'tourist attractions near '+label;
+ const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
+ a.target='_blank';a.rel='noopener noreferrer';a.textContent='🔎 Search nearby on Google Maps ↗';
+ a.style.cssText='display:inline-block;margin:14px 8px 8px 0;padding:13px 16px;border-radius:99px;background:#e5c477;color:#163629;font-weight:850;text-decoration:none';
  box.append(a);
- const alternative=document.createElement('p');alternative.textContent='Or browse our India travel guides to find known attractions. These links do not claim verified distances.';
- const guide=document.createElement('a');guide.href='destinations.html';guide.textContent='Bharat Unfolded destination guides ↗';
- box.append(alternative,guide);results.append(box);
+ const guide=document.createElement('a');guide.href='destinations.html';guide.textContent='All Bharat Unfolded guides ↗';box.append(guide);
 }
 function draw(){
  results.replaceChildren();
@@ -107,8 +172,8 @@ async function search(lat,lon,label){
   draw();
  }catch(error){
   console.warn('[Bharat Unfolded nearby] Public map query unavailable',error);
-  setStatus('The public map services did not respond. Use the backup map search below.',true);
-  mapFallback(lat,lon,label,'Public OpenStreetMap servers are busy or could not be reached. You can still find nearby attractions using this map search.');
+  setStatus('The public map services did not respond; checking our destination guides…',true);
+  await mapFallback(lat,lon,label,'Public OpenStreetMap servers are busy or could not be reached. You can still find nearby attractions using this map search.');
  }finally{setBusy(false);}
 }
 locate.addEventListener('click',()=>{
@@ -136,7 +201,7 @@ async function findCity(){
   center={lat,lon,label:item.display_name.split(',').slice(0,2).join(', ')};
  }catch(error){
    setStatus('City lookup is unavailable. You can search attractions using Google Maps below.',true);
-   mapFallback(null,null,q,'The public city lookup did not respond. Open a nearby attractions search for '+q+'.');
+   await mapFallback(null,null,q,'The public city lookup did not respond. Open a nearby attractions search for '+q+'.');
    setBusy(false);return;
  }
  setBusy(false);search(center.lat,center.lon,center.label);
