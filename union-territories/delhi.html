@@ -774,4 +774,24 @@ input.addEventListener('input',update);update();
 })();
 </script>
 <script src="../assets/region-ui.js?v=20261206-searchfix" defer></script>
+<style id="bu-delhi-photo-cards">
+/* Delhi only: replace compact thumbnail strips with spacious photographic cards. */
+html body main .places{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(18px,2.2vw,30px)!important;align-items:start!important}
+html body main .places>article.place-card{display:flex!important;flex-direction:column!important;min-height:0!important;border-radius:24px!important;overflow:hidden!important;scroll-margin-top:110px}
+html body main .places>article.place-card[hidden]{display:none!important}
+html body main .places>article.place-card>.place-image{height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto;width:100%;background:#dce8df}
+html body main .places>article.place-card>.place-image>img{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3!important;min-height:0!important;max-height:none!important;object-fit:cover!important;object-position:center;transform:none!important}
+html body main .places>article.place-card#qutub-minar>.place-image>img{object-position:center 30%}
+html body main .places>article.place-card>.place-image>.credit{display:block!important;position:static!important;padding:7px 13px!important;color:#38564a!important;background:#edf4ed!important;font-size:10px!important;line-height:1.5}
+html body main .places>article.place-card>.place-copy{padding:clamp(18px,2.5vw,28px)!important;min-width:0}
+html body main .places>article.place-card .number{font-size:11px!important;letter-spacing:.12em}
+html body main .places>article.place-card .place-copy h2{font-size:clamp(22px,2.3vw,30px)!important;line-height:1.2!important;margin:5px 0 12px!important}
+html body main .places>article.place-card .place-copy p{font-size:15px!important;line-height:1.75!important;margin:0 0 13px!important}
+html body main .places>article.place-card .facts{gap:9px!important;margin-top:10px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body main .places>article.place-card .facts span{font-size:13px!important;padding:12px!important;border-radius:14px!important}
+html body main .places>article.place-card .facts b{font-size:10px!important;letter-spacing:.09em}
+@media(max-width:900px){html body main .places{grid-template-columns:minmax(0,1fr)!important;gap:20px!important}}
+@media(max-width:480px){html body main .places>article.place-card{border-radius:22px!important}html body main .places>article.place-card>.place-copy{padding:18px!important}html body main .places>article.place-card .facts span{padding:10px!important;font-size:12px!important}}
+@media(max-width:340px){html body main .places>article.place-card .facts{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </body></html>
