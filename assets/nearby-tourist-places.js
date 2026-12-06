@@ -64,10 +64,10 @@ function directCityName(q){
  const clean=normCity(q),first=clean.split(',')[0].trim();
  return curatedAliases[first]||(['patna','kota'].includes(first)?first:null);
 }
-function showDirectCity(q){
+function showDirectCity(q,options={}){
  const name=directCityName(q);
  if(!name)return false;
- directCity=name;places=[];center=null;
+ directCity=name;places=[];if(!options.preserveGPS)center=null;
  const region=name==='patna'?'bihar':'rajasthan';
  const entries=curatedCityPlaces[name].filter(item=>kind==='all'||item[2]===kind);
  results.replaceChildren();
@@ -136,7 +136,7 @@ async function localGuideFallback(label){
 async function mapFallback(lat,lon,label,message){
  places=[];results.replaceChildren();summary.textContent='Live map unavailable; checking our destination guides…';
  const nearbyCity=Number.isFinite(lat)&&Number.isFinite(lon)?closeCity(lat,lon):null;
- const shown=nearbyCity?showDirectCity(nearbyCity):await localGuideFallback(label);
+ const shown=nearbyCity?showDirectCity(nearbyCity,{preserveGPS:true}):await localGuideFallback(label);
  if(shown){setStatus('Showing city-guide suggestions near '+label+'. Exact GPS distances have not been verified.');}
  else{
   results.replaceChildren();const box=document.createElement('div');box.className='empty';
@@ -154,7 +154,7 @@ async function mapFallback(lat,lon,label,message){
 function draw(){
  results.replaceChildren();
  const current=places.filter(p=>kind==='all'||p.kind===kind).slice(0,60);
- summary.textContent=places.length+' mapped places found · '+current.length+' shown for this filter · distances are approximate';
+ summary.textContent=places.length+' mapped places returned · '+current.length+' shown for this filter · straight-line distances approximate; not a complete area inventory';
  if(!current.length){errorResults(places.length?'Nothing in this category within the selected radius.':'No mapped places found in this area. Try a wider radius or another town.');return;}
  const fragment=document.createDocumentFragment();
  for(const p of current){
@@ -198,7 +198,7 @@ async function search(lat,lon,label){
   let body=null,failures=[];
   for(const endpoint of endpoints){
     try{
-      const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data,cache:'no-store'},14000);
+      const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data,cache:'no-store'},28000);
       if(!res.ok)throw new Error('HTTP '+res.status);
       const candidate=await res.json();
       if(!Array.isArray(candidate.elements))throw new Error('Invalid place response');
@@ -221,7 +221,7 @@ async function search(lat,lon,label){
    if(!unique.has(key))unique.set(key,obj);
   }
   places=[...unique.values()].sort((a,b)=>a.km-b.km||a.name.localeCompare(b.name)).slice(0,120);
-  setStatus('Results near '+label+'. Open a card to see directions or the map listing.');
+  setStatus('Results near '+label+'. Mapped results may be incomplete, especially across larger radii.');
   draw();
  }catch(error){
   console.warn('[Bharat Unfolded nearby] Public map query unavailable',error);
@@ -295,6 +295,11 @@ async function findCity(){
 }
 citySearch.addEventListener('click',findCity);
 city.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();findCity();}});
-radius.addEventListener('change',()=>{if(directCity)showDirectCity(directCity);else if(center&&!working)search(center.lat,center.lon,center.label);});
+radius.addEventListener('change',()=>{
+ if(working)return;
+ if(center&&Number.isFinite(center.lat)&&Number.isFinite(center.lon)){
+  directCity=null;search(center.lat,center.lon,center.label);
+ }else if(directCity)showDirectCity(directCity);
+});
 filters.forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(directCity)showDirectCity(directCity);else if(places.length)draw();}));
 })();
