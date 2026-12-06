@@ -25,6 +25,26 @@
   const href = r => (r[2] === 'ut' ? 'union-territories/' : 'states/') + r[1] + '.html';
   const svgHost = document.getElementById('indiaMapSvg');
   const status = document.getElementById('indiaMapStatus');
+  const picker = document.createElement('form');
+  picker.className = 'bu-map-picker';
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', 'Choose a state or Union Territory');
+  const placeholder = new Option('Choose a region…', '');
+  select.add(placeholder);
+  regions.forEach(r => select.add(new Option(r[0] + (r[2] === 'ut' ? ' · UT' : ''), r[1])));
+  const go = document.createElement('button');
+  go.type = 'submit';
+  go.textContent = 'Open guide ↗';
+  go.disabled = true;
+  select.addEventListener('change', () => { go.disabled = !select.value; });
+  picker.addEventListener('submit', event => {
+    event.preventDefault();
+    const region = regions.find(r => r[1] === select.value);
+    if (region) window.location.href = href(region);
+  });
+  picker.append(select, go);
+  status.after(picker);
+
   async function loadLocalMap() {
     try {
       const response = await fetch('assets/india-states.svg');
@@ -33,6 +53,29 @@
       const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
       if (parsed.querySelector('parsererror')) throw new Error('The local SVG map is invalid.');
       const svg = document.importNode(parsed.documentElement, true);
+      const ns = 'http://www.w3.org/2000/svg';
+      const defs = document.createElementNS(ns, 'defs');
+      for (const [id, start, end] of [
+        ['bu-map-gold', '#fff0b3', '#c5954c'],
+        ['bu-map-amber', '#f5d792', '#b57c42'],
+        ['bu-map-teal', '#b0f2df', '#469e99']
+      ]) {
+        const gradient = document.createElementNS(ns, 'linearGradient');
+        gradient.id = id;
+        gradient.setAttribute('x1', '0%');
+        gradient.setAttribute('y1', '0%');
+        gradient.setAttribute('x2', '100%');
+        gradient.setAttribute('y2', '100%');
+        for (const [offset, color] of [['0%', start], ['100%', end]]) {
+          const stop = document.createElementNS(ns, 'stop');
+          stop.setAttribute('offset', offset);
+          stop.setAttribute('stop-color', color);
+          gradient.append(stop);
+        }
+        defs.append(gradient);
+      }
+      svg.prepend(defs);
+
       const mapRegions = [...svg.querySelectorAll('.map-region')];
       if (mapRegions.length !== 36) throw new Error('Expected 36 map regions; found ' + mapRegions.length);
       mapRegions.forEach(el => {
@@ -41,6 +84,13 @@
         el.setAttribute('aria-label','Open ' + region[0] + ' guide');
         el.setAttribute('tabindex','0');
         el.setAttribute('role','link');
+        const showRegion = () => { status.textContent = region[0] + ' · ' + (region[2] === 'ut' ? 'Union Territory' : 'State') + ' · Open travel guide ↗'; };
+        const resetStatus = () => { status.textContent = 'Map ready — tap a region to open its guide.'; };
+        el.addEventListener('pointerenter', showRegion);
+        el.addEventListener('pointerleave', resetStatus);
+        el.addEventListener('focus', showRegion);
+        el.addEventListener('blur', resetStatus);
+
         el.addEventListener('click', () => { window.location.href = href(region); });
         el.addEventListener('keydown', event => {
           if (event.key === 'Enter' || event.key === ' ') {
