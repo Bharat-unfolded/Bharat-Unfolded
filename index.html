@@ -391,6 +391,16 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 @media(max-width:330px){#states .state{padding:9px}#states .state b{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#states .state{transition:none!important;transform:none!important}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="192x192" href="/assets/app-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bharat Unfolded">
+<style id="bu-pwa-install-css">
+#buAppInstall{display:flex;align-items:center;gap:14px;margin:22px auto;padding:17px;border:1px solid #e0c58b55;border-radius:22px;background:linear-gradient(135deg,#29433a,#162622);box-shadow:inset 0 1px #ffffff22}
+#buAppInstall[hidden],#buInstallHelp[hidden]{display:none!important}#buAppInstall img{width:58px;height:58px;border-radius:14px;flex:none}#buAppInstall .bu-install-copy{flex:1;min-width:0}#buAppInstall strong{color:#fff4dc;font-size:16px}#buAppInstall p{font-size:12px;color:#d9e7db;line-height:1.55;margin:5px 0}#buInstallButton{flex:none;padding:11px 15px;border-radius:18px;border:1px solid #ffe1a0;background:#f0d397;color:#182624;font:700 13px system-ui,sans-serif;cursor:pointer}#buInstallButton:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:560px){#buAppInstall{flex-wrap:wrap;gap:10px}#buAppInstall .bu-install-copy{flex-basis:65%}#buInstallButton{width:100%}}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -491,6 +501,11 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
  <div class="wrap"><div class="connect glass"><div class="kicker">Keep discovering</div><h2>Every corner has a story. <span class="gold">Find yours.</span></h2><p>Explore the states, open a destination guide, read a story or discover India's culture and food — all connected through Bharat Unfolded.</p><a class="pill-btn" href="travel-guide.html">Begin your journey ↗</a><p class="founder-credit">Founder: <strong>Vikash Kumar</strong></p></div></div>
 </section>
 </main>
+<aside id="buAppInstall" class="wrap" aria-label="Install Bharat Unfolded app" hidden>
+ <img src="/assets/app-icon-192.png" width="58" height="58" alt="">
+ <div class="bu-install-copy"><strong>Bharat Unfolded App</strong><p>Explore India from your home screen. No app-store download needed.</p><p>Paid credits may be stored separately in an installed app. If you already paid, keep using your original browser; complete checkout and return in the same browser.</p><p id="buInstallHelp" role="status" hidden></p></div>
+ <button id="buInstallButton" type="button" aria-controls="buInstallHelp" aria-expanded="false">How to install</button>
+</aside>
 <footer id="contact"><aside class="wrap glass bu-privacy-strip" aria-label="Privacy information"><div><strong>Your privacy matters</strong><p>Learn about advertising, cookies, travel tools and your privacy choices.</p></div><a href="/privacy-policy.html">Privacy policy &amp; choices →</a></aside>
  <div class="wrap">
   <div class="footer-grid">
@@ -670,5 +685,6 @@ const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementB
 })();
 </script>
 <script src="assets/ai-orb.js" defer></script>
+<script src="/assets/pwa-install.js" defer></script>
 </body>
 </html>
