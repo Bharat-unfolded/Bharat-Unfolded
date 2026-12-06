@@ -63,7 +63,7 @@ jobs:
             if len(reader.descriptions)!=1:errors.append(path+': expected one meta description, found '+str(len(reader.descriptions)))
             elif len(reader.descriptions[0].strip())<35:errors.append(path+': vague meta description')
             if reader.canonicals!=[url]:errors.append(path+': canonical mismatch '+repr(reader.canonicals))
-            for raw in re.findall(r'<script[^>]+type=["\']application/ld\\+json["\'][^>]*>(.*?)</script>',document,re.I|re.S):
+            for raw in re.findall(r'<script[^>]+type=["\']application/ld[+]json["\'][^>]*>(.*?)</script>',document,re.I|re.S):
               try:json.loads(raw)
               except Exception as e: errors.append(path+': invalid JSON-LD '+str(e))
             checked+=1
