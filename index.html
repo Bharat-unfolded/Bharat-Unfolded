@@ -363,6 +363,34 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 #india-map .bu-ut-links a:hover,#india-map .bu-ut-links a:focus-visible{background:#74dacf35;border-color:#a2fff0}
 @media(max-width:350px){#india-map .bu-ut-links{grid-template-columns:1fr}}
 </style>
+<style id="bu-liquid-region-directory">
+#states .directory-panel{padding:clamp(12px,2.5vw,28px);border-radius:28px;background:linear-gradient(145deg,#ffffff08,#ffffff02),#162823;border-color:#ffffff26}
+#states .directory-top{gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#states .directory-top h3{color:#fff2d3;font-size:clamp(20px,2.6vw,28px)}
+#states .directory-top .count{font-size:10px;letter-spacing:.08em}
+#states .statesgrid,#states .ut-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+#states .state{--region-accent:#e9c989;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;align-items:start;gap:7px 5px;min-width:0;min-height:126px;padding:14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--region-accent) 32%,transparent);background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--region-accent) 19%,transparent),transparent 75%),linear-gradient(145deg,#263b35,#192925);box-shadow:inset 0 1px #ffffff18,0 5px 15px #0002;overflow:hidden}
+#states .state[data-region="north"]{--region-accent:#eac791}
+#states .state[data-region="south"]{--region-accent:#a8dabb}
+#states .state[data-region="east"]{--region-accent:#e4b39a}
+#states .state[data-region="west"]{--region-accent:#f0cf8c}
+#states .state[data-region="central"]{--region-accent:#c6d5a0}
+#states .state[data-region="northeast"]{--region-accent:#b8cadf}
+#states .state[data-kind="ut"]{--region-accent:#79e3d4}
+#states .state .region-icon{grid-column:1;grid-row:1;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;border:1px solid color-mix(in srgb,var(--region-accent) 38%,transparent);background:color-mix(in srgb,var(--region-accent) 12%,transparent);color:var(--region-accent)}
+#states .state .region-icon svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#states .state .region-arrow{grid-column:2;grid-row:1;align-self:center;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px solid #ffffff24;color:var(--region-accent);font-size:16px;line-height:1}
+#states .state b{grid-column:1/-1;grid-row:2;align-self:end;min-width:0;line-height:1.22;font-size:clamp(14px,1.4vw,18px);font-weight:700;color:#fff7e9;overflow-wrap:anywhere;text-align:left}
+#states .state .region-label{grid-column:1/-1;grid-row:3;font-size:10px;line-height:1.3;color:var(--region-accent);letter-spacing:.03em}
+#states .state.hidden-by-search,#states .state[hidden]{display:none!important}
+#states .directory-divider{margin:26px 0;background:linear-gradient(90deg,transparent,#e7c78455,transparent)}
+@media(hover:hover) and (pointer:fine){#states .state:hover{transform:translateY(-3px);border-color:var(--region-accent);box-shadow:0 12px 24px #0004,inset 0 1px #ffffff30}}
+#states .state:focus-visible{outline:2px solid var(--region-accent);outline-offset:2px}
+@media(max-width:1000px){#states .statesgrid,#states .ut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){#states .statesgrid,#states .ut-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#states .state{min-height:117px;padding:12px;border-radius:17px}#states .state b{font-size:15px}#states .state .region-icon{width:31px;height:31px}#states .state .region-arrow{width:23px;height:23px}}
+@media(max-width:330px){#states .state{padding:9px}#states .state b{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#states .state{transition:none!important;transform:none!important}}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -478,7 +506,39 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 const states=[["Andhra Pradesh","andhra-pradesh"],["Arunachal Pradesh","arunachal-pradesh"],["Assam","assam"],["Bihar","bihar"],["Chhattisgarh","chhattisgarh"],["Goa","goa"],["Gujarat","gujarat"],["Haryana","haryana"],["Himachal Pradesh","himachal-pradesh"],["Jharkhand","jharkhand"],["Karnataka","karnataka"],["Kerala","kerala"],["Madhya Pradesh","madhya-pradesh"],["Maharashtra","maharashtra"],["Manipur","manipur"],["Meghalaya","meghalaya"],["Mizoram","mizoram"],["Nagaland","nagaland"],["Odisha","odisha"],["Punjab","punjab"],["Rajasthan","rajasthan"],["Sikkim","sikkim"],["Tamil Nadu","tamil-nadu"],["Telangana","telangana"],["Tripura","tripura"],["Uttar Pradesh","uttar-pradesh"],["Uttarakhand","uttarakhand"],["West Bengal","west-bengal"]];
 const uts=[["Andaman and Nicobar Islands","andaman-and-nicobar-islands"],["Chandigarh","chandigarh"],["Dadra and Nagar Haveli and Daman and Diu","dadra-nagar-haveli-and-daman-and-diu"],["Delhi","delhi"],["Jammu and Kashmir","jammu-and-kashmir"],["Ladakh","ladakh"],["Lakshadweep","lakshadweep"],["Puducherry","puducherry"]];
 const stateGrid=document.getElementById("stateGrid"),utGrid=document.getElementById("utGrid");
-function addRegion(list,grid,prefix){list.forEach(([name,slug],i)=>{const a=document.createElement("a");a.className="state";a.href=prefix+"/"+slug+".html";a.dataset.name=name.toLowerCase();a.innerHTML="<span>"+String(i+1).padStart(2,"0")+"</span><b>"+name+"</b><span>↗</span>";grid.appendChild(a)})}
+const directoryRegions={
+ north:["haryana","himachal-pradesh","punjab","rajasthan","uttar-pradesh","uttarakhand","chandigarh","delhi","jammu-and-kashmir","ladakh"],
+ south:["andhra-pradesh","karnataka","kerala","tamil-nadu","telangana","lakshadweep","puducherry","andaman-and-nicobar-islands"],
+ east:["bihar","jharkhand","odisha","west-bengal"],
+ west:["goa","gujarat","maharashtra","dadra-nagar-haveli-and-daman-and-diu"],
+ central:["chhattisgarh","madhya-pradesh"],
+ northeast:["arunachal-pradesh","assam","manipur","meghalaya","mizoram","nagaland","sikkim","tripura"]
+};
+const directoryArt={
+ north:["North India","<path d='m2 19 7-12 4 6 3-4 6 10H2Z'/><path d='m6 12 3 2 2-3'/>"],
+ south:["South India","<path d='M4 20h16M6 20v-4h12v4M8 16v-4h8v4M10 12V8h4v4M12 3l3 5H9l3-5Z'/>"],
+ east:["East India","<path d='M3 20h18M5 20V10l7-6 7 6v10M9 20v-6h6v6M3 10h18'/>"],
+ west:["West India","<path d='M3 20h18M4 20v-9h4V8h3v3h2V8h3v3h4v9M10 20v-4a2 2 0 0 1 4 0v4'/>"],
+ central:["Central India","<path d='M12 21V11M5 17l7-14 7 14H5ZM4 21h16'/>"],
+ northeast:["Northeast India","<path d='m2 19 6-10 4 5 4-8 6 13H2ZM5 21h14'/><circle cx='5' cy='5' r='1.5'/>"],
+ ut:["Union Territory","<circle cx='12' cy='12' r='9'/><path d='m15 9-2 5-4 1 2-5 4-1ZM12 1v2m0 18v2M1 12h2m18 0h2'/>"]
+};
+function addRegion(list,grid,prefix){
+ list.forEach(([name,slug])=>{
+  const a=document.createElement("a");
+  a.className="state";a.href=prefix+"/"+slug+".html";a.dataset.name=name.toLowerCase();
+  const kind=prefix==="union-territories"?"ut":"state";
+  const region=Object.keys(directoryRegions).find(key=>directoryRegions[key].includes(slug))||"central";
+  a.dataset.region=region;a.dataset.kind=kind;
+  const [label,art]=directoryArt[kind==="ut"?"ut":region];
+  const icon=document.createElement("span");icon.className="region-icon";icon.setAttribute("aria-hidden","true");
+  icon.innerHTML='<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">'+art+'</svg>';
+  const title=document.createElement("b");title.textContent=name;
+  const caption=document.createElement("span");caption.className="region-label";caption.textContent=label;
+  const arrow=document.createElement("span");arrow.className="region-arrow";arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");
+  a.append(icon,title,caption,arrow);grid.appendChild(a);
+ });
+}
 addRegion(states,stateGrid,"states");addRegion(uts,utGrid,"union-territories");
 
 const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementById("mobileMenu");menuBtn.addEventListener("click",()=>{const open=mobileMenu.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(open));menuBtn.textContent=open?"×":"☰"});mobileMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileMenu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");menuBtn.textContent="☰"}));
