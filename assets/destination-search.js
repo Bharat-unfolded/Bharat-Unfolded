@@ -8,7 +8,7 @@ if(!form||!input)return;
 const panel=document.createElement('section');panel.id='buSearchResults';panel.className='bu-search-results';panel.hidden=true;panel.setAttribute('aria-live','polite');panel.setAttribute('aria-label','Search results');form.insertAdjacentElement('afterend',panel);
 const style=document.createElement('style');style.textContent=`
 .bu-search-results{position:relative;z-index:30;width:min(760px,90%);margin:14px auto;padding:14px;border:1px solid rgba(229,196,119,.4);border-radius:20px;background:rgba(20,18,13,.97);box-shadow:0 20px 65px #0007;backdrop-filter:blur(22px);color:#fffaf0}.bu-search-results[hidden]{display:none!important}.bu-search-results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;color:#e5c477;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.bu-search-clear{border:1px solid #e5c47777;border-radius:30px;background:#e5c47718;color:#f7edcf;padding:7px 12px}.bu-search-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:420px;overflow:auto}.bu-search-card{display:block;padding:13px;border:1px solid #e5c47733;border-radius:13px;background:#ffffff0b;color:#fffaf0;text-decoration:none}.bu-search-card strong{display:block;color:#f4d895;font:600 16px Georgia,serif;margin-bottom:5px}.bu-search-card span{color:#d3c7ad;font-size:11px;line-height:1.5}.bu-search-empty{padding:15px 5px;color:#e5dac3;font-size:13px;line-height:1.7}@media(max-width:600px){.bu-search-results{width:100%}.bu-search-list{grid-template-columns:1fr;max-height:55vh}}`;document.head.appendChild(style);
-const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/&amp;/g,'&').replace(/[^\\p{L}\\p{N}\\p{M}]+/gu,' ').trim().replace(/\\s+/g,' ');
+const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/&amp;/g,'&').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim().replace(/\s+/g,' ');
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const regionEntries=regions.map(([name,slug,folder])=>({name,state:name,city:'',href:folder+'/'+slug+'.html',region:true}));
 const templeRx=/temple|mandir|shrine|math|monastery|gurudwara|gurdwara|mosque|church|dargah|jyotirlinga|mahavir|mahaveer|मंदिर|धाम/i;
@@ -41,7 +41,7 @@ function render(value,submit=false){
  if(exactRegion&&submit){location.assign(exactRegion.href);return;}
  if(submit&&!loaded&&!loadError){submitted=true;loadIndex();}
  let source=[...regionEntries,...destinations];
- const templeFilter=/(^|\\s)(temple|mandir|mandirs|temples)(\\s|$)/.test(q);
+ const templeFilter=/(^|\s)(temple|mandir|mandirs|temples)(\s|$)/.test(q);
  if(templeFilter)source=source.filter(p=>p.isTemple);
  let found=source.map(p=>({p,rank:Math.max(score(q,p.name)*2,score(q,p.city)*1.4,score(q,p.state)*.7,score(q,p.name+' '+p.city+' '+p.state))})).filter(v=>v.rank>0);
  found.sort((a,b)=>b.rank-a.rank||a.p.name.localeCompare(b.p.name));
