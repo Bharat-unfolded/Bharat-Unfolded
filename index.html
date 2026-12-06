@@ -325,6 +325,28 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 #stories .stories-swipe-hint{margin:0 0 6px;color:var(--muted);font-size:12px}
 @media(max-width:600px){#stories .feature-grid>.feature{flex-basis:min(78vw,285px);min-height:350px}}
 </style>
+<style id="bu-liquid-india-map">
+#india-map .india-map-panel{padding:clamp(9px,2vw,24px);border-color:#ffffff38;background:linear-gradient(145deg,#ffffff13,#ffffff03),#172622;box-shadow:inset 0 1px #ffffff40,0 20px 50px #0004}
+#india-map .india-map-visual{position:relative;overflow:hidden;padding:clamp(12px,2.5vw,30px);border:1px solid #b9dacc36;border-radius:24px;background:radial-gradient(ellipse at 50% 45%,#37564b 0%,#1e3431 48%,#132321 90%);box-shadow:inset 0 1px 12px #ffffff0d}
+#india-map .india-map-legend{flex-wrap:wrap;gap:10px 20px;color:#f8ecd4;font-size:11px}
+#india-map .india-map-legend i{background:linear-gradient(145deg,#fff0b7,#bd8646);box-shadow:0 0 9px #f6ce7966}
+#india-map .india-map-legend .ut-dot{background:linear-gradient(145deg,#a5f0da,#429d9c);box-shadow:0 0 9px #88dfce66}
+#india-map .india-map-hint{color:#e4eee7;margin:15px 0 8px}
+#india-map .india-map-svg{position:relative;min-height:0;padding:12px 0}
+#india-map .india-map-svg svg{max-height:660px;width:100%;filter:drop-shadow(0 12px 10px #071a17b0)}
+#india-map .map-region path{fill:url(#bu-map-gold);stroke:#203a32;stroke-width:.8;stroke-linejoin:round;transition:fill .18s,stroke .18s}
+#india-map .map-region[data-type="State"]:nth-of-type(2n) path{fill:url(#bu-map-amber)}
+#india-map .map-region[data-type="Union Territory"] path{fill:url(#bu-map-teal)}
+#india-map .map-region:hover path,#india-map .map-region:focus-visible path{fill:#fff0be!important;stroke:#ffffff;stroke-width:1.8;filter:drop-shadow(0 0 3px #fff1b8)}
+#india-map .map-region:active path{fill:#ffffff!important;stroke:#ffffff}
+#india-map .india-map-status{min-height:36px;display:grid;place-items:center;margin:5px 0 0;padding:9px 12px;border:1px solid #ffffff24;border-radius:14px;background:#122824b8;color:#f9e8be;font-size:12px;line-height:1.5}
+#india-map .bu-map-picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px auto 0;max-width:520px}
+#india-map .bu-map-picker select{flex:1 1 160px;min-width:0;padding:12px;border-radius:14px;border:1px solid #ffffff45;background:#203a34;color:#fff4d8;font:inherit;font-size:13px}
+#india-map .bu-map-picker button{padding:12px 16px;border-radius:14px;border:1px solid #fff1bf;background:linear-gradient(135deg,#fff0b8,#d5aa64);color:#1d2923;font-weight:700;font-size:12px}
+#india-map .bu-map-picker button:disabled{opacity:.55;cursor:default}
+@media(max-width:600px){#india-map .india-map-visual{padding:12px 9px;border-radius:20px}#india-map .india-map-svg{padding:10px 0}#india-map .india-map-hint{font-size:12px}#india-map .india-map-status{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#india-map .map-region path{transition:none}}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -382,7 +404,7 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 
 <section class="section india-map-section" id="india-map">
  <div class="wrap">
-  <div class="section-head"><div><div class="kicker">Explore India visually</div><h2>One map. <span class="gold">36 places to begin.</span></h2><p class="section-intro">Tap a state or Union Territory to select it, then open its Bharat Unfolded destination guide. You can also search by region name.</p></div><span class="text-link">28 STATES · 8 UTs</span></div>
+  <div class="section-head"><div><div class="kicker">Explore India visually</div><h2>One map. <span class="gold">36 places to begin.</span></h2><p class="section-intro">Tap any state or Union Territory to open its Bharat Unfolded destination guide, or choose a region from the menu.</p></div><span class="text-link">28 STATES · 8 UTs</span></div>
   <div class="india-map-panel glass" id="indiaMapExplorer">
    <div class="india-map-layout india-map-layout-direct">
     <div class="india-map-visual"><div class="india-map-legend"><span><i></i> States</span><span><i class="ut-dot"></i> Union Territories</span></div><p class="india-map-hint">✦ Select any state or Union Territory on the map to open its guide directly.</p><div id="indiaMapSvg" class="india-map-svg"><div class="india-map-loading"><span class="india-map-loader"></span><b>Preparing the India map…</b><small>Loading state and Union Territory boundaries</small></div></div><p class="india-map-status" id="indiaMapStatus" aria-live="polite">Choose a region on the map to visit its page.</p></div>
@@ -446,7 +468,7 @@ addRegion(states,stateGrid,"states");addRegion(uts,utGrid,"union-territories");
 const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementById("mobileMenu");menuBtn.addEventListener("click",()=>{const open=mobileMenu.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(open));menuBtn.textContent=open?"×":"☰"});mobileMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileMenu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");menuBtn.textContent="☰"}));
 </script>
 <script src="assets/destination-search.js?v=20261206-searchfix" defer></script>
-<script src="assets/india-map.js" defer></script>
+<script src="assets/india-map.js?v=liquid-map-1" defer></script>
 <script>
 (function(){
  const card=document.querySelector('.surprise-feature');
