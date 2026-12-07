@@ -13,9 +13,52 @@ function showRadiusStatus(mode){
   ? 'Radius not applied to these guide suggestions. Choose a radius and search again for live map results.'
   : mode==='unavailable'
   ? 'Live map unavailable, so this radius was not applied.'
-  : 'Applies only to live map results. Distances are approximate and straight-line.';
+  : mode==='catalog'
+  ? 'Applies to these guide places. Distances are straight-line from Jaipur city centre, not driving distances.'
+  : 'Applies when place coordinates are available. Distances are approximate and straight-line.';
 }
-let places=[],kind='all',working=false,searchNumber=0,center=null;
+let places=[],kind='all',working=false,searchNumber=0,center=null,usingJaipurGuide=false;
+// Published Jaipur city reference point, not the visitor's location.
+// https://www.wikidata.org/wiki/Q66485 (26°54′54″N, 75°49′12″E).
+const jaipurCenter={lat:26.915,lon:75.82};
+const jaipurLandmarks=[
+ {
+  "name": "Hawa Mahal",
+  "lat": 26.924,
+  "lon": 75.82672,
+  "source": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_--_Jaipur.jpg"
+ },
+ {
+  "name": "Jaipur City Palace",
+  "lat": 26.92583,
+  "lon": 75.82361,
+  "source": "https://en.wikipedia.org/wiki/City_Palace,_Jaipur"
+ },
+ {
+  "name": "Jantar Mantar, Jaipur",
+  "lat": 26.92428,
+  "lon": 75.82186,
+  "source": "https://whc.unesco.org/uploads/nominations/1338.pdf#page=2"
+ },
+ {
+  "name": "Albert Hall Museum",
+  "lat": 26.90806,
+  "lon": 75.81806,
+  "source": "https://www.wikidata.org/wiki/Q4710411"
+ },
+ {
+  "name": "Nahargarh Fort",
+  "lat": 26.9375,
+  "lon": 75.81583,
+  "source": "https://www.wikidata.org/wiki/Q2723401"
+ },
+ {
+  "name": "Amer (Amber) Fort",
+  "lat": 26.9859,
+  "lon": 75.8507,
+  "source": "https://www.wikidata.org/wiki/Q97119519"
+ }
+];
 // Community Overpass instances may rate-limit or become unavailable. No API key or server proxy.
 const endpoints=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
 const classify=t=>{
@@ -165,24 +208,41 @@ async function mapFallback(lat,lon,label,message){
  box.append(a);
  const guide=document.createElement('a');guide.href='destinations.html';guide.textContent='All Bharat Unfolded guides ↗';box.append(guide);
 }
+function showJaipurGuide(){
+ usingJaipurGuide=true; center=null;directCity=null;
+ const km=Number(radius.value)/1000||5;
+ places=jaipurLandmarks.map(p=>({...p,kind:'heritage',km:distance(jaipurCenter.lat,jaipurCenter.lon,p.lat,p.lon)}))
+  .filter(p=>p.km<=km).sort((a,b)=>a.km-b.km);
+ showRadiusStatus('catalog');
+ setStatus('Jaipur guide results within '+km+' km of the city centre. This is a short list, not a live map search.');
+ draw();
+}
 function draw(){
  results.replaceChildren();
  const current=places.filter(p=>kind==='all'||p.kind===kind).slice(0,60);
- summary.textContent=places.length+' mapped places returned · '+current.length+' shown for this filter · straight-line distances approximate; not a complete area inventory';
- if(!current.length){errorResults(places.length?'Nothing in this category within the selected radius.':'No mapped places found in this area. Try a wider radius or another town.');return;}
+ summary.textContent=usingJaipurGuide
+  ? current.length+' of '+places.length+' coordinate-checked guide places shown · distances from Jaipur city centre'
+  : places.length+' mapped places returned · '+current.length+' shown for this filter · straight-line distances approximate; not a complete area inventory';
+ if(!current.length){errorResults(usingJaipurGuide
+  ? 'No Jaipur guide places match this radius and category. Try a wider radius or choose All.'
+  : places.length?'Nothing in this category within the selected radius.':'No mapped places found in this area. Try a wider radius or another town.');return;}
  const fragment=document.createDocumentFragment();
  for(const p of current){
   const article=document.createElement('article');article.className='card';
   const tag=document.createElement('span');tag.className='category';tag.textContent=categoryName[p.kind];
   const h=document.createElement('h2');h.textContent=p.name;
-  const dist=document.createElement('div');dist.className='distance';dist.textContent=p.km.toFixed(1)+' km away (straight line)';
-  const sub=document.createElement('p');sub.textContent=p.address||'Details may be limited in OpenStreetMap.';
+  const dist=document.createElement('div');dist.className='distance';dist.textContent=p.km.toFixed(1)+(usingJaipurGuide?' km from Jaipur city centre':' km away (straight line)');
+  const sub=document.createElement('p');sub.textContent=usingJaipurGuide?'Selected landmark from our Jaipur guide.':p.address||'Details may be limited in OpenStreetMap.';
   const links=document.createElement('div');links.className='links';
   const directions=document.createElement('a');
   directions.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon);
   directions.target='_blank';directions.rel='noopener noreferrer';directions.textContent='Directions ↗';
-  const osm=document.createElement('a');osm.href='https://www.openstreetmap.org/'+p.type+'/'+p.id;osm.target='_blank';osm.rel='noopener noreferrer';osm.textContent='Map details ↗';
-  links.append(directions,osm);article.append(tag,h,dist,sub,links);fragment.append(article);
+  const osm=document.createElement('a');osm.href=p.source||('https://www.openstreetmap.org/'+p.type+'/'+p.id);osm.target='_blank';osm.rel='noopener noreferrer';osm.textContent=p.source?'Coordinate source ↗':'Map details ↗';
+  links.append(directions,osm);
+  if(usingJaipurGuide){
+   const guide=document.createElement('a');guide.href='states/rajasthan.html#bu-place='+encodeURIComponent(p.name);guide.textContent='Read destination guide ↗';links.prepend(guide);
+  }
+  article.append(tag,h,dist,sub,links);fragment.append(article);
  }
  results.append(fragment);
 }
@@ -258,6 +318,7 @@ function locationHelp(message){
 }
 locate.addEventListener('click',()=>{
  if(working)return;
+ usingJaipurGuide=false;
  const request=++gpsRequest;
  if(!window.isSecureContext){locationHelp('Location requires a secure HTTPS page. Open https://vezorex.shop/nearby-tourist-places.html directly in Safari.');return;}
  if(!navigator.geolocation){locationHelp('This browser does not provide location access. Open in Safari or use city search.');return;}
@@ -290,7 +351,8 @@ locate.addEventListener('click',()=>{
 async function findCity(){
  const q=city.value.trim();if(working)return;
  if(q.length<2){setStatus('Enter a town or city name (at least 2 characters).',true);city.focus();return;}
- directCity=null;
+ usingJaipurGuide=false; directCity=null;
+ if(/^(?:jaipur|जयपुर)(?:\s*,\s*(?:rajasthan|राजस्थान))?$/i.test(q)){showJaipurGuide();return;}
  if(showDirectCity(q))return;
  showRadiusStatus('live');
  setBusy(true);setStatus('Finding '+q+' on the map…');
@@ -314,6 +376,7 @@ citySearch.addEventListener('click',findCity);
 city.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();findCity();}});
 radius.addEventListener('change',()=>{
  if(working)return;
+ if(usingJaipurGuide){showJaipurGuide();return;}
  if(center&&Number.isFinite(center.lat)&&Number.isFinite(center.lon)){
   directCity=null;search(center.lat,center.lon,center.label);
  }else if(directCity)showDirectCity(directCity);
