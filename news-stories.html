@@ -28,7 +28,7 @@
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NG4D682R" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<main class="bu-page"><a class="bu-back" href="index.html">← Back to Home</a><header class="bu-page-head"><div class="kicker">BHARAT UNFOLDED · EXPLORE INDIA</div><h1>New Stories & Updates</h1><p>News, destination stories and useful updates from across India.</p></header><section class="section updates" id="updates"><div class="section-head"><div><div class="kicker">Fresh from Bharat</div><h2>Latest updates</h2><p class="sub">Daily news from Bihar and India. Latest edition: 6 December 2026 (reports from 5 December).</p></div><a class="textlink" href="#contact">Share a story ↗</a></div>
+<main class="bu-page"><a class="bu-back" href="index.html">← Back to Home</a><header class="bu-page-head"><div class="kicker">BHARAT UNFOLDED · EXPLORE INDIA</div><h1>New Stories & Updates</h1><p>News, destination stories and useful updates from across India.</p></header><section class="section updates" id="updates"><div class="section-head"><div><div class="kicker">Fresh from Bharat</div><h2>Latest updates</h2><p class="sub">Daily news from Bihar and India.<span id="latestNewsEdition"></span></p></div><a class="textlink" href="#contact">Share a story ↗</a></div>
 <div class="newsgrid">
 <!-- Daily verified news; preserve evergreen featured places. -->
 <article class="news"><div class="newsbody"><span class="tag">Politics · Bihar &amp; India</span><h3>Bihar and Assam approve constitutional amendment</h3><p>Bihar and Assam endorsed the 132nd constitutional amendment concerning constituency boundaries and women's representation. Opposition members in Assam requested a recorded vote.</p><div class="date">REPORTED · 7 DECEMBER 2026 · 13:57 IST</div><a class="textlink" href="https://www.moneycontrol.com/news/india/after-bihar-assam-assembly-ratifies-132nd-amendment-bill-cm-biswa-calls-it-historic-14097793.html" target="_blank" rel="noopener noreferrer">Source: Moneycontrol ↗</a></div></article>
@@ -66,5 +66,29 @@
  card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(card.dataset.destination)go();else surprise();}});
  card.addEventListener('click',function(e){if(e.target.closest('.journey-cta')){e.preventDefault();e.stopPropagation();if(card.dataset.destination)go();else surprise();}});
  surprise();
+})();
+</script>
+<script>
+(() => {
+ const output = document.getElementById('latestNewsEdition');
+ if (!output) return;
+ const months = 'January February March April May June July August September October November December'.split(' ');
+ let latest = null;
+ for (const entry of document.querySelectorAll('#updates .newsgrid .news .date')) {
+  const m = entry.textContent.trim().match(/^(?:REPORTED\s*[·:]\s*)?(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?=\s|$)/i);
+  if (!m) continue;
+  const month = months.findIndex(name => name.toLowerCase() === m[2].toLowerCase());
+  if (month < 0) continue;
+  const day = Number(m[1]), year = Number(m[3]);
+  const date = new Date(Date.UTC(year, month, day));
+  if (date.getUTCDate() !== day || date.getUTCMonth() !== month || date.getUTCFullYear() !== year) continue;
+  if (!latest || date > latest) latest = date;
+ }
+ if (latest) {
+  const time = document.createElement('time');
+  time.dateTime = latest.toISOString().slice(0, 10);
+  time.textContent = latest.getUTCDate() + ' ' + months[latest.getUTCMonth()] + ' ' + latest.getUTCFullYear();
+  output.append(' Latest report: ', time, '.');
+ }
 })();
 </script></body></html>
