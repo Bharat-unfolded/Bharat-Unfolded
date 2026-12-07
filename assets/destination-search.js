@@ -10,6 +10,14 @@ const style=document.createElement('style');style.textContent=`
 .bu-search-results{position:relative;z-index:30;width:min(760px,90%);margin:14px auto;padding:14px;border:1px solid rgba(229,196,119,.4);border-radius:20px;background:rgba(20,18,13,.97);box-shadow:0 20px 65px #0007;backdrop-filter:blur(22px);color:#fffaf0}.bu-search-results[hidden]{display:none!important}.bu-search-results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;color:#e5c477;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.bu-search-clear{border:1px solid #e5c47777;border-radius:30px;background:#e5c47718;color:#f7edcf;padding:7px 12px}.bu-search-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:420px;overflow:auto}.bu-search-card{display:block;padding:13px;border:1px solid #e5c47733;border-radius:13px;background:#ffffff0b;color:#fffaf0;text-decoration:none}.bu-search-card strong{display:block;color:#f4d895;font:600 16px Georgia,serif;margin-bottom:5px}.bu-search-card span{color:#d3c7ad;font-size:11px;line-height:1.5}.bu-search-empty{padding:15px 5px;color:#e5dac3;font-size:13px;line-height:1.7}@media(max-width:600px){.bu-search-results{width:100%}.bu-search-list{grid-template-columns:1fr;max-height:55vh}}`;document.head.appendChild(style);
 const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/&amp;/g,'&').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim().replace(/\s+/g,' ');
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Search aliases for common Hindi names. English queries keep the existing ranker.
+const hindiAliases={
+ 'जयपुर':'jaipur','कोटा':'kota','पटना':'patna','गया':'gaya','बोध गया':'bodh gaya','दरभंगा':'darbhanga','नालंदा':'nalanda','राजगीर':'rajgir','निर्मली':'nirmali','वाराणसी':'varanasi','बनारस':'varanasi','आगरा':'agra','उदयपुर':'udaipur','जोधपुर':'jodhpur','मनाली':'manali','शिमला':'shimla','काशी':'varanasi','अयोध्या':'ayodhya',
+ 'बिहार':'bihar','राजस्थान':'rajasthan','दिल्ली':'delhi','नई दिल्ली':'delhi','गोवा':'goa','गुजरात':'gujarat','केरल':'kerala','उत्तर प्रदेश':'uttar pradesh','मध्य प्रदेश':'madhya pradesh','महाराष्ट्र':'maharashtra','पंजाब':'punjab','हरियाणा':'haryana','उत्तराखंड':'uttarakhand','झारखंड':'jharkhand','छत्तीसगढ़':'chhattisgarh','ओडिशा':'odisha','असम':'assam','पश्चिम बंगाल':'west bengal','हिमाचल प्रदेश':'himachal pradesh','तमिलनाडु':'tamil nadu','कर्नाटक':'karnataka','तेलंगाना':'telangana','आंध्र प्रदेश':'andhra pradesh','अरुणाचल प्रदेश':'arunachal pradesh','मणिपुर':'manipur','मेघालय':'meghalaya','मिजोरम':'mizoram','नागालैंड':'nagaland','सिक्किम':'sikkim','त्रिपुरा':'tripura',
+ 'अंडमान और निकोबार द्वीपसमूह':'andaman and nicobar islands','चंडीगढ़':'chandigarh','जम्मू और कश्मीर':'jammu and kashmir','लद्दाख':'ladakh','लक्षद्वीप':'lakshadweep','पुडुचेरी':'puducherry','दादरा और नगर हवेली और दमन और दीव':'dadra and nagar haveli and daman and diu',
+ 'ताज महल':'taj mahal','ताजमहल':'taj mahal','हवा महल':'hawa mahal','आमेर किला':'amer fort','जल महल':'jal mahal','कुतुब मीनार':'qutub minar','महाबोधि मंदिर':'mahabodhi temple','जगन्नाथ मंदिर':'jagannath temple','निर्मल बाबा मंदिर':'nirmal baba mandir','मंदिर':'temple','बिहार के मंदिर':'bihar temple','जयपुर के मंदिर':'jaipur temple'
+};
+const translatedQuery=value=>{const key=norm(value);return Object.hasOwn(hindiAliases,key)?hindiAliases[key]:key;};
 const regionEntries=regions.map(([name,slug,folder])=>({name,state:name,city:'',href:folder+'/'+slug+'.html',region:true}));
 const templeRx=/temple|mandir|shrine|math|monastery|gurudwara|gurdwara|mosque|church|dargah|jyotirlinga|mahavir|mahaveer|मंदिर|धाम/i;
 let destinations=[],loaded=false,loading=false,loadError=false,submitted=false;
@@ -35,7 +43,7 @@ async function loadIndex(){
 }
 function clear(){submitted=false;input.value='';panel.hidden=true;panel.replaceChildren();input.focus();}
 function render(value,submit=false){
- const q=norm(value);
+ const q=translatedQuery(value);
  if(q.length<2){panel.hidden=true;panel.replaceChildren();return;}
  const exactRegion=regionEntries.find(r=>norm(r.name)===q||({mp:'madhya pradesh',up:'uttar pradesh',orissa:'odisha',pondicherry:'puducherry'})[q]===norm(r.name));
  if(exactRegion&&submit){location.assign(exactRegion.href);return;}
@@ -58,5 +66,6 @@ function render(value,submit=false){
 }
 input.addEventListener('input',()=>{submitted=false;render(input.value,false);if(input.value.trim().length>=2)loadIndex();});
 form.addEventListener('submit',event=>{event.preventDefault();submitted=true;render(input.value,true);});
+form.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;event.preventDefault();}});
 document.addEventListener('click',event=>{if(!panel.contains(event.target)&&!form.contains(event.target))panel.hidden=true;});
 })();

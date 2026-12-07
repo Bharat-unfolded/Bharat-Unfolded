@@ -439,13 +439,13 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 <div class="topline" id="dailyMotivation" aria-live="polite">
  <span class="motivation-text" id="motivationText">A young traveller once took the first step — and found a whole new world.</span>
  <span class="motivation-timer" id="motivationTimer" role="timer" aria-label="Next quote in 60 seconds"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="timer-track" cx="18" cy="18" r="15.5"></circle><circle class="timer-progress" id="motivationProgress" cx="18" cy="18" r="15.5"></circle></svg><span id="motivationSeconds">60</span></span>
- <button class="motivation-sound" id="motivationSound" type="button" aria-label="Turn parrot sound off" title="Parrot sound on">🔊</button>
+ <button class="motivation-sound" id="motivationSound" type="button" aria-label="Turn story-change sound on" aria-pressed="false" title="Story-change sound off">🔇</button>
 </div>
 <header>
  <div class="wrap nav">
   <a class="brand" href="index.html" aria-label="Bharat Unfolded home"><span class="brandmark" aria-hidden="true"><img src="/assets/bharat-app-192-v3.png" width="44" height="44" alt=""></span><span class="brandname">BHARAT UNFOLDED<small>DISCOVER THE INCREDIBLE</small></span></a>
   <nav class="navlinks" aria-label="Main navigation"><a href="#india-map">India Map</a><a href="#states">States</a><a href="#union-territories">Union Territories</a><a href="#places">Places</a><a href="destinations.html">All destinations</a><a href="nearby-tourist-places.html">Nearby places</a><a href="travel-tools.html?v=ai-liquid-x-7">Trip planner</a><a href="news-stories.html">News</a><a href="#stories">Highlights</a><a href="#explore">Explore</a></nav>
-  <div class="nav-actions"><a class="pill-btn" href="travel-guide.html">Start exploring ↗</a><button class="hamb" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button></div>
+  <div class="nav-actions"><a class="pill-btn" href="travel-guide.html">Start exploring ↗</a><button class="hamb" id="menuBtn" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">☰</button></div>
  </div>
  <nav class="wrap mobile-menu" id="mobileMenu" aria-label="Mobile navigation"><a href="#india-map">Interactive India Map</a><a href="#states">All 28 States</a><a href="#union-territories">8 Union Territories</a><a href="#places">Famous places</a><a href="destinations.html">All tourist places</a><a href="nearby-tourist-places.html">Nearby tourist places</a><a href="travel-safety.html">Emergency help</a><a href="travel-tools.html?v=ai-liquid-x-7">Trip planner & tools</a><a href="#stories">Featured places</a><a href="news-stories.html">Bihar &amp; India News</a><a href="trip-budget.html">Trip budget</a><a href="travel-tools.html?v=ai-liquid-x-7">Trip planner & tools</a><a href="travel-guide.html">Travel guide</a><a href="culture-festival.html">Culture & festivals</a><a href="festival-calendar.html">Festival calendar</a><a href="food-flavours.html">Food & flavours</a><a href="contact.html">Contact</a></nav>
 </header>
@@ -585,9 +585,19 @@ function addRegion(list,grid,prefix){
 }
 addRegion(states,stateGrid,"states");addRegion(uts,utGrid,"union-territories");
 
-const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementById("mobileMenu");menuBtn.addEventListener("click",()=>{const open=mobileMenu.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(open));menuBtn.textContent=open?"×":"☰"});mobileMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileMenu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");menuBtn.textContent="☰"}));
+const menuBtn=document.getElementById('menuBtn'),mobileMenu=document.getElementById('mobileMenu');
+function setMobileMenu(open,restoreFocus=false){
+ mobileMenu.classList.toggle('open',open);
+ menuBtn.setAttribute('aria-expanded',String(open));
+ menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');
+ menuBtn.textContent=open?'×':'☰';
+ if(restoreFocus) menuBtn.focus();
+}
+menuBtn.addEventListener('click',()=>setMobileMenu(!mobileMenu.classList.contains('open')));
+mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMobileMenu(false)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenu.classList.contains('open'))setMobileMenu(false,true);});
 </script>
-<script src="assets/destination-search.js?v=20261207-index" defer></script>
+<script src="assets/destination-search.js?v=20261207-hindi-v1" defer></script>
 <script src="assets/india-map.js?v=all-ut-2" defer></script>
 <script>
 (function(){
@@ -651,7 +661,7 @@ const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementB
   'एक नन्हा पौधा तेज़ बारिश में भी झुका, टूटा नहीं। धैर्य रखो — तुम्हारी मेहनत भी एक दिन रंग लाएगी।',
   'एक चिड़िया ने कई बार कोशिश की, फिर उड़ना सीख लिया। हार मत मानो, अगली कोशिश तुम्हारी हो सकती है।'
  ];
- let storyIndex=0,remaining=60,audioCtx=null,soundOn=true,hasInteracted=false;
+ let storyIndex=0,remaining=60,audioCtx=null,soundOn=false,hasInteracted=false;
  const circumference=2*Math.PI*15.5;
  progressEl.style.strokeDasharray=String(circumference);
  function unlockAudio(){
@@ -665,7 +675,6 @@ const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementB
   }
   return Promise.resolve(audioCtx);
  }
- ['pointerdown','keydown','touchstart'].forEach(evt=>document.addEventListener(evt,unlockAudio,{once:true,passive:true}));
  function birdNote(start,frequency,duration,volume){
   if(!audioCtx||!soundOn||!hasInteracted||audioCtx.state!=='running')return;
   const now=audioCtx.currentTime+start;
@@ -702,12 +711,12 @@ const menuBtn=document.getElementById("menuBtn"),mobileMenu=document.getElementB
   progressEl.style.strokeDashoffset=String(circumference*(1-remaining/60));
  }
  textEl.textContent=stories[0];secondsEl.textContent='60';progressEl.style.strokeDashoffset='0';
- soundBtn.textContent='🔊';soundBtn.title='Story-change sound on';soundBtn.setAttribute('aria-label','Turn story-change sound off');
  soundBtn.addEventListener('click',()=>{
   soundOn=!soundOn;
   soundBtn.textContent=soundOn?'🔊':'🔇';
   soundBtn.title=soundOn?'Story-change sound on':'Story-change sound off';
   soundBtn.setAttribute('aria-label',soundOn?'Turn story-change sound off':'Turn story-change sound on');
+  soundBtn.setAttribute('aria-pressed',String(soundOn));
   if(soundOn)unlockAudio().then(()=>parrotSound());
  });
  window.setInterval(tick,1000);
