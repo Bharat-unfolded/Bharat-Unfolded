@@ -5,6 +5,16 @@ const byId = id => document.getElementById(id);
 const status = byId('status'), summary=byId('summary'), results=byId('results');
 const locate=byId('locate'),citySearch=byId('citySearch'),city=byId('city'),radius=byId('radius');
 const filters=[...document.querySelectorAll('.filter')];
+const radiusHelp=byId('radiusHelp');
+function showRadiusStatus(mode){
+ if(!radiusHelp)return;
+ radiusHelp.dataset.mode=mode;
+ radiusHelp.textContent=mode==='guide'
+  ? 'Radius not applied to these guide suggestions. Choose a radius and search again for live map results.'
+  : mode==='unavailable'
+  ? 'Live map unavailable, so this radius was not applied.'
+  : 'Applies only to live map results. Distances are approximate and straight-line.';
+}
 let places=[],kind='all',working=false,searchNumber=0,center=null;
 // Community Overpass instances may rate-limit or become unavailable. No API key or server proxy.
 const endpoints=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
@@ -68,11 +78,13 @@ function showDirectCity(q,options={}){
  const name=directCityName(q);
  if(!name)return false;
  directCity=name;places=[];if(!options.preserveGPS)center=null;
+ showRadiusStatus('guide');
  const region=name==='patna'?'bihar':'rajasthan';
  const entries=curatedCityPlaces[name].filter(item=>kind==='all'||item[2]===kind);
  results.replaceChildren();
  const box=document.createElement('div');box.className='empty';
- const note=document.createElement('p');note.textContent='Places listed in our '+name[0].toUpperCase()+name.slice(1)+' travel guide. These are city suggestions, NOT verified within '+Number(radius.value)/1000+' km. Exact distance and opening hours are not available here.';box.append(note);
+ const heading=document.createElement('h2');heading.className='guide-results-title';heading.textContent='Suggested places in '+name[0].toUpperCase()+name.slice(1);box.append(heading);
+ const note=document.createElement('p');note.textContent='From our city guide, not a live radius search. Distances and opening hours are not verified.';box.append(note);
  const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:15px';
  for(const item of entries){
   const card=document.createElement('article');card.className='card';
@@ -119,7 +131,8 @@ async function localGuideFallback(label){
   if(!matches.length)return false;
   results.replaceChildren();
   const box=document.createElement('div');box.className='empty';
-  const expl=document.createElement('p');expl.textContent='Our '+label+' travel-guide suggestions (not verified within your selected radius). The public live-distance map is unavailable. Open a destination for details or use the map search below.';box.append(expl);
+  const heading=document.createElement('h2');heading.className='guide-results-title';heading.textContent='Suggested places in '+label.split(',')[0].trim();box.append(heading);
+  const expl=document.createElement('p');expl.textContent='Live map unavailable. These are city-guide suggestions, not results within your selected radius.';box.append(expl);
   const list=document.createElement('div');list.className='results';list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:15px;padding:0';
   for(const match of matches.slice(0,18)){
    const card=document.createElement('article');card.className='card';
@@ -137,8 +150,9 @@ async function mapFallback(lat,lon,label,message){
  places=[];results.replaceChildren();summary.textContent='Live map unavailable; checking our destination guides…';
  const nearbyCity=Number.isFinite(lat)&&Number.isFinite(lon)?closeCity(lat,lon):null;
  const shown=nearbyCity?showDirectCity(nearbyCity,{preserveGPS:true}):await localGuideFallback(label);
- if(shown){setStatus('Showing city-guide suggestions near '+label+'. Exact GPS distances have not been verified.');}
+ if(shown){showRadiusStatus('guide');setStatus('Showing city-guide suggestions for '+label+'. Your selected radius was not applied.');}
  else{
+  showRadiusStatus('unavailable');
   results.replaceChildren();const box=document.createElement('div');box.className='empty';
   const p=document.createElement('p');p.textContent=message;box.append(p);results.append(box);
   summary.textContent='Live listings unavailable. Use map search or our destination guides below.';
@@ -191,6 +205,7 @@ async function withTimeout(url,options,timeout){
 async function search(lat,lon,label){
  if(working)return;
  const serial=++searchNumber;
+ showRadiusStatus('live');
  setBusy(true);setStatus('Looking for nearby tourist places around '+label+'…');
  try{
   const metres=Math.min(50000,Math.max(3000,Number(radius.value)||5000));
@@ -231,6 +246,7 @@ async function search(lat,lon,label){
 }
 // Location is browser-controlled: never promise access when denied by Safari or an embedded webview.
 function locationHelp(message){
+ showRadiusStatus('live');
  setStatus(message,true);
  results.replaceChildren();
  const wrap=document.createElement('div');wrap.className='empty';
@@ -276,6 +292,7 @@ async function findCity(){
  if(q.length<2){setStatus('Enter a town or city name (at least 2 characters).',true);city.focus();return;}
  directCity=null;
  if(showDirectCity(q))return;
+ showRadiusStatus('live');
  setBusy(true);setStatus('Finding '+q+' on the map…');
  try{
   const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q='+encodeURIComponent(q);
