@@ -10,14 +10,14 @@ function showRadiusStatus(mode){
  if(!radiusHelp)return;
  radiusHelp.dataset.mode=mode;
  radiusHelp.textContent=mode==='guide'
-  ? 'Radius not applied to these guide suggestions. Choose a radius and search again for live map results.'
+  ? 'Radius not applied to these guide suggestions. Search another city or use your location for live results.'
   : mode==='unavailable'
   ? 'Live map unavailable, so this radius was not applied.'
   : mode==='catalog'
-  ? 'Applies to these guide places. Distances are straight-line from Jaipur city centre, not driving distances.'
+  ? 'Applies to the coordinate-checked guide places. Distances are straight-line, not driving distances.'
   : 'Applies when place coordinates are available. Distances are approximate and straight-line.';
 }
-let places=[],kind='all',working=false,searchNumber=0,center=null,usingJaipurGuide=false;
+let places=[],kind='all',working=false,searchNumber=0,center=null,usingJaipurGuide=false,usingKotaGuide=false;
 // Published Jaipur city reference point, not the visitor's location.
 // https://www.wikidata.org/wiki/Q66485 (26°54′54″N, 75°49′12″E).
 const jaipurCenter={lat:26.915,lon:75.82};
@@ -59,6 +59,17 @@ const jaipurLandmarks=[
   "source": "https://www.wikidata.org/wiki/Q97119519"
  }
 ];
+// Kota heritage coordinates from Rajasthan's Mukundra Hills zonal master plan.
+const kotaSources='https://environment.rajasthan.gov.in/content/dam/environment/Env/ZMP/ZMP_MHTR.pdf#page=77';
+const decimal=(d,m,s)=>d+m/60+s/3600;
+const kotaLandmarks=[
+ ['Seven Wonders Park','nature',10,48.33,50,55.60],
+ ['Chambal Riverfront','attraction',10,43.81,49,49.48],
+ ['Kota Garh (Laal Burj)','heritage',10,39.79,50,11.09],
+ ['Bheetariya Kund','temple',9,18.51,49,5.12],
+ ['Geparnath Temple','temple',8,31.97,48,12.44],
+ ['Garadiya Mahadev Temple','temple',7,2.46,43,46.76]
+].map(([name,kind,latMin,latSec,lonMin,lonSec])=>({name,kind,lat:decimal(25,latMin,latSec),lon:decimal(75,lonMin,lonSec),source:kotaSources}));
 // Community Overpass instances may rate-limit or become unavailable. No API key or server proxy.
 const endpoints=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
 const classify=t=>{
@@ -111,7 +122,9 @@ const curatedCityPlaces={
 const curatedAliases={'पटना':'patna','कोटा':'kota'};
 let directCity=null;
 let gpsRequest=0;
-const knownCityCenters=[{name:'kota',lat:25.18,lon:75.83},{name:'patna',lat:25.61,lon:85.14}];
+// Published Kota reference point (25°11′N, 75°50′E), never the visitor's location.
+const kotaCenter={name:'kota',lat:decimal(25,11,0),lon:decimal(75,50,0),label:'Kota city centre'};
+const knownCityCenters=[kotaCenter,{name:'patna',lat:25.61,lon:85.14}];
 function closeCity(lat,lon){const candidate=knownCityCenters.map(c=>({...c,km:distance(lat,lon,c.lat,c.lon)})).sort((a,b)=>a.km-b.km)[0];return candidate&&candidate.km<=25?candidate.name:null;}
 function directCityName(q){
  const clean=normCity(q),first=clean.split(',')[0].trim();
@@ -192,6 +205,10 @@ async function localGuideFallback(label){
 async function mapFallback(lat,lon,label,message){
  places=[];results.replaceChildren();summary.textContent='Live map unavailable; checking our destination guides…';
  const nearbyCity=Number.isFinite(lat)&&Number.isFinite(lon)?closeCity(lat,lon):null;
+ if(nearbyCity==='kota'){
+  showKotaGuide(lat,lon,label);
+  return;
+ }
  const shown=nearbyCity?showDirectCity(nearbyCity,{preserveGPS:true}):await localGuideFallback(label);
  if(shown){showRadiusStatus('guide');setStatus('Showing city-guide suggestions for '+label+'. Your selected radius was not applied.');}
  else{
@@ -217,22 +234,33 @@ function showJaipurGuide(){
  setStatus('Jaipur guide results within '+km+' km of the city centre. This is a short list, not a live map search.');
  draw();
 }
+function showKotaGuide(lat,lon,label){
+ usingKotaGuide=true;directCity=null;
+ const km=Number(radius.value)/1000||5;
+ places=kotaLandmarks.map(p=>({...p,km:distance(lat,lon,p.lat,p.lon)})).filter(p=>p.km<=km).sort((a,b)=>a.km-b.km);
+ showRadiusStatus('catalog');
+ setStatus('No live map results. Showing coordinate-checked Kota guide places within '+km+' km of '+label+'.');
+ draw();
+}
 function draw(){
  results.replaceChildren();
  const current=places.filter(p=>kind==='all'||p.kind===kind).slice(0,60);
  summary.textContent=usingJaipurGuide
   ? current.length+' of '+places.length+' coordinate-checked guide places shown · distances from Jaipur city centre'
+  : usingKotaGuide
+  ? current.length+' of '+places.length+' coordinate-checked guide places shown · not live map results'
   : places.length+' mapped places returned · '+current.length+' shown for this filter · straight-line distances approximate; not a complete area inventory';
  if(!current.length){errorResults(usingJaipurGuide
   ? 'No Jaipur guide places match this radius and category. Try a wider radius or choose All.'
+  : usingKotaGuide?'No Kota guide places match this radius and category. Try a wider radius or choose All.'
   : places.length?'Nothing in this category within the selected radius.':'No mapped places found in this area. Try a wider radius or another town.');return;}
  const fragment=document.createDocumentFragment();
  for(const p of current){
   const article=document.createElement('article');article.className='card';
   const tag=document.createElement('span');tag.className='category';tag.textContent=categoryName[p.kind];
   const h=document.createElement('h2');h.textContent=p.name;
-  const dist=document.createElement('div');dist.className='distance';dist.textContent=p.km.toFixed(1)+(usingJaipurGuide?' km from Jaipur city centre':' km away (straight line)');
-  const sub=document.createElement('p');sub.textContent=usingJaipurGuide?'Selected landmark from our Jaipur guide.':p.address||'Details may be limited in OpenStreetMap.';
+  const dist=document.createElement('div');dist.className='distance';dist.textContent=p.km.toFixed(1)+(usingJaipurGuide?' km from Jaipur city centre':usingKotaGuide?' km from '+center.label+' (straight line)':' km away (straight line)');
+  const sub=document.createElement('p');sub.textContent=usingJaipurGuide?'Selected landmark from our Jaipur guide.':usingKotaGuide?'Selected Kota landmark with published coordinates.':p.address||'Details may be limited in OpenStreetMap.';
   const links=document.createElement('div');links.className='links';
   const directions=document.createElement('a');
   directions.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon);
@@ -246,7 +274,7 @@ function draw(){
  }
  results.append(fragment);
 }
-function queryFor(lat,lon,metres){
+function queryFor(lat,lon,metres,seconds=25){
  const around=metres+','+lat.toFixed(6)+','+lon.toFixed(6);
  const tags=[
  'nwr(around:'+around+')[tourism~"^(attraction|museum|gallery|viewpoint|picnic_site|zoo)$"][name];',
@@ -255,7 +283,7 @@ function queryFor(lat,lon,metres){
  'nwr(around:'+around+')[leisure~"^(park|garden|nature_reserve)$"][name];',
  'nwr(around:'+around+')[natural~"^(waterfall|beach|peak|cave_entrance)$"][name];'
  ];
- return '[out:json][timeout:25];('+tags.join('')+');out center 450;';
+ return '[out:json][timeout:'+seconds+'];('+tags.join('')+');out center 450;';
 }
 async function withTimeout(url,options,timeout){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
@@ -265,15 +293,17 @@ async function withTimeout(url,options,timeout){
 async function search(lat,lon,label){
  if(working)return;
  const serial=++searchNumber;
+ usingKotaGuide=false;
  showRadiusStatus('live');
  setBusy(true);setStatus('Looking for nearby tourist places around '+label+'…');
  try{
   const metres=Math.min(50000,Math.max(3000,Number(radius.value)||5000));
-  const data=new URLSearchParams({data:queryFor(lat,lon,metres)}).toString();
+  const isKota=closeCity(lat,lon)==='kota';
+  const data=new URLSearchParams({data:queryFor(lat,lon,metres,isKota?8:25)}).toString();
   let body=null,failures=[];
   for(const endpoint of endpoints){
     try{
-      const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data,cache:'no-store'},28000);
+      const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data,cache:'no-store'},isKota?9500:28000);
       if(!res.ok)throw new Error('HTTP '+res.status);
       const candidate=await res.json();
       if(!Array.isArray(candidate.elements))throw new Error('Invalid place response');
@@ -296,6 +326,7 @@ async function search(lat,lon,label){
    if(!unique.has(key))unique.set(key,obj);
   }
   places=[...unique.values()].sort((a,b)=>a.km-b.km||a.name.localeCompare(b.name)).slice(0,120);
+  if(!places.length&&isKota){showKotaGuide(lat,lon,label);return;}
   setStatus('Results near '+label+'. Mapped results may be incomplete, especially across larger radii.');
   draw();
  }catch(error){
@@ -318,7 +349,7 @@ function locationHelp(message){
 }
 locate.addEventListener('click',()=>{
  if(working)return;
- usingJaipurGuide=false;
+ usingJaipurGuide=false;usingKotaGuide=false;
  const request=++gpsRequest;
  if(!window.isSecureContext){locationHelp('Location requires a secure HTTPS page. Open https://vezorex.shop/nearby-tourist-places.html directly in Safari.');return;}
  if(!navigator.geolocation){locationHelp('This browser does not provide location access. Open in Safari or use city search.');return;}
@@ -351,8 +382,11 @@ locate.addEventListener('click',()=>{
 async function findCity(){
  const q=city.value.trim();if(working)return;
  if(q.length<2){setStatus('Enter a town or city name (at least 2 characters).',true);city.focus();return;}
- usingJaipurGuide=false; directCity=null;
+ usingJaipurGuide=false;usingKotaGuide=false;directCity=null;
  if(/^(?:jaipur|जयपुर)(?:\s*,\s*(?:rajasthan|राजस्थान))?$/i.test(q)){showJaipurGuide();return;}
+ if(/^(?:kota|कोटा)(?:\s*,?\s*(?:rajasthan|राजस्थान))?$/i.test(q)){
+  center=kotaCenter;search(center.lat,center.lon,center.label);return;
+ }
  if(showDirectCity(q))return;
  showRadiusStatus('live');
  setBusy(true);setStatus('Finding '+q+' on the map…');
@@ -377,6 +411,7 @@ city.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDef
 radius.addEventListener('change',()=>{
  if(working)return;
  if(usingJaipurGuide){showJaipurGuide();return;}
+ if(usingKotaGuide&&center){showKotaGuide(center.lat,center.lon,center.label);return;}
  if(center&&Number.isFinite(center.lat)&&Number.isFinite(center.lon)){
   directCity=null;search(center.lat,center.lon,center.label);
  }else if(directCity)showDirectCity(directCity);
