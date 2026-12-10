@@ -30,7 +30,8 @@ jobs:
           assert 'https://vezorex.shop/sitemap.xml' in (root/'robots.txt').read_text(), 'Robots sitemap mismatch'
           page=(root/'index.html').read_text()
           assert '<link rel="canonical" href="https://vezorex.shop/">' in page, 'Homepage canonical mismatch'
-          assert 'destination-search.js?v=20261207-index' in page, 'Search script cache version mismatch'
+          assert re.search(r'\bsrc=["\']assets/destination-search\.js\?v=[A-Za-z0-9._-]+["\']', page), 'Missing versioned destination search script'
+          assert (root/'assets/destination-search.js').is_file(), 'Missing destination search script file'
           data=json.loads((root/'assets/destination-index.json').read_text())
           assert len(data['regions'])==36, 'Expected 36 regions'
           assert len(data['places'])>=900, 'Search index has unexpectedly few destinations'
