@@ -101,7 +101,7 @@ function verifiedCheckoutUrl(value){const u=new URL(value);if(u.protocol!=='http
         }
         statusEl.textContent='Payment is still being confirmed. Please refresh shortly.';
       }else if(params.has('payment')){
-        statusEl.textContent='Payment was not confirmed. You can safely try again.';
+        statusEl.textContent='We couldn’t confirm your payment yet. If money was deducted or your payment app shows Pending, don’t pay again. Refresh this page in the same browser to check access. If it stays locked, contact us with your Razorpay payment reference.';
       }
     }catch(error){
       connected=false;
