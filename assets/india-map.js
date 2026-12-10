@@ -109,7 +109,7 @@
   go.type = 'submit';
   go.textContent = 'Open guide ↗';
   go.disabled = true;
-  select.addEventListener('change', () => { go.disabled = !select.value; const r = regions.find(item => item[1] === select.value); if(r)selectRegion(r); });
+  select.addEventListener('change', () => { go.disabled = !select.value; const r = regions.find(item => item[1] === select.value); if(r){requestMap();selectRegion(r);} });
   picker.addEventListener('submit', event => {
     event.preventDefault();
     const region = regions.find(r => r[1] === select.value);
@@ -133,9 +133,19 @@
   picker.after(utList);
 
 
+  let mapRequested=false, mapObserver=null;
+  function requestMap(){
+    if(mapRequested)return;
+    mapRequested=true;
+    mapObserver?.disconnect();
+    svgHost.innerHTML='<div class="india-map-loading"><span class="india-map-loader" aria-hidden="true"></span><b>Loading India map…</b><small>You can choose a region below while it loads.</small></div>';
+    loadLocalMap();
+  }
   async function loadLocalMap() {
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
     try {
-      const response = await fetch('assets/india-states.svg');
+      const response = await fetch('assets/india-states.svg',{ signal: controller.signal });
       if (!response.ok) throw new Error('Local map request failed: ' + response.status);
       const source = await response.text();
       const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
@@ -222,25 +232,29 @@
         svg.append(marker);
       }
       svgHost.replaceChildren(svg);
+      if(chosen){
+        svgSelection=svgHost.querySelector('.map-region[data-slug="'+chosen[1]+'"]');
+        if(svgSelection)svgSelection.classList.add('is-selected');
+      }
       root.classList.add('map-ready');
       root.classList.remove('map-fallback');
-      status.textContent = 'Map ready — click a state or Union Territory to open its guide.';
+      status.textContent = chosen?chosen[0]+' selected — explore places below or open its guide.':'Map ready — choose a state or Union Territory to explore its places.';
     } catch (error) {
       console.error('[Bharat Unfolded local map]', error);
       svgHost.innerHTML = '<div class="india-map-error"><b>India map is temporarily unavailable</b><small>You can still browse all state and Union Territory guides in the sections below.</small></div>';
       status.textContent = 'The map could not be loaded. All region guides remain available below.';
       root.classList.add('map-fallback');
+    } finally {
+      clearTimeout(timeout);
     }
   }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer.disconnect();
-        loadLocalMap();
-      }
+  if ('IntersectionObserver' in window && location.hash !== '#india-map') {
+    mapObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) requestMap();
     }, { rootMargin: '500px 0px' });
-    observer.observe(root);
+    mapObserver.observe(svgHost);
+    window.addEventListener('hashchange',()=>{if(location.hash==='#india-map')requestMap();});
   } else {
-    loadLocalMap();
+    requestMap();
   }
 })();

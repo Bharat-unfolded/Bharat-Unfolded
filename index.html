@@ -488,7 +488,7 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
   <div class="section-head"><div><div class="kicker">Explore India visually</div><h2>Smart India Map. <span class="gold">Explore every region.</span></h2><p class="section-intro">Tap a state or Union Territory to see places, temples and heritage on this page. Open its full travel guide whenever you need more details.</p></div><span class="text-link">28 STATES · 8 UTs</span></div>
   <div class="india-map-panel glass" id="indiaMapExplorer">
    <div class="india-map-layout india-map-layout-direct">
-    <div class="india-map-visual"><div class="india-map-legend"><span><i></i> States</span><span><i class="ut-dot"></i> Union Territories</span></div><p class="india-map-hint">✦ Tap a region to explore its places below. Turquoise dots mark small Union Territories.</p><div id="indiaMapSvg" class="india-map-svg"><div class="india-map-loading"><span class="india-map-loader"></span><b>Preparing the India map…</b><small>Loading state and Union Territory boundaries</small></div></div><p class="india-map-status" id="indiaMapStatus" aria-live="polite">Choose a region on the map to visit its page.</p></div>
+    <div class="india-map-visual"><div class="india-map-legend"><span><i></i> States</span><span><i class="ut-dot"></i> Union Territories</span></div><p class="india-map-hint">✦ Tap a region to explore its places below. Turquoise dots mark small Union Territories.</p><div id="indiaMapSvg" class="india-map-svg"><div class="india-map-loading"><b>Interactive India map</b><small>The map loads when you reach this section. You can also use the state and Union Territory guides below.</small></div></div><p class="india-map-status" id="indiaMapStatus" aria-live="polite">Choose a region on the map to visit its page.</p></div>
    </div>
    <p class="india-map-credit">Map geometry: <a href="https://github.com/nikhilsawantse/india-map-studio" target="_blank" rel="noopener noreferrer">India Map Studio</a>, derived from the MIT-licensed <a href="https://github.com/datta07/INDIAN-SHAPEFILES" target="_blank" rel="noopener noreferrer">INDIAN-SHAPEFILES dataset</a>. For discovery and travel guidance, not legal boundary reference.</p>
   </div>
@@ -598,7 +598,7 @@ mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMo
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenu.classList.contains('open'))setMobileMenu(false,true);});
 </script>
 <script src="assets/destination-search.js?v=20261207-hindi-v1" defer></script>
-<script src="assets/india-map.js?v=all-ut-2" defer></script>
+<script src="assets/india-map.js?v=20261210-map-ready" defer></script>
 <script>
 (function(){
  const card=document.querySelector('.surprise-feature');
