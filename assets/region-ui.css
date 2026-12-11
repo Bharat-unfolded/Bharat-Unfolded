@@ -57,3 +57,10 @@ input[type=search]:focus,input[type=text]:focus,.search input:focus,.searchbox i
 
 .state-card,.state{border:1px solid rgba(255,255,255,.48)!important;border-radius:20px!important;background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 9px 24px rgba(16,50,38,.10),inset 0 1px 0 rgba(255,255,255,.65)!important;transition:transform .2s,box-shadow .2s}
 .state-card:hover,.state:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(16,50,38,.15)!important}
+
+/* The peacock stays a symbol; site name remains real, readable text beside it. */
+.bu-site-header .bu-brand{color:#fff2ce;font-size:16px;line-height:1.15;letter-spacing:.045em;white-space:nowrap}
+.bu-site-header .bu-brand small{font-size:8px;letter-spacing:.14em}
+@media(min-width:821px) and (max-width:1080px){.bu-site-header .bu-brand{font-size:13px}}
+@media(max-width:820px){.bu-site-header .bu-brand{font-size:15px}}
+@media(max-width:370px){.bu-site-header .bu-sound-toggle span{display:none}}
