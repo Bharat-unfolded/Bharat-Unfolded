@@ -1,5 +1,5 @@
 /* Bharat Unfolded: offline notice only. No caching of payment, planner, or user data. */
-const CACHE='bu-pwa-offline-v1';
+const CACHE='bu-pwa-offline-v2';
 const OFFLINE='/offline.html';
 const PUBLIC=new Set(['/','/index.html','/destinations.html','/travel-guide.html','/news-stories.html','/news-sports.html','/culture-festival.html','/culture-of-india.html','/food-flavours.html','/about.html','/contact.html','/privacy-policy.html','/terms.html','/disclaimer.html']);
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.add(new Request(OFFLINE,{cache:'reload',credentials:'omit'}))));});
