@@ -7,9 +7,15 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#093d2f",
-  "theme_color": "#093d2f",
+  "background_color": "#100f0c",
+  "theme_color": "#100f0c",
   "icons": [
+    {
+      "src": "/assets/bharat-logo-v7.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/assets/bharat-app-192-v6.png",
       "sizes": "192x192",
