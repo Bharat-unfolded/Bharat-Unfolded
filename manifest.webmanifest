@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "Bharat Unfolded",
-  "short_name": "Bharat",
+  "short_name": "Bharat Unfolded",
   "description": "Explore India, travel guides, news and AI trip planning.",
   "lang": "en-IN",
   "start_url": "/",
@@ -11,20 +11,14 @@
   "theme_color": "#100f0c",
   "icons": [
     {
+      "src": "/apple-touch-icon.svg?v=9",
+      "sizes": "180x180",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
       "src": "/assets/bharat-logo-v8.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/bharat-favicon.svg?v=8",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/bharat-favicon.svg?v=8",
-      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
     }
