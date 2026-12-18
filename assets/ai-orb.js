@@ -74,7 +74,7 @@ function answer(raw){
   }
   return 'Samajh nahi aaya, lekin main madad kar sakta hoon! 😊 Kisi <b>state</b> ka naam likho (Bihar, Rajasthan, Kerala…), kisi <b>jagah</b> ka naam (Varanasi, Taj Mahal…), ya upar wale button dabao. Saari jagah yahan bhi hain: ' + placeLinks([{n:'All Destinations',h:'destinations.html'}]);
 }
-function ask(text){
+let ask = function(text){
   addMsg(esc(text), 'user');
   const typing = addMsg('<span class="bu-ai-typing"><i></i><i></i><i></i></span>', 'bot');
   setTimeout(() => { typing.innerHTML = answer(text); chat.scrollTop = chat.scrollHeight; }, 650);
@@ -94,13 +94,39 @@ form.addEventListener('submit', e => { e.preventDefault(); const v = input.value
 panel.querySelectorAll('.bu-ai-chips button').forEach(b => b.addEventListener('click', () => ask(b.dataset.q)));
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = panel.querySelector('#buAiMic');
+let lastAnswer = '';
+const _ask = ask;
+ask = function(text){ _ask(text); setTimeout(()=>{ const bots=chat.querySelectorAll('.bu-ai-msg.bot'); lastAnswer = bots[bots.length-1].textContent; }, 800); };
+const speakBtn = document.createElement('button');
+speakBtn.type='button'; speakBtn.id='buAiSpeak'; speakBtn.textContent='🔊'; speakBtn.title='Jawab suno'; speakBtn.setAttribute('aria-label','Jawab suno');
+form.insertBefore(speakBtn, form.querySelector('.bu-ai-send'));
+speakBtn.addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) { addMsg('Is browser mein awaaz wala feature nahi hai. Chrome mein kholo.', 'bot'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(lastAnswer || 'Namaste! Main Bharat Unfolded AI hoon. Sawal poochho, main jawab dunga.');
+  u.lang = 'hi-IN'; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('hi') && /female|woman|zira|heera|kalpana/i.test(v.name)) || speechSynthesis.getVoices().find(v => v.lang.startsWith('hi'));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+});
 if (Rec){
   mic.addEventListener('click', () => {
-    const r = new Rec(); r.lang = 'hi-IN'; mic.classList.add('live');
-    r.onresult = e => { input.value = e.results[0][0].transcript; form.requestSubmit(); };
-    r.onend = () => mic.classList.remove('live');
-    r.onerror = () => mic.classList.remove('live');
-    r.start();
+    try {
+      const r = new Rec(); r.lang = 'hi-IN'; r.interimResults = false; mic.classList.add('live');
+      input.placeholder = '🎙 Sun raha hoon… bolo';
+      r.onresult = e => { input.value = e.results[0][0].transcript; form.requestSubmit(); };
+      r.onend = () => { mic.classList.remove('live'); input.placeholder = 'Sawal likho… jaise: Varanasi kab jayein?'; };
+      r.onerror = e => {
+        mic.classList.remove('live');
+        const msg = e.error === 'not-allowed' ? 'Mic ki permission nahi mili. Browser mein address bar ke paas 🔒 dabakar Microphone ko Allow karo, phir dobara try karo.'
+          : e.error === 'no-speech' ? 'Awaaz sunai nahi di. Mic ke paas bolkar dobara try karo.'
+          : 'Voice kaam nahi kar raha (' + e.error + '). Sawal likh kar bhej do, ya Chrome browser mein kholo.';
+        addMsg(msg, 'bot');
+      };
+      r.start();
+    } catch(err){ mic.classList.remove('live'); addMsg('Voice shuru nahi hua. Sawal likh kar bhej do.', 'bot'); }
   });
-} else { mic.style.display = 'none'; }
+} else {
+  mic.addEventListener('click', () => addMsg('Is browser mein bol kar poochhne wala feature nahi hai (iPhone Safari mein ye band rehta hai). Website ko <b>Chrome</b> mein kholo, wahan mic chalega. Tab tak sawal likh kar bhej do. 😊', 'bot'));
+}
 })();

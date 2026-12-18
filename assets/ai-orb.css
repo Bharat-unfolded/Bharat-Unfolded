@@ -41,3 +41,5 @@
 .bu-ai-hint{margin:0;padding:0 16px 12px;font-size:10.5px;color:#9c8f73;text-align:center;background:rgba(0,0,0,.25)}
 @media(max-width:600px){.bu-ai-panel{bottom:92px}.bu-ai-orb{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){.bu-ai-orb-ring,.bu-ai-orb-dot,.bu-ai-typing i{animation:none}}
+
+#buAiSpeak{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.14);cursor:pointer;font-size:17px}
