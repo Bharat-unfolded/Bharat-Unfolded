@@ -118,9 +118,10 @@ if (Rec){
       r.onend = () => { mic.classList.remove('live'); input.placeholder = 'Sawal likho… jaise: Varanasi kab jayein?'; };
       r.onerror = e => {
         mic.classList.remove('live');
+        if (window.__buVoiceWarned) return; window.__buVoiceWarned = true;
         const msg = e.error === 'not-allowed' ? 'Mic ki permission nahi mili. Browser mein address bar ke paas 🔒 dabakar Microphone ko Allow karo, phir dobara try karo.'
           : e.error === 'no-speech' ? 'Awaaz sunai nahi di. Mic ke paas bolkar dobara try karo.'
-          : 'Voice kaam nahi kar raha (' + e.error + '). Sawal likh kar bhej do, ya Chrome browser mein kholo.';
+          : 'iPhone par bol kar poochhne wala feature browser band kar deta hai, isliye mic nahi chalega. Sawal likh kar bhejo, aur jawab sunne ke liye 🔊 button dabao. Laptop/PC ke Chrome mein mic chalega. 😊';
         addMsg(msg, 'bot');
       };
       r.start();
