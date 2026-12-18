@@ -1,4 +1,4 @@
-/* Bharat Unfolded AI assistant — redesigned, works fully on the website (no login, no server needed). */
+/* Bharat Unfolded text chat — works fully on the website (no login, no server needed). */
 (() => {
 'use strict';
 if (document.getElementById('buAiOrb')) return;
@@ -7,7 +7,7 @@ const orb = document.createElement('button');
 orb.id = 'buAiOrb'; orb.className = 'bu-ai-orb'; orb.type = 'button';
 orb.setAttribute('aria-label', 'Bharat Unfolded AI se sawal poochho');
 orb.setAttribute('aria-controls', 'buAiPanel'); orb.setAttribute('aria-expanded', 'false');
-orb.innerHTML = '<span class="bu-ai-orb-core"><span class="bu-ai-mini-mic" aria-hidden="true"></span><span>AI</span></span><span class="bu-ai-orb-dot"></span>';
+orb.innerHTML = '<span class="bu-ai-orb-core"><svg class="bu-ai-chat-icon" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path stroke-linecap="round" d="M7 9h10M7 13h7"/></svg><span>AI</span></span><span class="bu-ai-orb-dot"></span>';
 const panel = document.createElement('section');
 panel.id = 'buAiPanel'; panel.className = 'bu-ai-panel'; panel.hidden = true;
 panel.setAttribute('aria-label', 'Bharat Unfolded AI chat');
@@ -17,17 +17,6 @@ panel.innerHTML = `
   <div><strong>Bharat Unfolded AI</strong><small>YOUR INDIA TRAVEL GUIDE</small></div>
   <button class="bu-ai-close" type="button" aria-label="Band karo">×</button>
 </header>
-<div class="bu-ai-voice">
-  <div class="bu-ai-voice-top"><span class="bu-ai-voice-label"><i></i> Voice assistant</span><select id="buAiLanguage" aria-label="Voice language"><option value="hi-IN">हिन्दी / Hinglish</option><option value="en-IN">English</option></select></div>
-  <div class="bu-ai-voice-stage">
-    <div class="bu-ai-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <button type="button" id="buAiMic" aria-label="Bol kar poochho" aria-pressed="false"><span class="bu-ai-mic-symbol" aria-hidden="true"></span></button>
-    <div class="bu-ai-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  </div>
-  <strong id="buAiVoiceStatus" role="status">Tap to speak</strong>
-  <span id="buAiVoiceDetail">Ask about any place in India</span>
-  <button type="button" id="buAiSpeak" aria-label="Jawab suno">🔊 Listen to answer</button>
-</div>
 <div class="bu-ai-chat" id="buAiChat" role="log" aria-live="polite"></div>
 <div class="bu-ai-chips">
   <button type="button" data-q="Bihar ke best tourist places batao">🛕 Bihar places</button>
@@ -38,7 +27,7 @@ panel.innerHTML = `
   <button type="button" data-q="Kam budget me trip plan karo">💰 Budget Trip</button>
 </div>
 <form id="buAiForm">
-  <input id="buAiQuestion" maxlength="300" placeholder="Or type your question…" autocomplete="off" required>
+  <input id="buAiQuestion" maxlength="300" placeholder="Type your question…" aria-label="Type your question" autocomplete="off" required>
   <button class="bu-ai-send" type="submit" aria-label="Bhejo">➤</button>
 </form>
 <p class="bu-ai-hint">Jawab website ki jaankari se banta hai · Yatra se pehle official jaankari zaroor jaanchein</p>`;
@@ -84,11 +73,10 @@ function answer(raw){
   }
   return 'Samajh nahi aaya, lekin main madad kar sakta hoon! 😊 Kisi <b>state</b> ka naam likho (Bihar, Rajasthan, Kerala…), kisi <b>jagah</b> ka naam (Varanasi, Taj Mahal…), ya upar wale button dabao. Saari jagah yahan bhi hain: ' + placeLinks([{n:'All Destinations',h:'destinations.html'}]);
 }
-let lastAnswer = '';
-let ask = function(text){
+function ask(text){
   addMsg(esc(text), 'user');
   const typing = addMsg('<span class="bu-ai-typing"><i></i><i></i><i></i></span>', 'bot');
-  setTimeout(() => { typing.innerHTML = answer(text); lastAnswer = typing.textContent; chat.scrollTop = chat.scrollHeight; }, 650);
+  setTimeout(() => { typing.innerHTML = answer(text); chat.scrollTop = chat.scrollHeight; }, 650);
 }
 let greeted = false;
 function toggle(open){
@@ -96,78 +84,10 @@ function toggle(open){
   orb.setAttribute('aria-expanded', String(open));
   orb.classList.toggle('open', open);
   if (open && !greeted){ greeted = true; addMsg('Namaste! 🙏 Main <b>Bharat Unfolded AI</b> hoon. Bharat ki kisi bhi jagah, mandir, state ya yatra ke baare mein poochho.', 'bot'); }
-  if (!open) { stopVoice(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 }
 orb.addEventListener('click', () => toggle(panel.hidden));
 panel.querySelector('.bu-ai-close').addEventListener('click', () => toggle(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
 form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; ask(v); });
 panel.querySelectorAll('.bu-ai-chips button').forEach(b => b.addEventListener('click', () => ask(b.dataset.q)));
-const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const mic = panel.querySelector('#buAiMic');
-const voice = panel.querySelector('.bu-ai-voice');
-const status = panel.querySelector('#buAiVoiceStatus');
-const detail = panel.querySelector('#buAiVoiceDetail');
-const language = panel.querySelector('#buAiLanguage');
-const speakBtn = panel.querySelector('#buAiSpeak');
-let recognition = null;
-let speechActive = false;
-function voiceState(mode, title, subtitle){
-  voice.dataset.state = mode;
-  status.textContent = title;
-  detail.textContent = subtitle;
-  mic.setAttribute('aria-pressed', String(mode === 'listening'));
-}
-function idle(){ voiceState('idle', 'Tap to speak', 'Ask about any place in India'); }
-function stopVoice(){
-  if (recognition){ const r = recognition; recognition = null; try { r.abort(); } catch(e){} }
-  idle();
-}
-speakBtn.addEventListener('click', () => {
-  if (!('speechSynthesis' in window)){ voiceState('error','Audio unavailable','You can still read answers below.'); return; }
-  if (speechActive){ speechSynthesis.cancel(); speechActive = false; speakBtn.textContent = '🔊 Listen to answer'; idle(); return; }
-  stopVoice();
-  speechSynthesis.cancel();
-  const text = lastAnswer || 'Namaste! Main Bharat Unfolded AI hoon. Sawal poochho, main jawab dunga.';
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = /[\u0900-\u097f]/u.test(text) ? 'hi-IN' : language.value; u.rate = 0.95;
-  const voices = speechSynthesis.getVoices();
-  const v = voices.find(v => v.lang.toLowerCase() === u.lang.toLowerCase()) || voices.find(v => v.lang.startsWith(u.lang.slice(0,2)));
-  if (v) u.voice = v;
-  const finish = () => { speechActive = false; speakBtn.textContent = '🔊 Listen to answer'; if (!recognition) idle(); };
-  u.onstart = () => { speechActive = true; speakBtn.textContent = '■ Stop audio'; voiceState('speaking','Speaking…','Listen to your answer'); };
-  u.onend = finish; u.onerror = finish;
-  speechActive = true; speakBtn.textContent = '■ Stop audio';
-  try { speechSynthesis.speak(u); } catch(e){ finish(); voiceState('error','Audio unavailable','Please read the answer below.'); }
-});
-mic.addEventListener('click', () => {
-  if (recognition){ const r = recognition; try { r.stop(); } catch(e){ stopVoice(); } return; }
-  if (speechActive && 'speechSynthesis' in window){ speechSynthesis.cancel(); speechActive = false; speakBtn.textContent = '🔊 Listen to answer'; }
-  if (!Rec){ voiceState('error','Voice not supported','Type your question below or use your keyboard mic.'); return; }
-  try {
-    const r = new Rec(); recognition = r;
-    r.lang = language.value; r.interimResults = true; r.continuous = false;
-    let submitted = false;
-    let failed = false;
-    voiceState('listening','Listening…','Speak naturally · tap again to stop');
-    r.onresult = e => {
-      if (recognition !== r) return;
-      let finalText = '', preview = '';
-      for (let i = e.resultIndex; i < e.results.length; i++){
-        const transcript = e.results[i][0].transcript;
-        if(e.results[i].isFinal) finalText += transcript; else preview += transcript;
-      }
-      if (finalText.trim() && !submitted) { submitted = true; input.value = ''; ask(finalText.trim()); voiceState('idle','Question received','Your answer will appear below'); }
-      else if (preview && !submitted) detail.textContent = preview;
-    };
-    r.onerror = e => {
-      if (recognition !== r) return;
-      failed = true; recognition = null;
-      const message = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Allow microphone access in browser settings, or type below.' : e.error === 'no-speech' ? 'No speech heard. Tap and try again.' : 'Voice is unavailable here. You can type or use keyboard dictation.';
-      voiceState('error','Could not listen',message);
-    };
-    r.onend = () => { if (recognition === r){ recognition = null; if (!failed && !submitted) idle(); } };
-    r.start();
-  } catch(e){ recognition = null; voiceState('error','Could not start voice','Check microphone permissions or type below.'); }
-});
 })();
