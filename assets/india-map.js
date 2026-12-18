@@ -204,7 +204,8 @@
         ['chandigarh',312.2,268.7],['delhi',322.8,344.2],
         ['dadra-nagar-haveli-and-daman-and-diu',195.6,636.4],
         ['puducherry',407.3,939],['lakshadweep',182,950.8],
-        ['andaman-and-nicobar-islands',816.8,885.4]
+        ['andaman-and-nicobar-islands',816.8,885.4],
+        ['jammu-and-kashmir',255,165],['ladakh',345,105]
       ];
       for (const [slug,x,y] of anchors) {
         const region = regions.find(r => r[1] === slug && r[2] === 'ut');
@@ -217,7 +218,7 @@
         const title = document.createElementNS(ns,'title');
         title.textContent = region[0];
         marker.append(title);
-        for (const [cls,radius] of [['ut-ring',15],['ut-center',7]]) {
+        for (const [cls,radius] of [['ut-pulse',26],['ut-ring',16],['ut-center',8]]) {
           const circle = document.createElementNS(ns,'circle');
           circle.setAttribute('class',cls);
           circle.setAttribute('cx',String(x));
