@@ -27,7 +27,12 @@ submit.style.cssText='flex:1;width:auto;margin:0;padding:6px;min-height:40px;fon
 mic.hidden=lang.hidden=!Recognition;
 listen.hidden=!synth||!window.SpeechSynthesisUtterance;
 listen.disabled=true;
-let active=null, utterance=null, lastAnswer='', voiceRequest=false, generation=0;
+let active=null, utterance=null, lastAnswer='', voiceRequest=false, generation=0, callMode=false, nextTimer=0;
+const callButton=document.createElement('button');callButton.type='button';callButton.textContent='🎧 Voice call / वॉइस कॉल';callButton.style.cssText='display:block;width:100%;margin:8px 0 4px;padding:11px;border:0;border-radius:12px;background:#14583e;color:white;font:700 15px system-ui;cursor:pointer';
+const callHint=document.createElement('small');callHint.textContent='कॉल शुरू करने पर आवाज़ AI को भेजी जाएगी। जवाब के बाद माइक फिर खुलेगा।';controls.before(callButton,callHint);
+function endCall(note=''){callMode=false;generation++;clearTimeout(nextTimer);callButton.textContent='🎧 Voice call / वॉइस कॉल';callButton.style.background='#14583e';if(active)finishMic('');stopSpeech();if(note)status.textContent=note;}
+function nextListen(){if(!callMode)return;clearTimeout(nextTimer);nextTimer=setTimeout(()=>{if(!callMode||busy||active||utterance||panel.hidden||document.hidden)return;draft='';field.value='';if(canRecord)record();else if(Recognition)startNative();else endCall('माइक उपलब्ध नहीं है।');},500);}
+function autoSend(){if(callMode&&field.value.trim()){voiceRequest=true;panel.querySelector('form').requestSubmit();}else if(callMode)endCall('आवाज़ नहीं मिली। Voice call दबाकर फिर शुरू करें।');}
 function stopSpeech(){
  if(utterance){utterance=null;synth.cancel()}
  listen.textContent='🔊 सुनें';
@@ -38,17 +43,17 @@ function speak(){
  const parts=lastAnswer.match(/.{1,155}(?:\s|$)|.{1,155}/gu)||[];
  const locale=/[\u0900-\u097f]/.test(lastAnswer)?'hi-IN':'en-IN';
  function next(){
-  if(!parts.length){utterance=null;listen.textContent='🔊 सुनें';return}
+  if(!parts.length){utterance=null;listen.textContent='🔊 सुनें';if(callMode)nextListen();return}
   const u=utterance=new SpeechSynthesisUtterance(parts.shift());
   u.lang=locale;
   u.onend=()=>{if(utterance===u)next()};
-  u.onerror=()=>{if(utterance===u){stopSpeech();status.textContent='आवाज़ नहीं चली। सुनें दबाकर फिर कोशिश करें।'}};
+  u.onerror=()=>{if(utterance===u){endCall('आवाज़ नहीं चली। सुनें दबाकर फिर कोशिश करें।')}};
   listen.textContent='■ रोकें';
   try{synth.speak(u)}catch{u.onerror()}
  }
  next();
 }
-listen.onclick=()=>utterance?stopSpeech():speak();
+listen.onclick=()=>utterance?(callMode?endCall('Voice call बंद हो गई।'):stopSpeech()):speak();
 const AudioCtx=window.AudioContext||window.webkitAudioContext;
 const canRecord=!!(AudioCtx&&navigator.mediaDevices?.getUserMedia);
 const alternate=document.createElement('button');
@@ -58,6 +63,8 @@ alternate.textContent='माइक नहीं चला? रिकॉर्�
 alternate.hidden=!canRecord||!Recognition;
 controls.after(alternate);
 mic.hidden=lang.hidden=!Recognition&&!canRecord;
+callButton.hidden=callHint.hidden=(!Recognition&&!canRecord)||listen.hidden;
+callButton.onclick=()=>{if(callMode){endCall('Voice call बंद हो गई।');return}if(busy)return;if(active)finishMic('');if(field.value.trim()){status.textContent='पहले लिखा सवाल Send करें या खाली करें, फिर Voice call शुरू करें।';return}stopSpeech();callMode=true;callButton.textContent='■ End voice call';callButton.style.background='#a52d35';draft='';field.value='';if(canRecord)record();else startNative();};
 const hint=panel.querySelector('header small');
 hint.textContent=Recognition?'बोलें, फिर सवाल जाँचकर Send दबाएँ':canRecord?'रिकॉर्ड करें और सवाल जाँचें':'कीबोर्ड से बोलें या लिखें';
 if(!Recognition)mic.textContent='🎙 रिकॉर्ड';
@@ -81,9 +88,7 @@ function finishMic(note){
  status.textContent=note;
 }
 function quiet(){
- generation++;
- if(active)finishMic('');
- stopSpeech();
+ endCall();
 }
 window.addEventListener('pagehide',quiet);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
@@ -102,7 +107,7 @@ function startNative(){
   r=active=new Recognition();
   r.lang=lang.value;r.continuous=false;r.interimResults=true;
   lockMic('■ रोकें','माइक खुल रहा है… अनुमति माँगे तो Allow दबाएँ।');
-  const end=()=>{if(active===r)finishMic(field.value!==draft?check:'शब्द नहीं मिले। कीबोर्ड का माइक आज़माएँ।')};
+  const end=()=>{if(active!==r)return;const got=field.value!==draft;finishMic(got?check:'शब्द नहीं मिले। कीबोर्ड का माइक आज़माएँ।');if(callMode){if(got)autoSend();else endCall('शब्द नहीं मिले। Voice call फिर शुरू करें।')}};
   timeout=setTimeout(end,12000);
   r.onstart=()=>{
    if(active!==r)return;
@@ -112,7 +117,7 @@ function startNative(){
   r.onerror=e=>{
    if(active!==r)return;
    const errors={'not-allowed':denied,'service-not-allowed':'स्पीच पहचान की अनुमति नहीं मिली। रिकॉर्ड करें या कीबोर्ड का माइक आज़माएँ।',network:'आवाज़ पहचानने का नेटवर्क उपलब्ध नहीं है।','audio-capture':'माइक नहीं मिला। दूसरी कॉल या रिकॉर्डिंग बंद करें।','language-not-supported':'इस भाषा की पहचान उपलब्ध नहीं है।'};
-   finishMic(field.value!==draft?check:errors[e.error]||'आवाज़ नहीं मिली। फिर कोशिश करें।');
+   const note=errors[e.error]||'आवाज़ नहीं मिली। फिर कोशिश करें।';finishMic(note);if(callMode)endCall(note);
   };
   r.onend=end;
   r.onresult=e=>{
@@ -123,7 +128,7 @@ function startNative(){
    if(results.length&&results.every(row=>row.isFinal))end();
   };
   r.start();
- }catch{finishMic('माइक शुरू नहीं हुआ। कीबोर्ड का माइक आज़माएँ।')}
+ }catch{finishMic('माइक शुरू नहीं हुआ। कीबोर्ड का माइक आज़माएँ।');if(callMode)endCall('माइक शुरू नहीं हुआ। माइक्रोफ़ोन अनुमति जाँचें।')}
 }
 // Record locally until the visitor explicitly chooses to transcribe the clip.
 async function record(){
@@ -131,7 +136,7 @@ async function record(){
  stopSpeech();draft=field.value.trim();
  let ctx,stream,processor,source,tick;
  const samples=new Int16Array(320000);
- let count=0,peak=0;
+ let count=0,peak=0,lastVoice=0,voicedSamples=0;
  function release(){
   clearInterval(tick);
   stream?.getTracks().forEach(t=>t.stop());
@@ -141,14 +146,15 @@ async function record(){
  }
  const session=active={abort:release};
  lockMic('रद्द','माइक के लिए Allow दबाएँ। रिकॉर्डिंग 20 सेकंड तक होगी।');
- timeout=setTimeout(()=>{if(active===session)finishMic(denied)},25000);
+ timeout=setTimeout(()=>{if(active===session){finishMic(denied);if(callMode)endCall(denied)}},25000);
  try{
   ctx=new AudioCtx();
   const ready=ctx.resume().catch(()=>{});
-  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   if(active!==session){release();return}
   await ready;
-  if(active!==session)return;
+  if(active!==session){release();return}
+  if(ctx.state!=='running')throw new Error('Audio unavailable');
   source=ctx.createMediaStreamSource(stream);
   processor=ctx.createScriptProcessor(4096,1,1);
   const step=ctx.sampleRate/16000;
@@ -156,32 +162,34 @@ async function record(){
   processor.onaudioprocess=e=>{
    if(active!==session)return;
    const input=e.inputBuffer.getChannelData(0);
+   if(callMode){let energy=0;for(const v of input)energy+=v*v;if(Math.sqrt(energy/input.length)>0.012){lastVoice=count;voicedSamples+=Math.round(input.length/step)}}
    while(offset<input.length&&count<samples.length){
     const v=Math.min(1,Math.max(-1,input[Math.floor(offset)]));
     samples[count++]=Math.round(v*32767);
     peak=Math.max(peak,Math.abs(v));offset+=step;
    }
    offset-=input.length;
-   if(count>=samples.length)session.stop();
+   if(count>=samples.length||(callMode&&voicedSamples>2500&&count-lastVoice>21000))session.stop();
   };
   session.stop=()=>{
    if(active!==session)return;
    finishMic('');
-   if(count<4000||peak<0.003){status.textContent='आवाज़ नहीं मिली। माइक के पास बोलकर फिर कोशिश करें।';return}
+   if(count<4000||peak<0.003){status.textContent='आवाज़ नहीं मिली। माइक के पास बोलकर फिर कोशिश करें।';if(callMode)endCall(status.textContent);return}
+   if(callMode&&voicedSamples<1500){endCall('आवाज़ नहीं मिली। Voice call दबाकर फिर शुरू करें।');return}
    offerClip(samples.slice(0,count));
   };
-  source.connect(processor);processor.connect(ctx.destination);
+  const silent=ctx.createGain();silent.gain.value=0;source.connect(processor);processor.connect(silent);silent.connect(ctx.destination);
   mic.textContent='■ रोकें';
   clearTimeout(timeout);timeout=setTimeout(session.stop,20000);
-  const display=()=>{status.textContent='● रिकॉर्डिंग '+Math.floor(count/16000)+' / 20 सेकंड · बोलकर रोकें दबाएँ।'};
+  const display=()=>{status.textContent=callMode?'● सुन रहा हूँ…':'● रिकॉर्डिंग '+Math.floor(count/16000)+' / 20 सेकंड · बोलकर रोकें दबाएँ।'};
   display();tick=setInterval(display,500);
- }catch(e){if(active===session)finishMic(e.name==='NotAllowedError'?denied:'रिकॉर्डिंग शुरू नहीं हुई। कीबोर्ड का माइक इस्तेमाल करें।')}
+ }catch(e){if(active===session){const note=e.name==='NotAllowedError'?denied:'रिकॉर्डिंग शुरू नहीं हुई। कीबोर्ड का माइक इस्तेमाल करें।';finishMic(note);if(callMode)endCall(note)}}
 }
 function offerClip(samples){
  const controller=new AbortController();
  const session=active={abort:()=>{controller.abort();alternate.textContent='माइक नहीं चला? रिकॉर्ड करें';alternate.onclick=record}};
  lockMic('रद्द','आवाज़ को टेक्स्ट में बदलने के लिए Cloudflare AI को भेजें?');
- timeout=setTimeout(()=>{if(active===session)finishMic('रिकॉर्डिंग हटा दी गई।')},60000);
+ timeout=setTimeout(()=>{if(active===session){finishMic('रिकॉर्डिंग हटा दी गई।');if(callMode)endCall('रिकॉर्डिंग हटा दी गई।')}},60000);
  alternate.textContent='हाँ, ऑडियो भेजें';
  alternate.hidden=false;
  alternate.onclick=async()=>{
@@ -196,13 +204,15 @@ function offerClip(samples){
    const res=await fetch(API.replace('/chat','/speech'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pcm:btoa(raw),lang:lang.value.slice(0,2)}),signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
    const body=await res.json();
    if(active!==session)return;
-   if(!res.ok||!body.text){finishMic(res.status===429?'एक मिनट बाद फिर कोशिश करें।':'शब्द नहीं मिले। दोबारा बोलें या लिखें।');return}
-   insertSpeech(body.text);finishMic(check);
-  }catch{if(active===session)finishMic('कनेक्शन नहीं मिला। कीबोर्ड का माइक आज़माएँ।')}
+   if(!res.ok||!body.text){const note=res.status===429?'एक मिनट बाद फिर कोशिश करें।':'शब्द नहीं मिले। दोबारा बोलें या लिखें।';finishMic(note);if(callMode)endCall(note);return}
+   insertSpeech(body.text);finishMic(check);if(callMode)autoSend();
+  }catch{if(active===session){const note='कनेक्शन नहीं मिला। कीबोर्ड का माइक आज़माएँ।';finishMic(note);if(callMode)endCall(note)}}
  };
+ if(callMode)alternate.onclick();
 }
 alternate.onclick=record;
 mic.onclick=()=>{
+ if(callMode){endCall('Voice call बंद हो गई।');return}
  if(active){
   if(active.stop){active.stop();return}
   finishMic(field.value.trim()!==draft?check:'');
@@ -253,7 +263,7 @@ orb.addEventListener('click',()=>toggle(panel.hidden));
 panel.querySelector('.bu-ai-close').addEventListener('click',()=>toggle(false));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden)toggle(false)});
 function bubble(text,kind){const el=document.createElement('div');el.className='bu-ai-message bu-ai-'+kind;el.textContent=text;log.append(el);while(log.children.length>22)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;return el}
-panel.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{if(active)finishMic("");voiceRequest=false;field.value=button.dataset.prompt;field.focus();scheduleLayout()}));
+panel.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{if(callMode)endCall();if(active)finishMic("");voiceRequest=false;field.value=button.dataset.prompt;field.focus();scheduleLayout()}));
 field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();panel.querySelector('form').requestSubmit()}});
 panel.querySelector('form').addEventListener('submit',async event=>{
  event.preventDefault();const message=field.value.trim();if(!message||busy||active)return;
@@ -271,11 +281,11 @@ panel.querySelector('form').addEventListener('submit',async event=>{
   history.push({role:'user',content:message},{role:'assistant',content:body.answer.slice(0,1000)});
   if(history.length>12)history.splice(0,history.length-12);
   status.textContent='';lastAnswer=body.answer;listen.disabled=false;
-  if(voice&&turn===generation)speak();
+  if(voice&&turn===generation){if(callMode)status.textContent='AI बोल रहा है…';speak();}
   log.scrollTop=log.scrollHeight;
  }catch(error){
   pending.textContent=error.name==='AbortError'?'जवाब आने में देर हो रही है। कृपया फिर से कोशिश करें।':(error.message==='Failed to fetch'?'AI से संपर्क नहीं हो पाया। कुछ देर बाद फिर कोशिश करें।':error.message);
-  pending.classList.remove('bu-ai-pending');pending.classList.add('bu-ai-error');status.textContent='आप दूसरा सवाल भी पूछ सकते हैं।';
+  pending.classList.remove('bu-ai-pending');pending.classList.add('bu-ai-error');status.textContent='आप दूसरा सवाल भी पूछ सकते हैं।';if(callMode)endCall('AI से जवाब नहीं मिला। Voice call फिर शुरू करें या लिखकर पूछें।');
  }finally{clearTimeout(timer);busy=false;alternate.disabled=false;mic.disabled=false;submit.disabled=false;submit.textContent='Send ✦';scheduleLayout()}
 });
 })();
