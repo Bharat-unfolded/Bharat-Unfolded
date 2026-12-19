@@ -72,3 +72,84 @@
 @media(max-width:600px){.bu-ai-orb{width:62px;height:62px;right:15px}.bu-ai-panel{right:10px;bottom:88px;width:calc(100vw - 20px);max-height:calc(100dvh - 104px - env(safe-area-inset-bottom));border-radius:20px}.bu-ai-panel header{padding:10px 12px}.bu-ai-chat{padding:9px 10px}}
 @media(max-height:600px){.bu-ai-panel{bottom:76px;max-height:calc(100dvh - 86px)}.bu-ai-hint{display:none}.bu-ai-panel header img{width:32px;height:32px}.bu-ai-panel header{padding:7px 12px}.bu-ai-chat{min-height:36px}}
 @media(prefers-reduced-motion:reduce){.bu-ai-panel,.bu-ai-msg{animation:none!important}}
+
+
+/* Floating glass launcher: the inner surface bounces, not the touch target. */
+.bu-ai-orb{
+  --bu-ai-default-size:68px;
+  --bu-ai-safe-top:env(safe-area-inset-top,0px);
+  --bu-ai-safe-bottom:env(safe-area-inset-bottom,0px);
+  --bu-ai-safe-left:env(safe-area-inset-left,0px);
+  --bu-ai-safe-right:env(safe-area-inset-right,0px);
+  width:var(--bu-ai-size,var(--bu-ai-default-size));
+  height:var(--bu-ai-size,var(--bu-ai-default-size));
+  bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 10px));
+  background:none;border:0;box-shadow:none;padding:0;border-radius:50%;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;transition:none;isolation:isolate;
+}
+.bu-ai-orb:hover,.bu-ai-orb:active{transform:none}
+.bu-ai-orb-surface{
+  position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;
+  overflow:hidden;pointer-events:none;
+  background:linear-gradient(145deg,rgba(244,255,244,.30),rgba(132,210,187,.17) 36%,rgba(9,53,46,.44) 76%,rgba(255,221,162,.26));
+  border:1px solid rgba(240,255,247,.65);
+  box-shadow:0 10px 24px rgba(4,35,31,.33),inset 0 1px 5px rgba(255,255,255,.62),inset 0 -3px 12px rgba(6,44,39,.24),0 0 0 1px rgba(229,195,121,.38);
+  -webkit-backdrop-filter:blur(13px) saturate(145%);backdrop-filter:blur(13px) saturate(145%);
+  animation:bu-ai-orb-float 3.8s ease-in-out infinite;
+  transform-origin:50% 85%;will-change:transform;
+}
+.bu-ai-orb-surface::before{
+  content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(90% 65% at 28% 9%,rgba(255,255,255,.48),transparent 65%),radial-gradient(80% 60% at 90% 90%,rgba(242,205,131,.24),transparent 64%);
+  border:1px solid rgba(255,255,255,.18);
+}
+.bu-ai-orb-core,.bu-ai-orb.open .bu-ai-orb-core{
+  inset:0;z-index:1;gap:3px;border-radius:50%;background:transparent;color:#fafff7;
+  text-shadow:0 1px 3px rgba(3,35,31,.90),0 0 12px rgba(12,57,48,.50);
+  font:800 clamp(9px,calc(var(--bu-ai-size,var(--bu-ai-default-size)) / 6),13px)/1 system-ui;
+  letter-spacing:1.25px;
+}
+.bu-ai-chat-icon{
+  width:42%;height:42%;stroke-width:1.9;
+  filter:drop-shadow(0 1px 2px rgba(3,35,31,.9));
+}
+.bu-ai-orb-dot{
+  z-index:2;top:10%;right:10%;width:11%;height:11%;min-width:6px;min-height:6px;
+  border:1px solid rgba(247,255,251,.85);background:#9af2bd;
+  box-shadow:0 0 8px rgba(130,255,190,.7);animation:none;
+}
+.bu-ai-orb:hover .bu-ai-orb-surface{animation-play-state:paused;transform:scale(1.045)}
+.bu-ai-orb.open .bu-ai-orb-surface,.bu-ai-orb.is-dragging .bu-ai-orb-surface{animation:none;transform:none}
+.bu-ai-orb.open .bu-ai-orb-surface{background:linear-gradient(145deg,rgba(194,243,224,.36),rgba(7,60,50,.56));border-color:rgba(236,249,232,.84)}
+.bu-ai-orb.is-dragging{cursor:grabbing}
+.bu-ai-orb.is-dragging .bu-ai-orb-surface{transform:scale(1.06);box-shadow:0 15px 40px rgba(5,36,29,.38),inset 0 1px 5px rgba(255,255,255,.6)}
+@keyframes bu-ai-orb-float{
+  0%,60%,100%{transform:translateY(0) scale(1)}
+  70%{transform:translateY(-9px) scale(1.025,.98)}
+  81%{transform:translateY(0) scale(1.02,.96)}
+  88%{transform:translateY(-3px) scale(1)}
+  95%{transform:translateY(0) scale(1)}
+}
+.bu-ai-panel header>div{min-width:0;flex:1}
+.bu-ai-panel header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bu-ai-panel .bu-ai-adjust,.bu-ai-panel .bu-ai-close{flex:none;margin-left:0;display:grid;place-items:center;width:34px;height:34px}
+.bu-ai-adjust{padding:0;border:0;border-radius:50%;cursor:pointer;color:#314940;background:#f1f3ed}
+.bu-ai-adjust[aria-expanded="true"]{background:#dfece5;color:#184d3b}
+.bu-ai-settings{flex:none;padding:10px 14px 12px;background:#f4f6f0;border-bottom:1px solid #dce6d9;color:#29483e;font-size:12px}
+.bu-ai-settings[hidden]{display:none!important}
+.bu-ai-settings .bu-ai-settings-row{display:flex;align-items:center;gap:10px}
+.bu-ai-settings label{font-weight:700;white-space:nowrap}
+.bu-ai-settings input[type=range]{flex:1;width:0;min-width:48px;accent-color:#24604b}
+.bu-ai-settings output{font-variant-numeric:tabular-nums;min-width:36px;white-space:nowrap}
+.bu-ai-reset{flex:none;border:1px solid #c4d6ca;border-radius:20px;background:#fff;color:#265343;padding:5px 10px;font:600 11px system-ui;cursor:pointer}
+.bu-ai-settings p{margin:7px 0 0;color:#60756a;font-size:11px}
+@media(max-width:600px){
+  .bu-ai-orb{--bu-ai-default-size:64px}
+  .bu-ai-panel header{gap:8px}
+  .bu-ai-panel header strong{font-size:14px}
+  .bu-ai-panel header small{font-size:8px;letter-spacing:.8px}
+  .bu-ai-panel header img{width:36px;height:36px;flex:none}
+  .bu-ai-panel .bu-ai-adjust,.bu-ai-panel .bu-ai-close{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){.bu-ai-orb-surface{animation:none!important}}

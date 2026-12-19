@@ -6,8 +6,10 @@ const base = document.currentScript ? new URL('.', document.currentScript.src).h
 const orb = document.createElement('button');
 orb.id = 'buAiOrb'; orb.className = 'bu-ai-orb'; orb.type = 'button';
 orb.setAttribute('aria-label', 'Bharat Unfolded AI se sawal poochho');
+orb.title = 'Tap to chat · Drag to move';
+orb.setAttribute('aria-description', 'Drag to move. Use arrow keys when focused.');
 orb.setAttribute('aria-controls', 'buAiPanel'); orb.setAttribute('aria-expanded', 'false');
-orb.innerHTML = '<span class="bu-ai-orb-core"><svg class="bu-ai-chat-icon" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path stroke-linecap="round" d="M7 9h10M7 13h7"/></svg><span>AI</span></span><span class="bu-ai-orb-dot"></span>';
+orb.innerHTML = '<span class="bu-ai-orb-surface"><span class="bu-ai-orb-core"><svg class="bu-ai-chat-icon" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path stroke-linecap="round" d="M7 9h10M7 13h7"/></svg><span>AI</span></span><span class="bu-ai-orb-dot"></span></span>';
 const panel = document.createElement('section');
 panel.id = 'buAiPanel'; panel.className = 'bu-ai-panel'; panel.hidden = true;
 panel.setAttribute('aria-label', 'Bharat Unfolded AI chat');
@@ -15,8 +17,18 @@ panel.innerHTML = `
 <header>
   <img src="${base}assets/bharat-logo-v8.svg" alt="">
   <div><strong>Bharat Unfolded AI</strong><small>YOUR INDIA TRAVEL GUIDE</small></div>
+  <button class="bu-ai-adjust" type="button" aria-label="Adjust AI ball" aria-expanded="false" aria-controls="buAiSettings" title="Adjust AI ball"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#f1f3ed"/><circle cx="15" cy="17" r="2.5" fill="#f1f3ed"/></svg></button>
   <button class="bu-ai-close" type="button" aria-label="Band karo">×</button>
 </header>
+<div class="bu-ai-settings" id="buAiSettings" hidden>
+  <div class="bu-ai-settings-row">
+    <label for="buAiSize">Ball size</label>
+    <input id="buAiSize" type="range" min="52" max="84" step="4" value="68">
+    <output id="buAiSizeValue" for="buAiSize">68 px</output>
+    <button class="bu-ai-reset" type="button">Reset</button>
+  </div>
+  <p>Drag the ball to move it anywhere on the screen.</p>
+</div>
 <div class="bu-ai-chat" id="buAiChat" role="log" aria-live="polite"></div>
 <div class="bu-ai-chips">
   <button type="button" data-q="Bihar ke best tourist places batao">🛕 Bihar places</button>
@@ -328,14 +340,138 @@ function ask(text){
     chat.scrollTop=chat.scrollHeight;
   });
 }
+
+/* Movable launcher. Store only its anonymous layout preferences on this device. */
+const layoutKey='bu-ai-ball-layout-v1';
+let layout={position:null,size:null};
+try{
+  const saved=JSON.parse(localStorage.getItem(layoutKey)||'null');
+  if(saved&&saved.position&&Number.isFinite(saved.position.x)&&Number.isFinite(saved.position.y)){
+    layout.position={x:Math.max(0,Math.min(1,saved.position.x)),y:Math.max(0,Math.min(1,saved.position.y))};
+  }
+  if(saved&&Number.isFinite(saved.size)&&saved.size>=52&&saved.size<=84)layout.size=saved.size;
+}catch{}
+const settings=panel.querySelector('#buAiSettings');
+const adjust=panel.querySelector('.bu-ai-adjust');
+const sizeInput=panel.querySelector('#buAiSize');
+const sizeValue=panel.querySelector('#buAiSizeValue');
+const clamp=(v,min,max)=>Math.max(min,Math.min(Math.max(min,max),v));
+function saveLayout(){try{localStorage.setItem(layoutKey,JSON.stringify(layout));}catch{}}
+function viewport(){
+  return {w:document.documentElement.clientWidth||window.innerWidth,h:window.innerHeight||document.documentElement.clientHeight};
+}
+function ballBounds(){
+  const {w,h}=viewport(),s=orb.offsetWidth||64,cs=getComputedStyle(orb);
+  const safe=k=>parseFloat(cs.getPropertyValue('--bu-ai-safe-'+k))||0;
+  const left=Math.max(12,safe('left')+8),top=Math.max(20,safe('top')+10);
+  return {left,top,right:Math.max(left,w-s-Math.max(12,safe('right')+8)),bottom:Math.max(top,h-s-Math.max(16,safe('bottom')+8))};
+}
+function putBall(x,y,remember=true){
+  const b=ballBounds();
+  x=clamp(x,b.left,b.right);y=clamp(y,b.top,b.bottom);
+  orb.style.left=x+'px';orb.style.top=y+'px';orb.style.right='auto';orb.style.bottom='auto';
+  if(remember)layout.position={x:(x-b.left)/Math.max(1,b.right-b.left),y:(y-b.top)/Math.max(1,b.bottom-b.top)};
+  if(!panel.hidden)positionPanel();
+}
+function applyPosition(){
+  if(layout.position){
+    const b=ballBounds();
+    putBall(b.left+layout.position.x*(b.right-b.left),b.top+layout.position.y*(b.bottom-b.top),false);
+  }else{
+    for(const p of ['left','top','right','bottom'])orb.style.removeProperty(p);
+  }
+  if(!panel.hidden)positionPanel();
+}
+function applySize(){
+  if(layout.size)orb.style.setProperty('--bu-ai-size',layout.size+'px');
+  else orb.style.removeProperty('--bu-ai-size');
+  const n=orb.offsetWidth||64;
+  sizeInput.value=String(clamp(n,52,84));sizeValue.textContent=n+' px';
+  applyPosition();
+}
+function positionPanel(){
+  if(panel.hidden)return;
+  const {w,h}=viewport(),r=orb.getBoundingClientRect(),vv=window.visualViewport;
+  const visualTop=(vv&&vv.scale===1)?Math.max(0,vv.offsetTop):0;
+  const visualBottom=(vv&&vv.scale===1)?Math.min(h,vv.offsetTop+vv.height):h;
+  const gap=12,margin=10;
+  const pw=Math.min(panel.offsetWidth||430,w-2*margin);
+  panel.style.left=clamp(r.right-pw,margin,w-pw-margin)+'px';
+  panel.style.right='auto';
+  const above=Math.max(0,Math.min(r.top,visualBottom)-visualTop-gap-margin);
+  const below=Math.max(0,visualBottom-Math.max(r.bottom,visualTop)-gap-margin);
+  const available=visualBottom-visualTop-2*margin;
+  if(Math.max(above,below)<200){
+    // An extremely short viewport (e.g. keyboard) may need an overlay.
+    panel.style.top=(visualTop+margin)+'px';panel.style.bottom='auto';
+    panel.style.maxHeight=Math.max(80,Math.min(720,available))+'px';
+  }else if(above>=below){
+    panel.style.top='auto';panel.style.bottom=Math.max(0,h-Math.min(r.top,visualBottom)+gap)+'px';
+    panel.style.maxHeight=Math.max(80,Math.min(720,above))+'px';
+  }else{
+    panel.style.top=(Math.max(r.bottom,visualTop)+gap)+'px';panel.style.bottom='auto';
+    panel.style.maxHeight=Math.max(80,Math.min(720,below))+'px';
+  }
+}
+let drag=null,suppressClickUntil=0;
+orb.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const r=orb.getBoundingClientRect();
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:r.left,y:r.top,moved:false};
+  try{orb.setPointerCapture(e.pointerId);}catch{}
+});
+orb.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+  if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+  drag.moved=true;orb.classList.add('is-dragging');
+  if(e.cancelable)e.preventDefault();
+  putBall(drag.x+dx,drag.y+dy);
+});
+function finishDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  if(drag.moved){suppressClickUntil=Date.now()+400;saveLayout();}
+  drag=null;orb.classList.remove('is-dragging');
+  try{if(orb.hasPointerCapture(e.pointerId))orb.releasePointerCapture(e.pointerId);}catch{}
+}
+orb.addEventListener('pointerup',finishDrag);
+orb.addEventListener('pointercancel',finishDrag);
+orb.addEventListener('lostpointercapture',finishDrag);
+orb.addEventListener('keydown',e=>{
+  const directions={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]};
+  if(!directions[e.key])return;
+  e.preventDefault();const r=orb.getBoundingClientRect(),[dx,dy]=directions[e.key];
+  putBall(r.left+dx,r.top+dy);saveLayout();
+});
+adjust.addEventListener('click',()=>{
+  settings.hidden=!settings.hidden;adjust.setAttribute('aria-expanded',String(!settings.hidden));
+  positionPanel();
+});
+sizeInput.addEventListener('input',()=>{
+  layout.size=clamp(Number(sizeInput.value),52,84);applySize();saveLayout();
+});
+panel.querySelector('.bu-ai-reset').addEventListener('click',()=>{
+  layout={position:null,size:null};applySize();saveLayout();
+});
+let resizeFrame=0;
+function queueLayout(){
+  if(resizeFrame)return;
+  resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;applyPosition();if(!layout.size){const n=orb.offsetWidth||64;sizeInput.value=String(clamp(n,52,84));sizeValue.textContent=n+' px';}});
+}
+window.addEventListener('resize',queueLayout,{passive:true});
+window.addEventListener('orientationchange',queueLayout,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(!panel.hidden)positionPanel();},{passive:true});
+applySize();
+
 let greeted = false;
 function toggle(open){
   panel.hidden = !open;
   orb.setAttribute('aria-expanded', String(open));
   orb.classList.toggle('open', open);
+  if(open)positionPanel();
   if (open && !greeted){ greeted = true; addMsg('Namaste! 🙏 Main <b>Bharat Unfolded AI</b> hoon. Bharat ki kisi bhi jagah, mandir, state ya yatra ke baare mein poochho.', 'bot'); }
 }
-orb.addEventListener('click', () => toggle(panel.hidden));
+orb.addEventListener('click', e => {if(e.detail!==0&&Date.now()<suppressClickUntil){e.preventDefault();return;}toggle(panel.hidden);});
 panel.querySelector('.bu-ai-close').addEventListener('click', () => toggle(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
 form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; ask(v); });
