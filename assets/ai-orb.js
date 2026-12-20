@@ -352,9 +352,17 @@ function plain(html){const tmp=document.createElement('div');tmp.innerHTML=html;
 async function onlineAnswer(question){
   const ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(),14000);
+  const q=norm(question);
+  // Explicitly request the current question's language, not the previous turn's language.
+  const nonLocal=/[^\p{Script=Latin}\p{Script=Devanagari}\p{Script=Common}\p{Script=Inherited}]/u.test(question)||any(q,['bonjour','comment','où','quel','hola','cómo','dónde','hallo','wie','was ist','ciao','dove','olá','onde','merhaba','xin chào','cześć']);
+  const lang=language(question,q);
+  const named=nonLocal?'the exact language and script of the question':lang==='english'?'English':lang==='hindi'?'Hindi in Devanagari':'Roman Hindi (Hinglish)';
+  const prompt='Answer this question in '+named+' only, unless the question explicitly asks for another language. Give a direct accurate answer. Do not invent live search results.\nQuestion: '+question;
+  // Recent context is only needed for explicit follow-ups; independent questions use no prior conversation.
+  const followUp= /^(?:and |aur |और |there |wahan |waha |वहाँ |uska |uski |उसका |उसकी |what about |then |also )/.test(q);
   try{
     const res=await fetch(chatEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',signal:ctrl.signal,
-      body:JSON.stringify({message:question+'\n\nPlease answer the question in the same language and script as the question (including Roman Hindi if Hinglish), unless the user explicitly requests another language. Do not invent live search results. Give a short direct answer.',history:conversation.slice(-4)})});
+      body:JSON.stringify({message:prompt,history:followUp?conversation.slice(-4):[]})});
     if(!res.ok)throw Error('Online AI unavailable');
     const data=await res.json();
     if(typeof data.answer!=='string'||!data.answer.trim())throw Error('Empty response');
