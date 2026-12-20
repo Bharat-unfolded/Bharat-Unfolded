@@ -433,27 +433,42 @@ function saveLayout(){try{localStorage.setItem(layoutKey,JSON.stringify(layout))
 function viewport(){
   return {w:document.documentElement.clientWidth||window.innerWidth,h:window.innerHeight||document.documentElement.clientHeight};
 }
+// Safari's layout viewport can exceed the actually visible screen while its
+// toolbar is open. The small-viewport probe provides a conservative mobile cap.
+const viewportProbe=document.createElement('span');
+viewportProbe.className='bu-ai-viewport-probe';viewportProbe.setAttribute('aria-hidden','true');
+document.body.append(viewportProbe);
 function ballBounds(){
   const {w,h}=viewport(),s=orb.offsetWidth||84,cs=getComputedStyle(orb);
   const safe=k=>parseFloat(cs.getPropertyValue('--bu-ai-safe-'+k))||0;
-  const left=Math.max(12,safe('left')+8),top=Math.max(20,safe('top')+10);
-  return {left,top,right:Math.max(left,w-s-Math.max(12,safe('right')+8)),bottom:Math.max(top,h-s-Math.max(16,safe('bottom')+8))};
+  const vv=window.visualViewport;
+  const mobile=w<=768;
+  const x0=vv?Math.max(0,vv.offsetLeft||0):0;
+  const y0=vv?Math.max(0,vv.offsetTop||0):0;
+  const vw=vv&&vv.width>0?Math.min(w,vv.width):w;
+  const vh=vv&&vv.height>0?Math.min(h,vv.height):h;
+  const svh=viewportProbe.offsetHeight;
+  // Keep enough room for the home indicator, browser chrome and bouncing lens.
+  // Using svh on mobile also protects older WebKit views with stale viewport data.
+  const visibleH=mobile&&svh>0?Math.min(vh,svh):vh;
+  const left=x0+Math.max(14,safe('left')+10);
+  const top=y0+Math.max(26,safe('top')+14);
+  const right=Math.max(left,x0+vw-s-Math.max(16,safe('right')+10));
+  const bottom=Math.max(top,y0+visibleH-s-Math.max(mobile?34:22,safe('bottom')+22));
+  return {left,top,right,bottom};
 }
 function putBall(x,y,remember=true){
   const b=ballBounds();
   x=clamp(x,b.left,b.right);y=clamp(y,b.top,b.bottom);
-  orb.style.left=x+'px';orb.style.top=y+'px';orb.style.right='auto';orb.style.bottom='auto';
+  orb.style.left=Math.round(x)+'px';orb.style.top=Math.round(y)+'px';orb.style.right='auto';orb.style.bottom='auto';
   if(remember)layout.position={x:(x-b.left)/Math.max(1,b.right-b.left),y:(y-b.top)/Math.max(1,b.bottom-b.top)};
   if(!panel.hidden)positionPanel();
 }
 function applyPosition(){
-  if(layout.position){
-    const b=ballBounds();
-    putBall(b.left+layout.position.x*(b.right-b.left),b.top+layout.position.y*(b.bottom-b.top),false);
-  }else{
-    for(const p of ['left','top','right','bottom'])orb.style.removeProperty(p);
-  }
-  if(!panel.hidden)positionPanel();
+  const b=ballBounds();
+  const p=layout.position||{x:1,y:1};
+  // Use an explicit safe viewport position even before any drag preference exists.
+  putBall(b.left+p.x*(b.right-b.left),b.top+p.y*(b.bottom-b.top),false);
 }
 function applySize(){
   if(layout.size)orb.style.setProperty('--bu-ai-size',layout.size+'px');
@@ -586,8 +601,12 @@ function queueLayout(){
 }
 window.addEventListener('resize',queueLayout,{passive:true});
 window.addEventListener('orientationchange',queueLayout,{passive:true});
+window.addEventListener('pageshow',queueLayout,{passive:true});
+window.addEventListener('scroll',()=>{if(viewport().w<=768)queueLayout();},{passive:true});
+// A late toolbar/standalone viewport measurement may arrive after initial paint.
+window.addEventListener('load',queueLayout,{once:true});
 if(window.visualViewport){
-  const onVisual=()=>{if(!panel.hidden)positionPanel();};
+  const onVisual=queueLayout;
   window.visualViewport.addEventListener('resize',onVisual,{passive:true});
   window.visualViewport.addEventListener('scroll',onVisual,{passive:true});
 }
@@ -599,7 +618,7 @@ function toggle(open){
   orb.setAttribute('aria-expanded', String(open));
   orb.classList.toggle('open', open);
   if(open){positionPanel();if(!greeted){greeted=true;addMsg('Namaste! 🙏 Main Bharat Unfolded AI hoon. Aaj aap kahan explore karna chahenge?', 'bot');}chat.scrollTop=chat.scrollHeight;}
-  else{orb.classList.remove('is-covered');expanded=false;updateExpand();if(!settings.hidden){settings.hidden=true;adjust.setAttribute('aria-expanded','false');}}
+  else{orb.classList.remove('is-covered');queueLayout();expanded=false;updateExpand();if(!settings.hidden){settings.hidden=true;adjust.setAttribute('aria-expanded','false');}}
 }
 orb.addEventListener('click', e => {if(e.detail!==0&&Date.now()<suppressClickUntil){e.preventDefault();return;}toggle(panel.hidden);});
 panel.querySelector('.bu-ai-close').addEventListener('click', () => toggle(false));

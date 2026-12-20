@@ -382,3 +382,10 @@
 .bu-ai-google-g{font:800 16px/1 system-ui;color:#4285f4}
 .bu-ai-panel .bu-ai-google:hover,.bu-ai-panel .bu-ai-google:focus-visible{background:#f0f6f0;outline:1px solid #7b9c8d}
 @media(prefers-reduced-motion:reduce){.bu-ai-orb-surface,.bu-ai-caustic,.bu-ai-prism,.bu-ai-liquid-flow,.bu-ai-liquid-current,.bu-ai-liquid-rim,.bu-ai-typing i{animation:none!important}}
+
+/* Initial paint fallback while the viewport-safe coordinates are measured. */
+.bu-ai-viewport-probe{position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;overflow:hidden;visibility:hidden;pointer-events:none}
+@media(max-width:768px){
+ .bu-ai-orb{right:max(16px,calc(env(safe-area-inset-right,0px) + 10px));bottom:max(34px,calc(env(safe-area-inset-bottom,0px) + 22px))}
+ @supports(height:100svh){.bu-ai-orb{bottom:calc(max(0px,100vh - 100svh) + max(34px,env(safe-area-inset-bottom,0px) + 22px))}}
+}
