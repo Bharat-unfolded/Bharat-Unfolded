@@ -1,4 +1,4 @@
-/* Bharat Unfolded text chat — works fully on the website (no login, no server needed). */
+/* Bharat Unfolded text chat — website-first, with the existing rate-limited online AI & external search. */
 (() => {
 'use strict';
 if (document.getElementById('buAiOrb')) return;
@@ -9,7 +9,7 @@ orb.setAttribute('aria-label', 'Bharat Unfolded AI se sawal poochho');
 orb.title = 'Tap to chat · Drag to move';
 orb.setAttribute('aria-description', 'Drag to move. Use arrow keys when focused.');
 orb.setAttribute('aria-controls', 'buAiPanel'); orb.setAttribute('aria-expanded', 'false');
-orb.innerHTML = '<span class="bu-ai-orb-surface"><span class="bu-ai-liquid-flow" aria-hidden="true"></span><span class="bu-ai-liquid-current" aria-hidden="true"></span><span class="bu-ai-liquid-rim" aria-hidden="true"></span><span class="bu-ai-orb-core"><svg class="bu-ai-chat-icon" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5a2.5 2.5 0 0 1 2.5-2.5h9M20 10v5.5a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 3.5V18A2.5 2.5 0 0 1 3 15.5v-9Z"/><path stroke-linecap="round" d="M7 10h6M7 14h8"/><path fill="currentColor" stroke="none" d="m19 1.5 1.1 3.2 3.2 1.1-3.2 1.1L19 10l-1.1-3.1-3.2-1.1 3.2-1.1L19 1.5Z"/></svg><span>AI</span></span><span class="bu-ai-orb-dot"></span></span>';
+orb.innerHTML = '<span class="bu-ai-orb-surface"><span class="bu-ai-liquid-flow" aria-hidden="true"></span><span class="bu-ai-liquid-current" aria-hidden="true"></span><span class="bu-ai-caustic" aria-hidden="true"></span><span class="bu-ai-prism" aria-hidden="true"></span><span class="bu-ai-liquid-rim" aria-hidden="true"></span><span class="bu-ai-orb-core"><svg class="bu-ai-chat-icon" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5a2.5 2.5 0 0 1 2.5-2.5h9M20 10v5.5a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 3.5V18A2.5 2.5 0 0 1 3 15.5v-9Z"/><path stroke-linecap="round" d="M7 10h6M7 14h8"/><path fill="currentColor" stroke="none" d="m19 1.5 1.1 3.2 3.2 1.1-3.2 1.1L19 10l-1.1-3.1-3.2-1.1 3.2-1.1L19 1.5Z"/></svg><span>AI</span></span><span class="bu-ai-orb-dot"></span></span>';
 const panel = document.createElement('section');
 panel.id = 'buAiPanel'; panel.className = 'bu-ai-panel'; panel.hidden = true;
 panel.setAttribute('aria-label', 'Bharat Unfolded AI chat');
@@ -17,7 +17,7 @@ panel.innerHTML = `
 <div class="bu-ai-grip" role="slider" tabindex="0" aria-label="Chat panel height" aria-orientation="vertical" aria-valuemin="42" aria-valuemax="100" aria-valuenow="58" title="Drag up or down to resize"><span></span></div>
 <div class="bu-ai-header">
   <img src="${base}assets/bharat-logo-v8.svg" alt="">
-  <div><strong>Bharat Unfolded AI</strong><small>Your India travel guide</small></div>
+  <div><strong>Bharat Unfolded AI</strong><small>Website guide · Online AI</small></div>
   <button class="bu-ai-adjust" type="button" aria-label="Adjust AI ball" aria-expanded="false" aria-controls="buAiSettings" title="Adjust AI ball"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#f1f3ed"/><circle cx="15" cy="17" r="2.5" fill="#f1f3ed"/></svg></button>
   <button class="bu-ai-expand" type="button" aria-label="Expand chat" aria-pressed="false" title="Expand chat"><svg class="bu-ai-expand-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/><path d="m3 3 6 6m12-6-6 6M3 21l6-6m12 6-6-6"/></svg></button>
   <button class="bu-ai-close" type="button" aria-label="Band karo" title="Close chat">×</button>
@@ -25,8 +25,8 @@ panel.innerHTML = `
 <div class="bu-ai-settings" id="buAiSettings" hidden>
   <div class="bu-ai-settings-row">
     <label for="buAiSize">Ball size</label>
-    <input id="buAiSize" type="range" min="52" max="84" step="4" value="68">
-    <output id="buAiSizeValue" for="buAiSize">68 px</output>
+    <input id="buAiSize" type="range" min="52" max="108" step="4" value="88">
+    <output id="buAiSizeValue" for="buAiSize">88 px</output>
     <button class="bu-ai-reset" type="button">Reset</button>
   </div>
   <p>Drag the ball to move it anywhere on the screen.</p>
@@ -45,7 +45,7 @@ panel.innerHTML = `
   <input id="buAiQuestion" maxlength="300" placeholder="Type your question…" aria-label="Type your question" autocomplete="off" required>
   <button class="bu-ai-send" type="submit" aria-label="Bhejo">➤</button>
 </form>
-<p class="bu-ai-hint">Website-based travel guide · Visit se pehle official details check karein</p>`;
+<p class="bu-ai-hint">Website first · Other questions may go to online AI. Avoid sharing private information.</p>`;
 document.body.append(orb, panel);
 const chat = panel.querySelector('#buAiChat');
 const form = panel.querySelector('#buAiForm');
@@ -99,23 +99,28 @@ let lastLocation=null;
 let lastLang='hinglish';
 let visitorName='';
 let sourceRequest=null;
+let needsOnline=false;
 function language(raw,q){
   if(/[\u0900-\u097f]/.test(raw))return 'hindi';
-  if(any(q,['kaise','kese','kaisa','kaisi','kashya','kashye','kaisy','kaise ho','tum','aap','batao','btao','kya','kay','kahan','kaha','mera','mere','meri','hum','ham','mujhe','mein','me ghumne','ke best','ke liye','ki','ka','hai','hain','ho','hu','hn','namaste','shukriya','dhanyavaad','jagah','jagha','mandir','kab','kitna','kitni','kitne','ma','sa']))return 'hinglish';
+  if(any(q,['kaise','kese','kaisa','kaisi','kashe','kashai','kaese','kaisha','kaiseh','kaishe','kashya','kashye','kaisy','kaise ho','tum','aap','batao','btao','kya','kay','kahan','kaha','mera','mere','meri','hum','ham','mujhe','mein','me ghumne','ke best','ke liye','ki','ka','hai','hain','ho','hu','hn','namaste','shukriya','dhanyavaad','jagah','jagha','mandir','kab','kitna','kitni','kitne','ma','sa']))return 'hinglish';
   if(any(q,['how','are','you','what','who','where','when','why','tell','show','can','could','please','thanks','thank','hello','hi','hey','good morning','good evening','good night','visit','travel','tourist','places','help','fine','okay','yes','no','bye','sorry','open','cost','price','ticket','fee','entry','opening','closing','hours','timings','history','season','distance','reach','my','i','news','budget','today','time','weather']))return 'english';
   return lastLang;
 }
 function answer(raw){
-  sourceRequest=null;
+  sourceRequest=null; needsOnline=false;
   const original=norm(raw);
   const lang=language(raw,original); lastLang=lang;
   const tr=(en,hi,de)=>lang==='english'?en:lang==='hindi'?de:hi;
+  // Languages outside the local rule engine go to online AI rather than a mistaken destination.
+  const otherScript = /[^\p{Script=Latin}\p{Script=Devanagari}\p{Script=Common}\p{Script=Inherited}]/u.test(raw);
+  const otherLanguage = any(original,['bonjour','salut','comment','où','quel','quelle','hola','cómo','como estas','dónde','que es','buenos','hallo','guten','wie geht','was ist','wo ist','ciao','come stai','dove','olá','como vai','onde','merhaba','nasılsın','apa kabar','xin chào','cześć','dzień','hej','hur mår']);
+  if(otherScript||otherLanguage){needsOnline=true;return '';}
   const has=(...ws)=>any(original,ws);
   let q=translate(original);
   const simple = q.replace(/^(?:hello|hey|hi|hii|hiii|helo|namaste|नमस्ते|नमस्कार)\s+(?=.+)/,'').trim();
   // Resolve conversational intent before any destination lookup.
-  if(/^(?:(?:and|aur) )?(?:(?:how (?:are|r) (?:you|u)(?: doing)?)|(?:how s it going)|(?:how do you do)|(?:(?:tum |aap |ap )?(?:kaise|kaisa|kaiseh|kaisi|kese|kase|kaisy|kaiseh|kashye|kashya|kasye|kashie|kaisey|kaisy|kese|kashi) (?:ho|hai|hain)(?: tum| aap| ap)? )|(?:kya haal(?: hai| hain)?(?: tumhara| aapka)?)|(?:कैसे हो(?: तुम)?|तुम कैसे हो|आप कैसे हैं|आप कैसे हो|क्या हाल है|कैसी हो|कैसे हैं))$/.test(simple) ||
-    /^(?:(?:tum|aap|ap) )?(?:kaise|kaisa|kaisi|kese|kase|kaisy|kashye|kashya|kasye|kaisey|kashie|kaisae) (?:ho|hai|hain)(?: (?:tum|aap|ap))?$/.test(simple) ||
+  if(/^(?:(?:and|aur) )?(?:(?:how (?:are|r) (?:you|u)(?: doing)?)|(?:how s it going)|(?:how do you do)|(?:(?:tum |aap |ap )?(?:kaise|kaisa|kaiseh|kaisi|kese|kase|kaisy|kaiseh|kashye|kashya|kashe|kashai|kaese|kaisha|kaishe|kasye|kashie|kaisey|kaisy|kese|kashi) (?:ho|hai|hain)(?: tum| aap| ap)? )|(?:kya haal(?: hai| hain)?(?: tumhara| aapka)?)|(?:कैसे हो(?: तुम)?|तुम कैसे हो|आप कैसे हैं|आप कैसे हो|क्या हाल है|कैसी हो|कैसे हैं))$/.test(simple) ||
+    /^(?:(?:tum|aap|ap) )?(?:kaise|kaisa|kaisi|kese|kase|kaisy|kashye|kashya|kashe|kashai|kaese|kaisha|kaishe|kasye|kaisey|kashie|kaisae) (?:ho|hai|hain)(?: (?:tum|aap|ap))?$/.test(simple) ||
     /^(?:how (?:are|r) (?:you|u)(?: doing)?|how s it going|how are you today|how is your day|how s your day|how is it going|what s up)(?: (?:bro|buddy|friend|dear|sir|ai))?$/.test(simple)){
     return tr('I’m doing well, thanks for asking! 😊 How are you?','Main bilkul theek hoon, thank you! 😊 Aap kaise ho?','मैं बिल्कुल ठीक हूँ, धन्यवाद! 😊 आप कैसे हैं?');
   }
@@ -163,7 +168,7 @@ function answer(raw){
   if(has('gaon ka page','gaon ka','apna page','village page','free page','submit a place','submit destination','add my village','add my temple','mera gaon','mere gaon ka page','गाँव का पेज','गांव का पेज','अपना पेज','जगह जोड़ना','मंदिर जोड़ना') || (has('free','muft','मुफ्त','निःशुल्क')&&has('page','website','listing','publish','पेज','वेबसाइट'))){
     return tr('You can submit a temple or tourist destination from your village or city for a free listing on Bharat Unfolded. Send the place name and details on WhatsApp: <b>+91 94604 11301</b>.','Apne gaon ya shahar ke mandir ya tourist place ki jaankari Bharat Unfolded par FREE publish karwa sakte hain. WhatsApp par place ka naam aur details bhejiye: <b>+91 94604 11301</b>.','अपने गाँव या शहर के मंदिर या पर्यटन स्थल की जानकारी निःशुल्क प्रकाशित करवाने के लिए उसका नाम और विवरण WhatsApp पर भेजें: <b>+91 94604 11301</b>।');
   }
-  if(has('contact','whatsapp','phone number','mobile number','email','sampark','संपर्क','फोन नंबर','व्हाट्सऐप') && !has('temple','mandir','मंदिर','hotel')){
+  if(has('contact','whatsapp','phone number','mobile number','email','sampark','संपर्क','फोन नंबर','व्हाट्सऐप') && (has('bharat unfolded','your','website','tumhara','aapka','आपका','वेबसाइट') || /^(?:contact|whatsapp|email|phone number|mobile number|sampark|संपर्क|फोन नंबर|व्हाट्सऐप)$/.test(q)) && !has('temple','mandir','मंदिर','hotel')){
     return tr('To contact Bharat Unfolded, use our official contact page or WhatsApp <b>+91 94604 11301</b>.','Bharat Unfolded se sampark ke liye official contact page ya WhatsApp <b>+91 94604 11301</b> use karein.','भारत अनफोल्डेड से संपर्क के लिए आधिकारिक संपर्क पेज या WhatsApp <b>+91 94604 11301</b> का उपयोग करें।')+placeLinks([{n:'Contact Us',h:'contact.html'}]);
   }
   if(has('what is bharat unfolded','bharat unfolded kya','bharat unfolded ke bare','भारत अनफोल्डेड क्या') || q==='bharat unfolded'){
@@ -172,7 +177,7 @@ function answer(raw){
   if(has('future places','upcoming projects','future projects','banne wale sthan','future place','भविष्य के पर्यटन स्थल','आगामी परियोजनाएं') || q==='future'){
     return tr('Explore upcoming destinations and projects in India on our Future Places page.','India mein banne wale destinations aur projects ki details Future Places page par dekhiye.','भारत में बनने वाले पर्यटन स्थलों और परियोजनाओं की जानकारी Future Places पेज पर देखें।')+placeLinks([{n:'Future Places of India',h:'future-places.html'}]);
   }
-  if(has('news','khabar','khabrein','samachar','खबर','खबरें','समाचार','न्यूज़','न्यूज')){
+  if(has('news','khabar','khabrein','samachar','खबर','खबरें','समाचार','न्यूज़','न्यूज') && (has('bharat unfolded','website','india','bharat','bihar','भारत','बिहार') || /^(?:aaj ki |today s |today |latest |taaza |ताज़ा |आज की )?(?:latest )?(?:news|khabar|khabrein|samachar|खबर|खबरें|समाचार|न्यूज़|न्यूज)(?: today)?$/.test(q))){
     return tr('You can read the latest news published on Bharat Unfolded here:','Bharat Unfolded par publish hui taaza khabrein yahan padhiye:','भारत अनफोल्डेड पर प्रकाशित ताज़ा खबरें यहाँ पढ़ें:')+placeLinks([{n:'Latest News & Updates',h:'news-stories.html'}]);
   }
   const detail = any(q,['weather','temperature','mausam','मौसम','तापमान'])?'weather':
@@ -252,6 +257,7 @@ function answer(raw){
         if(detail==='location'&&scope.kind==='city'&&state){
           return tr('<b>'+title+'</b> is in '+esc(state)+'. Here are the relevant destinations:','<b>'+title+'</b> '+esc(state)+' mein hai. Yahan ki jagah dekhiye:','<b>'+title+'</b> '+esc(state)+' में है। यहाँ के पर्यटन स्थल देखें:')+guide();
         }
+        needsOnline=true;
         return tr('You’re asking about '+topics[detail]+' for <b>'+title+'</b>. I don’t have a confirmed answer in my destination index, so I won’t guess. Check the relevant guide and official information:','Aap <b>'+title+'</b> ke '+topics[detail]+' ke baare mein poochh rahe hain. Mere index mein iski pakki jaankari nahi hai, isliye main galat jawab nahi dunga. Relevant guide aur official jaankari check karein:','आप <b>'+title+'</b> के '+topics[detail]+' के बारे में पूछ रहे हैं। मेरे पास इसकी पुष्टि की हुई जानकारी नहीं है, इसलिए अनुमान नहीं लगाऊँगा। संबंधित गाइड और आधिकारिक जानकारी देखें:')+guide();
       }
       if(p){
@@ -261,7 +267,7 @@ function answer(raw){
       }
       if(category)list=list.filter(p=>category.re.test(p.n));
       if(budget)return tr('For a budget trip to <b>'+title+'</b>, tell me your starting city, number of travellers, days and budget. You can also use our planner.','<b>'+title+'</b> ka budget trip plan karne ke liye starting city, kitne log, kitne din aur budget batayein. Planner bhi use kar sakte hain.','<b>'+title+'</b> की बजट यात्रा के लिए शुरुआती शहर, यात्रियों की संख्या, दिन और बजट बताइए।')+placeLinks([{n:'Trip Budget Planner',h:'trip-budget.html'}]);
-      if(!list.length) return tr('I don’t have a matching destination in <b>'+title+'</b> in this category yet.','Mere index mein <b>'+title+'</b> ki is category ki jagah abhi nahi mili.','मेरे इंडेक्स में <b>'+title+'</b> की इस श्रेणी का स्थान अभी नहीं मिला।')+(href?placeLinks([{n:area+' Travel Guide',h:href}]):'');
+      if(!list.length) { needsOnline=true; return tr('I don’t have a matching destination in <b>'+title+'</b> in this category yet.','Mere index mein <b>'+title+'</b> ki is category ki jagah abhi nahi mili.','मेरे इंडेक्स में <b>'+title+'</b> की इस श्रेणी का स्थान अभी नहीं मिला।')+(href?placeLinks([{n:area+' Travel Guide',h:href}]):''); }
       return tr('Here are '+(category?'matching':'some listed')+' destinations in <b>'+title+'</b>:','<b>'+title+'</b> ki kuch '+(category?'matching':'listed')+' jagah:','<b>'+title+'</b> के कुछ '+(category?'संबंधित':'सूचीबद्ध')+' पर्यटन स्थल:')+placeLinks(list)+(href?tr('Full guide: ','Poori guide: ','पूरी गाइड: ')+link(href,area+' Travel Guide'):'');
     }
     if(allIndia||any(q,['all destinations','all places','all states','सभी स्थान','सभी राज्य'])||/^(?:all destinations|all places|tourist places|india|bharat|भारत|sabhi jagah|सभी जगह)$/.test(q)){
@@ -270,10 +276,12 @@ function answer(raw){
   }
   if(budget)return tr('Sure! What is your starting city, destination, number of travellers, trip duration and approximate budget?','Zaroor! Kahan se jaana hai, destination, kitne log, kitne din aur budget kitna hai?','ज़रूर! शुरुआती शहर, गंतव्य, यात्रियों की संख्या, यात्रा की अवधि और अनुमानित बजट बताइए।')+placeLinks([{n:'Trip Budget Planner',h:'trip-budget.html'},{n:'Trip Planner & Tools',h:'travel-tools.html'}]);
   if(travelIntent){
+    needsOnline=true;
     if(indexFailed)return tr('The destination index is temporarily unavailable. Please try again later or browse the travel guides.','Destination index abhi load nahi ho raha. Thodi der baad try karein ya guides dekhein.','गंतव्य इंडेक्स अभी उपलब्ध नहीं है। बाद में कोशिश करें या यात्रा गाइड देखें।')+placeLinks([{n:'All Destinations',h:'destinations.html'}]);
-    return tr('Which city, state or specific destination do you mean? Please share its name so I can find the right information.','Aap kis city, state ya specific jagah ki baat kar rahe hain? Uska naam bataiye, taaki sahi jaankari mil sake.','आप किस शहर, राज्य या स्थान के बारे में पूछ रहे हैं? उसका नाम बताइए, ताकि सही जानकारी मिल सके।');
+    return '';
   }
-  return tr('I’m a website travel assistant, not a general-purpose AI. I don’t have a reliable answer to that question, but I can help with India’s destinations, travel and information on Bharat Unfolded.','Main website ka travel assistant hoon. Is sawal ka reliable jawab mere paas nahi hai, lekin Bharat ki jagahon, yatra aur Bharat Unfolded website ki jaankari mein main madad kar sakta hoon.','मैं वेबसाइट का यात्रा सहायक हूँ। इस सवाल का विश्वसनीय जवाब मेरे पास नहीं है, लेकिन भारत के पर्यटन स्थलों, यात्राओं और वेबसाइट की जानकारी में मदद कर सकता हूँ।');
+  needsOnline=true;
+  return '';
 }
 
 const pageCache = new Map();
@@ -330,16 +338,66 @@ async function findPublishedAnswer(req){
   return lead+'<p>'+safeValue+'</p>'+note+placeLinks([{n:p.n+' Travel Guide',h:p.h}]);
 }
 
+// The live backend has server-side rate limits. It is not a web-search provider.
+const chatEndpoint='https://bharat-unfolded-ai.bharatunfolded.workers.dev/chat';
+const conversation=[];
+function sourceTag(label){return '<span class="bu-ai-source">'+esc(label)+'</span>';}
+function googleLink(question){
+  const url=new URL('https://www.google.com/search');
+  url.searchParams.set('q',question);
+  return '<a class="bu-ai-google" href="'+esc(url.href)+'" target="_blank" rel="noopener noreferrer" aria-label="Search Google in a new tab"><span class="bu-ai-google-g" aria-hidden="true">G</span> Search on Google <span aria-hidden="true">↗</span></a>';
+}
+function savedTurn(role,content){conversation.push({role,content:String(content).slice(0,1000)});if(conversation.length>6)conversation.splice(0,conversation.length-6);}
+function plain(html){const tmp=document.createElement('div');tmp.innerHTML=html;return tmp.textContent||'';}
+async function onlineAnswer(question){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),14000);
+  try{
+    const res=await fetch(chatEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',signal:ctrl.signal,
+      body:JSON.stringify({message:question+'\n\nPlease answer the question in the same language and script as the question (including Roman Hindi if Hinglish), unless the user explicitly requests another language. Do not invent live search results. Give a short direct answer.',history:conversation.slice(-4)})});
+    if(!res.ok)throw Error('Online AI unavailable');
+    const data=await res.json();
+    if(typeof data.answer!=='string'||!data.answer.trim())throw Error('Empty response');
+    return data.answer.trim().slice(0,4000);
+  }finally{clearTimeout(timer);}
+}
+function noOnlineMessage(question){
+  const q=norm(question),lang=language(question,q);
+  if(/[^\p{Script=Latin}\p{Script=Devanagari}\p{Script=Common}\p{Script=Inherited}]/u.test(question))return 'Online AI is temporarily unavailable.';
+  return lang==='hindi'?'ऑनलाइन AI अभी उपलब्ध नहीं है।':lang==='hinglish'?'Online AI abhi available nahi hai.':'Online AI is temporarily unavailable.';
+}
 let requestQueue=Promise.resolve();
 function ask(text){
   addMsg(esc(text), 'user');
   const typing = addMsg('<span class="bu-ai-typing"><i></i><i></i><i></i></span>', 'bot');
   requestQueue=requestQueue.catch(()=>{}).then(async()=>{
-    // Wait briefly for data if the visitor opens chat immediately after page load.
     if(!indexData&&!indexFailed)await Promise.race([indexPending,new Promise(resolve=>setTimeout(resolve,3000))]);
     await new Promise(resolve=>setTimeout(resolve,180));
-    try{const fallback=answer(text);const req=sourceRequest;let sourced=null;if(req){try{sourced=await findPublishedAnswer(req);}catch(err){console.warn('[Bharat Unfolded chat] Source unavailable',err);}}typing.innerHTML=sourced||fallback;}
-    catch(err){console.warn('[Bharat Unfolded chat] Could not answer',err);typing.textContent='Sorry, is sawal ka jawab abhi nahi de paaya. Please dobara try karein.';}
+    let result='',remember='';
+    try{
+      const fallback=answer(text);const req=sourceRequest;
+      let sourced=null;
+      if(req){try{sourced=await findPublishedAnswer(req);}catch(err){console.warn('[Bharat Unfolded chat] Source unavailable',err);}}
+      if(sourced){result=sourceTag('Bharat Unfolded')+sourced;remember=plain(sourced);}
+      else if(!needsOnline&&fallback){result=fallback;remember=plain(fallback);}
+      else{
+        typing.innerHTML='<span class="bu-ai-typing"><i></i><i></i><i></i></span><span class="bu-ai-searching">Online AI…</span>';
+        try{
+          const ai=await onlineAnswer(text);remember=ai;
+          result=sourceTag('Online AI · not live web search')+'<div class="bu-ai-online-text">'+esc(ai)+'</div>'+googleLink(text);
+          // Preserve an official site guide link alongside the AI answer when one exists.
+          if(req?.p)result+=placeLinks([{n:req.p.n+' · Bharat Unfolded',h:req.p.h}]);
+        }catch{
+          result=(fallback&&needsOnline?fallback+'<p>'+esc(noOnlineMessage(text))+'</p>':esc(noOnlineMessage(text)))+googleLink(text);
+          remember=plain(result);
+        }
+      }
+    }catch{
+      result=esc(noOnlineMessage(text))+googleLink(text);
+    }
+    savedTurn('user',text);
+    if(remember)savedTurn('assistant',remember);
+    typing.innerHTML=result;
     chat.scrollTop=chat.scrollHeight;
   });
 }
@@ -353,7 +411,7 @@ try{
   if(saved&&saved.position&&Number.isFinite(saved.position.x)&&Number.isFinite(saved.position.y)){
     layout.position={x:Math.max(0,Math.min(1,saved.position.x)),y:Math.max(0,Math.min(1,saved.position.y))};
   }
-  if(saved&&Number.isFinite(saved.size)&&saved.size>=52&&saved.size<=84)layout.size=saved.size;
+  if(saved&&Number.isFinite(saved.size)&&saved.size>=52&&saved.size<=108)layout.size=saved.size;
   if(saved&&Number.isFinite(saved.chatHeight))layout.chatHeight=Math.max(.42,Math.min(.96,saved.chatHeight));
 }catch{}
 const settings=panel.querySelector('#buAiSettings');
@@ -368,7 +426,7 @@ function viewport(){
   return {w:document.documentElement.clientWidth||window.innerWidth,h:window.innerHeight||document.documentElement.clientHeight};
 }
 function ballBounds(){
-  const {w,h}=viewport(),s=orb.offsetWidth||64,cs=getComputedStyle(orb);
+  const {w,h}=viewport(),s=orb.offsetWidth||84,cs=getComputedStyle(orb);
   const safe=k=>parseFloat(cs.getPropertyValue('--bu-ai-safe-'+k))||0;
   const left=Math.max(12,safe('left')+8),top=Math.max(20,safe('top')+10);
   return {left,top,right:Math.max(left,w-s-Math.max(12,safe('right')+8)),bottom:Math.max(top,h-s-Math.max(16,safe('bottom')+8))};
@@ -392,8 +450,8 @@ function applyPosition(){
 function applySize(){
   if(layout.size)orb.style.setProperty('--bu-ai-size',layout.size+'px');
   else orb.style.removeProperty('--bu-ai-size');
-  const n=orb.offsetWidth||64;
-  sizeInput.value=String(clamp(n,52,84));sizeValue.textContent=n+' px';
+  const n=orb.offsetWidth||84;
+  sizeInput.value=String(clamp(n,52,108));sizeValue.textContent=n+' px';
   applyPosition();
 }
 
@@ -508,7 +566,7 @@ adjust.addEventListener('click',()=>{
   positionPanel();
 });
 sizeInput.addEventListener('input',()=>{
-  layout.size=clamp(Number(sizeInput.value),52,84);applySize();saveLayout();
+  layout.size=clamp(Number(sizeInput.value),52,108);applySize();saveLayout();
 });
 panel.querySelector('.bu-ai-reset').addEventListener('click',()=>{
   layout={position:null,size:null,chatHeight:layout.chatHeight};applySize();saveLayout();
@@ -516,7 +574,7 @@ panel.querySelector('.bu-ai-reset').addEventListener('click',()=>{
 let resizeFrame=0;
 function queueLayout(){
   if(resizeFrame)return;
-  resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;applyPosition();if(!layout.size){const n=orb.offsetWidth||64;sizeInput.value=String(clamp(n,52,84));sizeValue.textContent=n+' px';}});
+  resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;applyPosition();if(!layout.size){const n=orb.offsetWidth||84;sizeInput.value=String(clamp(n,52,108));sizeValue.textContent=n+' px';}});
 }
 window.addEventListener('resize',queueLayout,{passive:true});
 window.addEventListener('orientationchange',queueLayout,{passive:true});

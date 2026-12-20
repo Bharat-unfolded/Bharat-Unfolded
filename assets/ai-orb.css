@@ -76,7 +76,7 @@
 
 /* Floating glass launcher: the inner surface bounces, not the touch target. */
 .bu-ai-orb{
-  --bu-ai-default-size:68px;
+  --bu-ai-default-size:88px;
   --bu-ai-safe-top:env(safe-area-inset-top,0px);
   --bu-ai-safe-bottom:env(safe-area-inset-bottom,0px);
   --bu-ai-safe-left:env(safe-area-inset-left,0px);
@@ -145,7 +145,7 @@
 .bu-ai-reset{flex:none;border:1px solid #c4d6ca;border-radius:20px;background:#fff;color:#265343;padding:5px 10px;font:600 11px system-ui;cursor:pointer}
 .bu-ai-settings p{margin:7px 0 0;color:#60756a;font-size:11px}
 @media(max-width:600px){
-  .bu-ai-orb{--bu-ai-default-size:64px}
+  .bu-ai-orb{--bu-ai-default-size:84px}
   .bu-ai-panel .bu-ai-header{gap:8px}
   .bu-ai-panel .bu-ai-header strong{font-size:14px}
   .bu-ai-panel .bu-ai-header small{font-size:8px;letter-spacing:.8px}
@@ -340,3 +340,45 @@
 @media(prefers-reduced-motion:reduce){
   .bu-ai-orb-surface,.bu-ai-orb-surface::after,.bu-ai-liquid-flow,.bu-ai-liquid-current,.bu-ai-liquid-rim{animation:none!important}
 }
+
+/* Larger, animated liquid lens. The surface remains see-through. */
+.bu-ai-orb-surface{
+  animation:bu-ai-lens-bounce 3.8s cubic-bezier(.45,0,.3,1) infinite;
+  box-shadow:0 10px 24px rgba(7,30,26,.24), inset 0 1px 3px rgba(255,255,255,.92),
+    inset 0 -2px 5px rgba(174,248,231,.34),0 0 0 2px rgba(225,255,243,.10);
+  -webkit-backdrop-filter:blur(4px) saturate(170%);backdrop-filter:blur(4px) saturate(170%);
+}
+.bu-ai-liquid-flow{animation-duration:7.5s;opacity:.82}
+.bu-ai-liquid-current{animation-duration:4.7s}
+.bu-ai-liquid-rim{animation-duration:5.9s}
+.bu-ai-caustic,.bu-ai-prism{position:absolute;pointer-events:none;display:block;border-radius:50%;inset:0}
+.bu-ai-caustic{z-index:1;inset:5%;background:
+  radial-gradient(ellipse 55% 10% at 47% 89%,rgba(185,255,243,.72),transparent 88%),
+  radial-gradient(ellipse 14% 44% at 8% 43%,rgba(198,238,255,.44),transparent 88%),
+  radial-gradient(ellipse 38% 13% at 74% 12%,rgba(255,240,201,.53),transparent 89%);
+  animation:bu-ai-caustic-move 5.2s ease-in-out infinite;}
+.bu-ai-prism{z-index:3;inset:2%;background:conic-gradient(from 20deg,transparent 0 20%,rgba(255,255,255,.57) 22%,rgba(164,222,255,.12) 29%,transparent 34% 68%,rgba(255,215,158,.54) 73%,rgba(164,255,214,.25) 78%,transparent 83%);
+  -webkit-mask-image:radial-gradient(circle closest-side,transparent 84%,#000 93%,transparent 100%);
+  mask-image:radial-gradient(circle closest-side,transparent 84%,#000 93%,transparent 100%);
+  animation:bu-ai-liquid-rim 9.8s linear infinite reverse;}
+.bu-ai-orb-core .bu-ai-chat-icon{width:49%;height:49%}
+.bu-ai-orb-core{font-size:clamp(10px,calc(var(--bu-ai-size,var(--bu-ai-default-size)) / 6.5),15px)}
+.bu-ai-orb.open .bu-ai-orb-surface,.bu-ai-orb.is-dragging .bu-ai-orb-surface{animation-play-state:paused}
+.bu-ai-orb.is-dragging .bu-ai-caustic,.bu-ai-orb.is-dragging .bu-ai-prism{animation-play-state:paused}
+@keyframes bu-ai-lens-bounce{
+  0%,38%,100%{transform:translateY(0) scale(1) rotate(0)}
+  48%{transform:translateY(-13px) scale(.96,1.08) rotate(-4deg)}
+  61%{transform:translateY(-5px) scale(1.04,.98) rotate(2deg)}
+  72%{transform:translateY(0) scale(1.07,.92) rotate(1deg)}
+  82%{transform:translateY(-5px) scale(.99,1.025) rotate(-1deg)}
+  93%{transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes bu-ai-caustic-move{0%,100%{transform:rotate(-19deg) scale(1);opacity:.6}45%{transform:rotate(24deg) scale(.94,1.07);opacity:.95}70%{transform:rotate(9deg) scale(1.05,.98);opacity:.73}}
+.bu-ai-source{display:block;width:max-content;max-width:100%;margin:0 0 6px;font-size:10px;font-weight:700;letter-spacing:.03em;color:#45685b;}
+.bu-ai-online-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.bu-ai-searching{margin-left:7px;font-size:11px;color:#58766c}
+.bu-ai-panel .bu-ai-google{display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:9px 11px;background:#fff;color:#225442;border:1px solid #d6e1d9;border-radius:12px;text-decoration:none;font-weight:650;font-size:12px;line-height:1.3}
+.bu-ai-google span:last-child{margin-left:auto}
+.bu-ai-google-g{font:800 16px/1 system-ui;color:#4285f4}
+.bu-ai-panel .bu-ai-google:hover,.bu-ai-panel .bu-ai-google:focus-visible{background:#f0f6f0;outline:1px solid #7b9c8d}
+@media(prefers-reduced-motion:reduce){.bu-ai-orb-surface,.bu-ai-caustic,.bu-ai-prism,.bu-ai-liquid-flow,.bu-ai-liquid-current,.bu-ai-liquid-rim,.bu-ai-typing i{animation:none!important}}
