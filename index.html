@@ -768,22 +768,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenu.classLis
 </script>
 <script src="assets/ai-orb.js?v=11" defer></script>
 <script src="/assets/pwa-install.js" defer></script>
-<script id="bu-defer-slides">(function(){var slides=document.querySelectorAll('.hero-slide[data-defer]');function on(){slides.forEach(function(el,i){setTimeout(function(){el.classList.add('bu-on')},400+i*900)})}if(document.readyState==='complete')on();else window.addEventListener('load',on,{once:true})})();</script><style id="bu-menu-close-v2">
+<script id="bu-defer-slides">(function(){var slides=document.querySelectorAll('.hero-slide[data-defer]');function on(){slides.forEach(function(el,i){setTimeout(function(){el.classList.add('bu-on')},400+i*900)})}if(document.readyState==='complete')on();else window.addEventListener('load',on,{once:true})})();</script><style id="bu-menu-close-v3">
 .bu-menu-backdrop{position:fixed;inset:0;z-index:6490;background:rgba(4,8,7,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s ease}
 body.bu-menu-open .bu-menu-backdrop{opacity:1;pointer-events:auto}
 body.bu-menu-open header{z-index:6600!important}
-.bu-menu-close{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:6700;width:56px;height:56px;border-radius:50%;display:none;place-items:center;font-size:34px;line-height:1;font-weight:300;color:#fff7e0;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.07));border:1px solid rgba(255,240,200,.65);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -10px 18px rgba(245,158,11,.22),0 14px 34px rgba(0,0,0,.5);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:bu-menu-bounce .55s cubic-bezier(.2,1.6,.35,1) both}
-body.bu-menu-open .bu-menu-close{display:grid}
-.bu-menu-close:active{transform:scale(.9)}
 body.bu-menu-open{overflow:hidden}
+.mobile-menu.open{padding-top:max(18px,env(safe-area-inset-top))!important}
+.bu-drawer-head{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:2px 2px 14px;margin-bottom:2px;border-bottom:1px solid rgba(245,200,110,.28)}
+.bu-drawer-head img{width:38px;height:38px;border-radius:11px;object-fit:cover;flex:0 0 auto}
+.bu-drawer-title{flex:1 1 auto;min-width:0;line-height:1.15}
+.bu-drawer-title b{display:block;font-size:15px;letter-spacing:.02em;color:#fff7e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bu-drawer-title span{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,240,200,.62);margin-top:3px}
+.bu-menu-close{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:25px;line-height:1;font-weight:300;color:#fff7e0;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.06));border:1px solid rgba(255,240,200,.5);box-shadow:inset 0 2px 3px rgba(255,255,255,.45),inset 0 -8px 14px rgba(245,158,11,.18),0 8px 20px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bu-menu-close:active{transform:scale(.9)}
 </style>
-<script id="bu-menu-close-v2-js">
+<script id="bu-menu-close-v3-js">
 document.addEventListener('DOMContentLoaded',()=>{
  const menu=document.getElementById('mobileMenu'),btn=document.getElementById('menuBtn');
- if(!menu||!btn||document.querySelector('.bu-menu-close'))return;
+ if(!menu||!btn||menu.querySelector('.bu-drawer-head'))return;
  const backdrop=document.createElement('div');backdrop.className='bu-menu-backdrop';backdrop.setAttribute('aria-hidden','true');
+ const head=document.createElement('div');head.className='bu-drawer-head';
+ head.innerHTML='<img src="/assets/bharat-logo-v8.svg" alt=""><div class="bu-drawer-title"><b>Bharat Unfolded</b><span>Menu</span></div>';
  const close=document.createElement('button');close.type='button';close.className='bu-menu-close';close.textContent='\u00d7';close.setAttribute('aria-label','Close menu');
- document.body.append(backdrop,close);
+ head.appendChild(close);menu.prepend(head);
+ document.body.appendChild(backdrop);
  const sync=()=>document.body.classList.toggle('bu-menu-open',menu.classList.contains('open'));
  const shut=()=>{if(menu.classList.contains('open'))btn.click();};
  close.addEventListener('click',shut);
@@ -792,5 +800,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  sync();
 });
 </script>
+
 </body>
 </html>
