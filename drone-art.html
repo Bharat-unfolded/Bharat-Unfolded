@@ -35,8 +35,8 @@ body.drone-immersive{overflow:hidden!important;overscroll-behavior:none}.stage.i
 <div class="intro"><div class="eyebrow">Free photo animation tool</div><h1>Drone Art <em>Studio</em></h1><p>Turn any photo into a cinematic drone show. Preserve your real skin tone, outfit and photo colours as thousands of lights fly into the portrait.</p></div>
 <div class="studio">
 <section class="panel" aria-label="Create and customize animation">
-<div class="control-group"><h2>1. Choose your photo</h2><label class="upload" id="drop" for="file"><span class="upload-icon" aria-hidden="true">↑</span><strong>Upload a photo</strong><small>Tap to browse or drop JPG, PNG, WebP</small><small>Up to 25 MB</small></label><input class="sr-only" type="file" id="file" accept="image/*"><p class="filename" id="fileName">Vikash Kumar · Default demo photo</p><div class="source-preview"><img id="sourceImage" alt="Source image for the particle portrait"><div><strong>Source image</strong><small>Natural mode uses these exact photo colours.</small></div></div><button class="btn" id="demo" type="button">Restore Vikash demo photo</button></div>
-<div class="control-group"><h2>2. Make it yours</h2><div class="field"><label for="name">Name or message (optional)</label><input maxlength="30" placeholder="Your name or message" value="VIKASH KUMAR" class="text-input" id="name" autocomplete="off"></div><div class="row2"><div class="field"><label for="color">Light colour</label><select id="color"><option value="original">True photo colour</option><option value="cinematic">Cinematic natural</option><option value="vivid">Vivid spectrum</option><option value="rainbow">Rainbow flow</option><option value="aurora">Aurora lights</option><option value="cosmic">Cosmic neon</option><option value="sunset">Sunset glow</option><option value="gold">Warm gold</option><option value="ice">Ice blue</option><option value="pink">Rose neon</option><option value="tricolor">Tricolour</option></select></div><div class="field"><label for="bg">Night sky</label><select id="bg"><option value="city">Midnight city</option><option value="aurora">Aurora sky</option><option value="stars">Deep space</option><option value="black">Pure black</option></select></div></div><div class="field"><label for="style">Drone choreography</label><select id="style"><option value="auto">Surprise me · new every replay</option><option value="orbit">Orbital sphere</option><option value="galaxy">Galaxy spiral</option><option value="helix">Double helix</option><option value="ribbon">Silk ribbon</option><option value="bloom">Petal bloom</option><option value="rings">Prismatic rings</option><option value="comets">Comet cascade</option><option value="wave">Aurora wave</option></select></div><div class="field"><div class="rangelabel"><label for="density">Portrait detail</label><output id="densityOut" for="density">High</output></div><input type="range" id="density" min="1" max="4" value="3" step="1"></div><div class="field"><div class="rangelabel"><label for="glow">Soft light glow</label><output id="glowOut" for="glow">25%</output></div><input type="range" id="glow" min="0" max="1" value="0.25" step="0.05"></div><div class="field"><div class="rangelabel"><label for="speed">Animation speed</label><output id="speedOut" for="speed">1.0×</output></div><input type="range" id="speed" min="0.5" max="1.5" value="1" step="0.1"></div><label class="check"><input type="checkbox" id="dark"> Hide very dark parts of the photo</label></div>
+<div class="control-group"><h2>1. Choose your photo</h2><label class="upload" id="drop" for="file"><span class="upload-icon" aria-hidden="true">↑</span><strong>Upload a photo</strong><small>Tap to browse or drop JPG, PNG, WebP</small><small>Up to 25 MB</small></label><input class="sr-only" type="file" id="file" accept="image/*"><p class="filename" id="fileName">Vikash Kumar · Default demo photo</p><div class="source-preview"><img id="sourceImage" alt="Source image for the particle portrait"><div><strong>Source image</strong><small>Enhanced mode preserves the source hues and brings out their detail.</small></div></div><button class="btn" id="demo" type="button">Restore Vikash demo photo</button></div>
+<div class="control-group"><h2>2. Make it yours</h2><div class="field"><label for="name">Name or message (optional)</label><input maxlength="30" placeholder="Your name or message" value="VIKASH KUMAR" class="text-input" id="name" autocomplete="off"></div><div class="row2"><div class="field"><label for="color">Light colour</label><select id="color"><option value="cinematic">Enhanced natural</option><option value="original">Original photo</option><option value="vivid">Vivid spectrum</option><option value="rainbow">Rainbow flow</option><option value="aurora">Aurora lights</option><option value="cosmic">Cosmic neon</option><option value="sunset">Sunset glow</option><option value="gold">Warm gold</option><option value="ice">Ice blue</option><option value="pink">Rose neon</option><option value="tricolor">Tricolour</option></select></div><div class="field"><label for="bg">Night sky</label><select id="bg"><option value="city">Midnight city</option><option value="aurora">Aurora sky</option><option value="stars">Deep space</option><option value="black">Pure black</option></select></div></div><div class="field"><label for="style">Drone choreography</label><select id="style"><option value="auto">Surprise me · new every replay</option><option value="orbit">Orbital sphere</option><option value="galaxy">Galaxy spiral</option><option value="helix">Double helix</option><option value="ribbon">Silk ribbon</option><option value="bloom">Petal bloom</option><option value="rings">Prismatic rings</option><option value="comets">Comet cascade</option><option value="wave">Aurora wave</option></select></div><div class="field"><div class="rangelabel"><label for="density">Portrait detail</label><output id="densityOut" for="density">High</output></div><input type="range" id="density" min="1" max="4" value="3" step="1"></div><div class="field"><div class="rangelabel"><label for="glow">LED glow</label><output id="glowOut" for="glow">60%</output></div><input type="range" id="glow" min="0" max="1" value="0.60" step="0.05"></div><div class="field"><div class="rangelabel"><label for="intensity">Light brightness</label><output id="intensityOut" for="intensity">110%</output></div><input type="range" id="intensity" min="0.70" max="1.45" value="1.10" step="0.05"></div><div class="field"><div class="rangelabel"><label for="speed">Animation speed</label><output id="speedOut" for="speed">1.0×</output></div><input type="range" id="speed" min="0.5" max="1.5" value="1" step="0.1"></div><label class="check"><input type="checkbox" id="dark"> Hide very dark parts of the photo</label></div>
 <div class="control-group"><h2>3. Export your creation</h2><div class="field"><label for="resolution">Video and image quality</label><select id="resolution"><option value="1080">Full HD · 1080 × 1920</option><option value="720">HD · 720 × 1280</option></select></div><div class="actions"><button type="button" class="btn primary" id="video">Download animation video</button><div class="row2"><button type="button" class="btn" id="png">Save PNG</button><button type="button" class="btn" id="html">Save HTML</button></div></div><p class="subtle" id="format">Vertical 720 × 1280 video. MP4 when supported; otherwise WebM.</p><p class="status" id="status" role="status" aria-live="polite"></p></div>
 </section>
 <section class="preview" aria-label="Animation preview">
@@ -53,11 +53,11 @@ body.drone-immersive{overflow:hidden!important;overscroll-behavior:none}.stage.i
 "use strict";
 const $=id=>document.getElementById(id), c=$("canvas"), ctx=c.getContext("2d",{alpha:false}), CYCLE=10.5, PI=Math.PI,TAU=2*PI;
 let W=720,H=1280,immersive=false,nativeFullscreen=false,resizeFrame=0;
-const ui={file:$("file"),name:$("name"),color:$("color"),bg:$("bg"),style:$("style"),density:$("density"),glow:$("glow"),speed:$("speed"),dark:$("dark"),resolution:$("resolution")};
+const ui={file:$("file"),name:$("name"),color:$("color"),bg:$("bg"),style:$("style"),density:$("density"),glow:$("glow"),intensity:$("intensity"),speed:$("speed"),dark:$("dark"),resolution:$("resolution")};
 const SHOWS={orbit:"Orbital sphere",galaxy:"Galaxy spiral",helix:"Double helix",ribbon:"Silk ribbon",bloom:"Petal bloom",rings:"Prismatic rings",comets:"Comet cascade",wave:"Aurora wave"};
 let showType="orbit",showSeed=0,showDirection=1,showScale=1,showPalette=0,stepSize=6.5,showBag=[];
 let recordStart=0;let photo=null,photoData="",photoLabel="",points=[],namePoints=[],running=!matchMedia("(prefers-reduced-motion: reduce)").matches,elapsed=running?0:7.8,last=0,recording=false,requestId=0,loadId=0;
-const options=()=>({name:ui.name.value,color:ui.color.value,bg:ui.bg.value,style:ui.style.value,density:ui.density.value,glow:ui.glow.value,speed:ui.speed.value,dark:ui.dark.checked,resolution:ui.resolution.value});
+const options=()=>({name:ui.name.value,color:ui.color.value,bg:ui.bg.value,style:ui.style.value,density:ui.density.value,glow:ui.glow.value,intensity:ui.intensity.value,speed:ui.speed.value,dark:ui.dark.checked,resolution:ui.resolution.value});
 function say(msg,error=false){$("status").textContent=msg;$("status").classList.toggle("err",error)}
 function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let a=t;a=Math.imul(a^(a>>>15),a|1);a^=a+Math.imul(a^(a>>>7),a|61);return ((a^(a>>>14))>>>0)/4294967296}}
 const rand=rng(113), stars=Array.from({length:260},()=>[rand(),rand()*.89,rand()*.65+.1,rand()*2.0+.4]);
@@ -122,9 +122,17 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=t=>{t=clamp(t);return 
 function colorHSL(h,s,l,out){h=((h%360)+360)%360/360;const a=s*Math.min(l,1-l);for(let i=0;i<3;i++){const k=(h*12+[0,8,4][i])%12;out[i]=l-a*Math.max(-1,Math.min(k-3,9-k,1))}return out}
 function paletteRGB(p,hue,mode,out){
  let r=p.r/255,g=p.g/255,b=p.b/255,l=p.lum/255;
- // Default: the exact sampled RGB values from the source photograph; no hue remapping.
+ // Original mode uses the source RGB. Enhanced natural lifts the same hues without a rainbow remap.
  if(mode==="original"){out[0]=r;out[1]=g;out[2]=b;return out}
- if(mode==="cinematic"){const exposure=1.03+Math.max(0,.58-l)*.18;out[0]=clamp(r*exposure);out[1]=clamp(g*exposure);out[2]=clamp(b*exposure);return out}
+ if(mode==="cinematic"){
+  // A restrained, hue-preserving tone lift with extra vibrance for clothing and scenery.
+  const spread=Math.max(r,g,b)-Math.min(r,g,b),warmSkin=r>g&&g>b&&r-b>.06&&r-g<.31&&g-b<.30;
+  const sat=warmSkin?1.045:1.10+.07*(1-spread);
+  const exposure=1+.17*(1-l),floor=.014*(1-l);
+  const rr=Math.max(0,(l+(r-l)*sat)*exposure+floor),gg=Math.max(0,(l+(g-l)*sat)*exposure+floor),bb=Math.max(0,(l+(b-l)*sat)*exposure+floor),normalizer=Math.max(1,rr,gg,bb);
+  out[0]=rr/normalizer;out[1]=gg/normalizer;out[2]=bb/normalizer;
+  return out;
+ }
  if(mode==="vivid")return colorHSL(hue*.72+p.x*.65+p.y*.46+p.seed*7,.96,clamp(.17+l*.66,.18,.84),out);
  if(mode==="aurora")return colorHSL(150+95*(.5+.5*Math.sin(p.y*.012+p.x*.006+hue*.035)),.94,.24+l*.59,out);
  if(mode==="cosmic")return colorHSL(235+100*(.5+.5*Math.sin(p.x*.012-p.y*.008+hue*.025)),1,.22+l*.63,out);
@@ -166,7 +174,12 @@ function initGPU(){
   const shader=(type,source)=>{const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh};
   const program=gl.createProgram();
   gl.attachShader(program,shader(gl.VERTEX_SHADER,`attribute vec2 pos;attribute vec3 col;attribute float size;attribute float opacity;attribute float glow;uniform vec2 viewport;uniform float scale;varying vec3 vColor;varying float vAlpha;varying float vGlow;void main(){gl_Position=vec4(pos.x/viewport.x*2.-1.,1.-pos.y/viewport.y*2.,0.,1.);gl_PointSize=max(1.,size*scale);vColor=col;vAlpha=opacity;vGlow=glow;}`));
-  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vColor;varying float vAlpha;varying float vGlow;void main(){float d=length(gl_PointCoord-.5);float core=1.-smoothstep(.23,.30,d);float soft=1.-smoothstep(.20,.50,d);float a=(core+(1.-core)*soft*soft*vGlow)*vAlpha;if(a<.008)discard;gl_FragColor=vec4(vColor*a,a);}`));
+  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vColor;varying float vAlpha;varying float vGlow;void main(){float d=length(gl_PointCoord-.5);
+ float core=1.-smoothstep(.175,.245,d);float halo=pow(1.-smoothstep(.10,.50,d),1.55)*vGlow;
+ float a=(core+(1.-core)*halo)*vAlpha;if(a<.004)discard;
+ float hot=1.-smoothstep(.035,.15,d);float lum=dot(vColor,vec3(.2126,.7152,.0722));
+ vec3 highlight=mix(vColor,min(vec3(1.),vColor*1.14+vec3(.035)),hot*(.48+.32*lum));
+ gl_FragColor=vec4(highlight*a,a);}`));
   gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
   const buffer=gl.createBuffer();gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for(const [key,size,offset] of [["pos",2,0],["col",3,8],["size",1,20],["opacity",1,24],["glow",1,28]]){const loc=gl.getAttribLocation(program,key);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,32,offset)}
@@ -176,11 +189,38 @@ function initGPU(){
  }catch(e){return null}
 }
 function prepareParticles(){particleIndex=0;const n=(points.length+namePoints.length)*8;if(gpuData.length<n)gpuData=new Float32Array(n)}
+// CPU-safe round LED sprites. No square-pixel fallback at high detail.
+// Cached, bounded tiny sprites provide one draw per light without rebuilding gradients each frame.
+const SPRITE_TILE=24,SPRITE_LIMIT=4096;
+let spriteMap=new Map();
+function clearSpriteCache(){spriteMap.clear()}
+function spriteFor(rgb,glow){
+ const qr=Math.round(clamp(rgb[0])*31),qg=Math.round(clamp(rgb[1])*31),qb=Math.round(clamp(rgb[2])*31),qGlow=Math.round(clamp(glow)*10);
+ const key=((qr<<10)|(qg<<5)|qb)*11+qGlow;
+ if(spriteMap.has(key))return spriteMap.get(key);
+ if(spriteMap.size>=SPRITE_LIMIT)return null;
+ let layer,g;try{if(typeof OffscreenCanvas!=="undefined"){layer=new OffscreenCanvas(SPRITE_TILE,SPRITE_TILE);g=layer.getContext("2d")}}catch{}
+ if(!g){layer=document.createElement("canvas");layer.width=layer.height=SPRITE_TILE;g=layer.getContext("2d")}const x=0,y=0,cx=SPRITE_TILE/2,cy=SPRITE_TILE/2;
+ const R=Math.round(qr*255/31),G=Math.round(qg*255/31),B=Math.round(qb*255/31),lum=(.2126*R+.7152*G+.0722*B)/255,brightness=.48+.32*lum;
+ const hR=Math.round(mix(R,Math.min(255,R*1.14+9),brightness)),hG=Math.round(mix(G,Math.min(255,G*1.14+9),brightness)),hB=Math.round(mix(B,Math.min(255,B*1.14+9),brightness));
+ const a=qGlow/10,rgba=(r,g,b,a)=>"rgba("+r+","+g+","+b+","+a+")";
+ const grad=g.createRadialGradient(cx,cy,0,cx,cy,SPRITE_TILE/2);
+ grad.addColorStop(0,rgba(hR,hG,hB,1));grad.addColorStop(.18,rgba(hR,hG,hB,1));
+ grad.addColorStop(.34,rgba(R,G,B,1));grad.addColorStop(.46,rgba(R,G,B,.94));
+ grad.addColorStop(.52,rgba(R,G,B,.18+.26*a));grad.addColorStop(.67,rgba(R,G,B,.34*a));
+ grad.addColorStop(.83,rgba(R,G,B,.095*a));grad.addColorStop(1,rgba(R,G,B,0));
+ g.fillStyle=grad;g.fillRect(x,y,SPRITE_TILE,SPRITE_TILE);
+ spriteMap.set(key,layer);return layer;
+}
 function emitParticle(x,y,d,rgb,alpha,glow){
- if(particleGPU){const j=particleIndex*8;gpuData[j]=x;gpuData[j+1]=y;gpuData[j+2]=rgb[0];gpuData[j+3]=rgb[1];gpuData[j+4]=rgb[2];gpuData[j+5]=d;gpuData[j+6]=alpha;gpuData[j+7]=glow;particleIndex++;return}
+ const safeGlow=clamp(glow);
+ if(particleGPU){const j=particleIndex*8;gpuData[j]=x;gpuData[j+1]=y;gpuData[j+2]=rgb[0];gpuData[j+3]=rgb[1];gpuData[j+4]=rgb[2];gpuData[j+5]=d;gpuData[j+6]=alpha;gpuData[j+7]=safeGlow;particleIndex++;return}
+ const sprite=spriteFor(rgb,safeGlow);ctx.globalAlpha=alpha;
+ if(sprite){ctx.drawImage(sprite,x-d/2,y-d/2,d,d);return}
+ // Bounded-cache emergency path retains circular cores.
  ctx.fillStyle="rgb("+Math.round(rgb[0]*255)+","+Math.round(rgb[1]*255)+","+Math.round(rgb[2]*255)+")";
- if(glow>.02){ctx.globalAlpha=alpha*glow*.5;ctx.fillRect(x-d*.39,y-d*.39,d*.78,d*.78)}
- ctx.globalAlpha=alpha;const core=d*.275;if(points.length<9000){ctx.beginPath();ctx.arc(x,y,core,0,TAU);ctx.fill()}else ctx.fillRect(x-core,y-core,core*2,core*2);
+ if(safeGlow>.02){ctx.globalAlpha=alpha*safeGlow*.18;ctx.beginPath();ctx.arc(x,y,d*.40,0,TAU);ctx.fill()}
+ ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(x,y,d*.225,0,TAU);ctx.fill();
 }
 function drawParticles(){
  if(!particleGPU){ctx.globalAlpha=1;return}
@@ -192,9 +232,9 @@ function drawParticles(){
 }
 function sky(t){
  if(ui.bg.value==="black"){ctx.fillStyle="#020204";ctx.fillRect(0,0,W,H);return}
- const mode=ui.bg.value,gr=ctx.createRadialGradient(W/2,H*.45,35,W/2,H*.55,Math.max(H,W)*.67);gr.addColorStop(0,mode==="city"?"#142139":"#142343");gr.addColorStop(.60,"#080e20");gr.addColorStop(1,"#02040a");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ const mode=ui.bg.value,gr=ctx.createRadialGradient(W/2,H*.45,35,W/2,H*.55,Math.max(H,W)*.67);gr.addColorStop(0,mode==="city"?"#0b1527":"#112039");gr.addColorStop(.60,"#080e20");gr.addColorStop(1,"#02040a");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
  // Subtle moving colour fields and star glints keep the scene cinematic without obscuring the portrait.
- const bands=mode==="aurora"?["#22e99350","#6279ff50","#dc4aff45"]:mode==="stars"?["#248dff26","#a855f733","#ff4cba22"]:["#00b8cc18","#5063e821","#8c4cc01d"];
+ const bands=mode==="aurora"?["#22e99350","#6279ff50","#dc4aff45"]:mode==="stars"?["#248dff26","#a855f733","#ff4cba22"]:["#00b8cc10","#5063e812","#8c4cc012"];
  for(let i=0;i<bands.length;i++){const x=W*(.20+i*.29)+Math.sin(t*.48+i*2)*W*.07,y=H*(.20+i*.23);const g=ctx.createRadialGradient(x,y,0,x,y,H*.44);g.addColorStop(0,bands[i]);g.addColorStop(1,"#00000000");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  for(let i=0;i<stars.length;i++){const [x,y,a,s]=stars[i];if(i>112&&W<950)break;ctx.globalAlpha=a*(.72+.28*Math.sin(t*1.8+x*14));ctx.fillStyle=i%4===0?"#e7aaff":i%4===1?"#b5ffee":"#dbe9ff";ctx.fillRect(x*W,y*H,s,s)}ctx.globalAlpha=1;
  if(ui.bg.value==="city"){
@@ -207,8 +247,8 @@ const goldRGB=new Float32Array([1,.88,.65]);
 function render(t, still=false){
  sky(t);prepareParticles();
  const reveal=still?1:smooth((t-2.7)/3.0),appear=still?1:smooth(t/1.8),scatter=still?0:smooth((t-8.7)/1.8);
- const angle=still?0:(1-reveal)*(.45+t*.85)*showDirection,ca=Math.cos(angle),sa=Math.sin(angle),centerY=H*.445,mode=ui.color.value,glow=Number(ui.glow.value),natural=mode==="original"||mode==="cinematic";
- const coreSize=stepSize*(natural?1.56:1.43),hue=t*34+showPalette;
+ const angle=still?0:(1-reveal)*(.45+t*.85)*showDirection,ca=Math.cos(angle),sa=Math.sin(angle),centerY=H*.445,mode=ui.color.value,glow=Number(ui.glow.value),intensity=Number(ui.intensity.value)||1,natural=mode==="original"||mode==="cinematic";
+ const coreSize=stepSize*(natural?1.86:1.78),hue=t*34+showPalette;
  const lastPhase=reveal>.999&&!scatter;
  for(const p of points){
   let x,y,z;
@@ -222,16 +262,21 @@ function render(t, still=false){
   }
   const zx=z*ca-x*sa,xx=x*ca+z*sa,scale=lastPhase||still?1:960/(960-zx*.68),px=W/2+xx*scale,py=centerY+y*scale;
   if(px<-12||px>W+12||py<-12||py>H+12)continue;
-  const size=coreSize*scale*(lastPhase||still?1:.78+.26*p.v),alpha=clamp(p.a*(lastPhase||still?1:.72+.28*appear)*(1-scatter*.36));
-  const photoGlow=natural?glow*.62:glow;
-  emitParticle(px,py,size,paletteRGB(p,hue,mode,rgbScratch),alpha,photoGlow*(lastPhase||still?.72:1.10));
+  const inMotion=!(lastPhase||still),pulse=inMotion?(.92+.08*Math.sin(t*4.3+p.seed*2.1)):1;
+  const size=coreSize*scale*(inMotion?(.79+.27*p.v)*pulse:1),alpha=clamp(p.a*(inMotion?.76+.24*appear:1)*(1-scatter*.28));
+  const photoGlow=natural?glow*.90:glow;
+  const rgb=paletteRGB(p,hue,mode,rgbScratch);
+  // Multiplicative light intensity preserves relative channels and can be lowered to 100% for exact colour.
+  const peak=Math.max(rgb[0],rgb[1],rgb[2]);const gain=intensity<=1?intensity:1+(intensity-1)*(1-peak*.55),limited=peak>0?Math.min(gain,1/peak):gain;
+  for(let j=0;j<3;j++)rgb[j]=clamp(rgb[j]*limited);
+  emitParticle(px,py,size,rgb,alpha,photoGlow*(inMotion?1.20:1.0));
  }
  if(namePoints.length){
   const n=(still?1:smooth((t-5.15)/1.15))*(1-scatter);if(n>.001){
    const colorful=!natural&&!["gold","ice","pink","tricolor"].includes(mode);
    for(const p of namePoints){const x=W/2+mix(p.r,p.x,n),y=H*.865+p.y+(1-n)*Math.sin(p.s+t)*100;
     const rgb=colorful?paletteRGB({r:255,g:224,b:166,lum:215,x:p.x,y:p.y,seed:p.s},hue,mode,rgbScratch):goldRGB;
-    emitParticle(x,y,6.2,rgb,n,glow*.8);
+    emitParticle(x,y,8.6,rgb,n,glow*.95);
    }
   }
  }
@@ -241,7 +286,7 @@ function sync(){
  $("play").textContent=running?"Pause":"Play";$("fullPlay").textContent=running?"Pause":"Play";$("restart").textContent=ui.style.value==="auto"?"New show ↻":"Restart ↻";$("fullRestart").textContent=ui.style.value==="auto"?"↻ New show":"↻ Restart";$("live").textContent=recording?"Recording":running?"Playing":"Paused";
  $("progress").style.width=(elapsed/CYCLE*100).toFixed(1)+"%";
  $("phaseLabel").textContent=elapsed<1.8?"Gathering lights":elapsed<2.7?"Formation":elapsed<5.8?"Forming photo":elapsed<8.7?"Portrait reveal":"Dispersing";
- $("speedOut").textContent=Number(ui.speed.value).toFixed(1)+"×";$("glowOut").textContent=Math.round(Number(ui.glow.value)*100)+"%";$("showLabel").textContent=SHOWS[showType]||"Drone show";
+ $("speedOut").textContent=Number(ui.speed.value).toFixed(1)+"×";$("glowOut").textContent=Math.round(Number(ui.glow.value)*100)+"%";$("intensityOut").textContent=Math.round(Number(ui.intensity.value)*100)+"%";$("showLabel").textContent=SHOWS[showType]||"Drone show";
 }
 function loop(now){if(!last)last=now;const dt=Math.min(.12,(now-last)/1000);last=now;if(running){elapsed=recording?(now-recordStart)/1000*Number(ui.speed.value):elapsed+dt*Number(ui.speed.value);if(!recording&&elapsed>=CYCLE){elapsed%=CYCLE;pickShow()}render(Math.min(elapsed,CYCLE));sync()}requestAnimationFrame(loop)}
 function restart(){pickShow();elapsed=0;running=true;last=0;render(0);sync()}
@@ -260,7 +305,8 @@ const drop=$("drop");for(let ev of ["dragenter","dragover"]){drop.addEventListen
 $("demo").onclick=()=>{loadId++;photo=null;photoData="";photoLabel="";ui.name.value=DEFAULT_NAME;$("fileName").textContent=demoReady?"Vikash Kumar · Default demo photo":"Demo photo unavailable · Upload your own image";showSource();build();restart();say(demoReady?"Vikash Kumar demo photo restored.":"Fallback demo loaded.")};
 for(const el of [ui.density,ui.dark])el.addEventListener("input",refresh);
 ui.name.addEventListener("input",()=>{buildName();$("count").textContent=(points.length+namePoints.length).toLocaleString()+" lights";if(!running)render(elapsed,true)});
-for(const el of [ui.color,ui.bg,ui.speed,ui.glow])el.addEventListener("input",()=>{if(!running)render(elapsed,true);sync()});
+for(const el of [ui.bg,ui.speed])el.addEventListener("input",()=>{if(!running)render(elapsed,true);sync()});
+for(const el of [ui.color,ui.glow,ui.intensity])el.addEventListener("input",()=>{if(el===ui.color){if(ui.color.value==="original")ui.intensity.value="1";if(ui.color.value==="cinematic")ui.intensity.value="1.10";clearSpriteCache()}if(!running)render(elapsed,true);sync()});for(const el of [ui.glow,ui.intensity])el.addEventListener("change",()=>{clearSpriteCache();if(!running)render(elapsed,true)});
 ui.style.addEventListener("change",restart);ui.resolution.addEventListener("change",()=>{sizeScene();updateExportLabel()});
 $("play").onclick=()=>{if(recording)return;running=!running;if(!running)render(elapsed);else last=0;sync()};
 $("restart").onclick=restart;
