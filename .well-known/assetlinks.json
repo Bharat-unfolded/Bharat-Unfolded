@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "shop.vezorex.app",
+      "sha256_cert_fingerprints": [
+        "CB:A4:42:7A:9D:7A:66:52:93:81:7E:5F:B0:42:7B:72:53:A7:55:71:57:FD:96:1B:CE:0F:14:99:05:F5:45:FC"
+      ]
+    }
+  }
+]
