@@ -244,13 +244,22 @@ function sky(t){
 }
 const rgbScratch=new Float32Array(3);
 const goldRGB=new Float32Array([1,.88,.65]);
+let holdKey="",holdPoints=null,holdFrame=null;
 function render(t, still=false){
- sky(t);prepareParticles();
  const reveal=still?1:smooth((t-2.7)/3.0),appear=still?1:smooth(t/1.8),scatter=still?0:smooth((t-8.7)/1.8);
  const angle=still?0:(1-reveal)*(.45+t*.85)*showDirection,ca=Math.cos(angle),sa=Math.sin(angle),centerY=H*.445,mode=ui.color.value,glow=Number(ui.glow.value),intensity=Number(ui.intensity.value)||1,natural=mode==="original"||mode==="cinematic";
  const coreSize=stepSize*(natural?1.86:1.78),hue=t*34+showPalette;
  const lastPhase=reveal>.999&&!scatter;
+ // Keep every source pixel in the portrait. Low-power 2D fallback draws a lighter moving swarm,
+ // then reveals all lights as they converge; stable fully-formed scenes can reuse a frame.
+ const stable=!particleGPU&&!still&&natural&&t>=6.35&&t<8.7;
+ const key=stable?[W,H,c.width,c.height,mode,glow,intensity,ui.bg.value,ui.name.value].join("|"):"";
+ if(stable&&holdKey===key&&holdPoints===points&&(!recording||holdFrame)){if(recording){ctx.globalAlpha=1;ctx.drawImage(holdFrame,0,0,W,H)}return}
+ if(!stable){holdKey="";holdFrame=null}
+ sky(t);prepareParticles();
+ const motionBudget=particleGPU?1:Math.min(1,4600/Math.max(1,points.length)),visible=still||lastPhase?1:mix(motionBudget,1,smooth((t-4.65)/1.08))*(1-scatter*(1-motionBudget));
  for(const p of points){
+  if(!still&&!lastPhase&&p.v>visible)continue;
   let x,y,z;
   if(still||lastPhase){x=p.x;y=p.y;z=0}
   else{
@@ -281,6 +290,7 @@ function render(t, still=false){
   }
  }
  drawParticles();ctx.globalAlpha=1;
+ if(stable){holdKey=key;holdPoints=points;if(recording){try{const snapshot=document.createElement("canvas");snapshot.width=c.width;snapshot.height=c.height;snapshot.getContext("2d").drawImage(c,0,0);holdFrame=snapshot}catch{holdFrame=null}}}
 }
 function sync(){
  $("play").textContent=running?"Pause":"Play";$("fullPlay").textContent=running?"Pause":"Play";$("restart").textContent=ui.style.value==="auto"?"New show ↻":"Restart ↻";$("fullRestart").textContent=ui.style.value==="auto"?"↻ New show":"↻ Restart";$("live").textContent=recording?"Recording":running?"Playing":"Paused";
