@@ -71,7 +71,7 @@ const kotaLandmarks=[
  ['Garadiya Mahadev Temple','temple',7,2.46,43,46.76]
 ].map(([name,kind,latMin,latSec,lonMin,lonSec])=>({name,kind,lat:decimal(25,latMin,latSec),lon:decimal(75,lonMin,lonSec),source:kotaSources}));
 // Community Overpass instances may rate-limit or become unavailable. No API key or server proxy.
-const endpoints=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
+const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 const classify=t=>{
  if(t.amenity==='place_of_worship'||t.building==='temple'||t.religion||t.historic==='wayside_shrine')return 'temple';
  if(t.historic||['museum','gallery'].includes(t.tourism))return 'heritage';
@@ -283,7 +283,7 @@ function queryFor(lat,lon,metres,seconds=25){
  'nwr(around:'+around+')[leisure~"^(park|garden|nature_reserve)$"][name];',
  'nwr(around:'+around+')[natural~"^(waterfall|beach|peak|cave_entrance)$"][name];'
  ];
- return '[out:json][timeout:'+seconds+'];('+tags.join('')+');out center 450;';
+ return '[out:json][timeout:'+seconds+'];('+tags.join('')+');out center 250;';
 }
 async function withTimeout(url,options,timeout){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
@@ -295,24 +295,26 @@ async function search(lat,lon,label){
  const serial=++searchNumber;
  usingKotaGuide=false;
  showRadiusStatus('live');
- setBusy(true);setStatus('Looking for nearby tourist places around '+label+'…');
+ setBusy(true);setStatus(label+' ke aas-paas jagah dhoondh rahe hain… thoda intezaar karo.');
  try{
   const metres=Math.min(50000,Math.max(3000,Number(radius.value)||5000));
   const isKota=closeCity(lat,lon)==='kota';
-  const data=new URLSearchParams({data:queryFor(lat,lon,metres,isKota?8:25)}).toString();
-  let body=null,failures=[];
-  for(const endpoint of endpoints){
-    try{
-      const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data,cache:'no-store'},isKota?9500:28000);
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      const candidate=await res.json();
-      if(!Array.isArray(candidate.elements))throw new Error('Invalid place response');
-      body=candidate;break;
-    }catch(error){
-      failures.push(error.message||'Connection problem');
-    }
+  const data=new URLSearchParams({data:queryFor(lat,lon,metres,isKota?8:15)}).toString();
+  // Race all map servers in parallel: fastest valid answer wins, no long stuck wait.
+  // Some mirrors return an XML error page with HTTP 200, so validate JSON text first.
+  const attempts=endpoints.map(async endpoint=>{
+    const res=await withTimeout(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:data,cache:'no-store'},isKota?9500:16000);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const text=await res.text();
+    if(!text.trimStart().startsWith('{'))throw new Error('Map server error page');
+    const candidate=JSON.parse(text);
+    if(!Array.isArray(candidate.elements))throw new Error('Invalid place response');
+    return candidate;
+  });
+  let body=null;
+  try{body=await Promise.any(attempts);}catch(error){
+    throw Error('All community map servers unavailable');
   }
-  if(!body)throw Error('All community map servers unavailable: '+failures.join(', '));
   if(serial!==searchNumber)return;
   const unique=new Map();
   for(const element of body.elements||[]){
@@ -327,12 +329,12 @@ async function search(lat,lon,label){
   }
   places=[...unique.values()].sort((a,b)=>a.km-b.km||a.name.localeCompare(b.name)).slice(0,120);
   if(!places.length&&isKota){showKotaGuide(lat,lon,label);return;}
-  setStatus('Results near '+label+'. Mapped results may be incomplete, especially across larger radii.');
+  setStatus(label+' ke paas ki jagah mil gayi. Kuch jagah map mein na ho to list mein nahi dikhengi.');
   draw();
  }catch(error){
   console.warn('[Bharat Unfolded nearby] Public map query unavailable',error);
-  setStatus('The public map services did not respond; checking our destination guides…',true);
-  await mapFallback(lat,lon,label,'Public OpenStreetMap servers are busy or could not be reached. You can still find nearby attractions using this map search.');
+  setStatus('Map server abhi jawab nahi de raha. Hamari guide se jagah dikha rahe hain…',true);
+  await mapFallback(lat,lon,label,'Map server abhi band/busy hai, isliye live list nahi aa payi. Neeche wale button se Google Maps par aas-paas ki jagah dekh sakte ho, ya city ka naam likh kar dobara try karo.');
  }finally{setBusy(false);}
 }
 // Location is browser-controlled: never promise access when denied by Safari or an embedded webview.
@@ -343,9 +345,9 @@ function locationHelp(message){
  const wrap=document.createElement('div');wrap.className='empty';
  const para=document.createElement('p');para.textContent='To enable location on iPhone: open this page directly in Safari, allow location for the site when asked, and check Settings → Privacy & Security → Location Services → Safari Websites. If the in-app browser blocks location, open the page in Safari instead.';wrap.append(para);
  const safari=document.createElement('a');safari.href=location.href;safari.textContent='Open this page in your browser ↗';safari.style.cssText='display:inline-block;margin:12px 0;color:#ffe1a0;font-weight:800';wrap.append(safari);
- const alternative=document.createElement('p');alternative.textContent='You can always enter Kota, Patna or another city above and choose Search this city without giving GPS permission.';wrap.append(alternative);
+ const alternative=document.createElement('p');alternative.textContent='Bina location diye bhi chalega: upar Kota, Patna ya apni city ka naam likho aur Search this city dabao.';wrap.append(alternative);
  results.append(wrap);
- summary.textContent='Location access unavailable; city search remains available.';
+ summary.textContent='Location nahi mili — koi baat nahi, upar city ka naam likh kar search karo.';
 }
 locate.addEventListener('click',()=>{
  if(working)return;
@@ -354,15 +356,15 @@ locate.addEventListener('click',()=>{
  if(!window.isSecureContext){locationHelp('Location requires a secure HTTPS page. Open https://vezorex.shop/nearby-tourist-places.html directly in Safari.');return;}
  if(!navigator.geolocation){locationHelp('This browser does not provide location access. Open in Safari or use city search.');return;}
  setBusy(true);
- setStatus('Waiting for location permission… Please allow location in your browser.');
+ setStatus('Location ki permission maang rahe hain… phone par Allow dabao.');
  let finished=false;
  const watchdog=setTimeout(()=>finishError({code:3}),20000);
  function done(){if(finished||request!==gpsRequest)return false;finished=true;clearTimeout(watchdog);setBusy(false);return true;}
  function finishError(error){
   if(!done())return;
-  if(error.code===1)locationHelp('Location permission blocked or denied. Allow it in Safari settings, or search by city.');
-  else if(error.code===3)locationHelp('Location timed out. Turn on Location Services and try Safari, or search by city.');
-  else locationHelp('Could not determine your location. Try moving near a window or search by city.');
+  if(error.code===1)locationHelp('Location permission band hai. Upar city ka naam likh kar Search dabao — bina location ke bhi chalega. Ya Safari settings mein location Allow karo.');
+  else if(error.code===3)locationHelp('Location milne mein der ho gayi. Upar city ka naam likh kar Search dabao, bina location ke bhi chalega.');
+  else locationHelp('Location nahi mil payi. Upar city ka naam likh kar Search dabao, bina location ke bhi chalega.');
  }
  try{
   navigator.geolocation.getCurrentPosition(
@@ -371,7 +373,7 @@ locate.addEventListener('click',()=>{
     const lat=p.coords.latitude,lon=p.coords.longitude;
     if(!Number.isFinite(lat)||!Number.isFinite(lon)){locationHelp('Invalid GPS location returned. Search a city instead.');return;}
     center={lat,lon,label:'your GPS location'};directCity=null;
-    setStatus('Location found. Loading mapped places near you…');
+    setStatus('Location mil gayi! Aas-paas ki jagah load ho rahi hai…');
     search(lat,lon,center.label);
    },
    finishError,
@@ -381,7 +383,7 @@ locate.addEventListener('click',()=>{
 });
 async function findCity(){
  const q=city.value.trim();if(working)return;
- if(q.length<2){setStatus('Enter a town or city name (at least 2 characters).',true);city.focus();return;}
+ if(q.length<2){setStatus('Pehle city ya kasbe ka naam likho, phir Search dabao.',true);city.focus();return;}
  usingJaipurGuide=false;usingKotaGuide=false;directCity=null;
  if(/^(?:jaipur|जयपुर)(?:\s*,\s*(?:rajasthan|राजस्थान))?$/i.test(q)){showJaipurGuide();return;}
  if(/^(?:kota|कोटा)(?:\s*,?\s*(?:rajasthan|राजस्थान))?$/i.test(q)){
@@ -389,7 +391,7 @@ async function findCity(){
  }
  if(showDirectCity(q))return;
  showRadiusStatus('live');
- setBusy(true);setStatus('Finding '+q+' on the map…');
+ setBusy(true);setStatus(q+' ko map par dhoondh rahe hain…');
  try{
   const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q='+encodeURIComponent(q);
   const res=await withTimeout(url,{headers:{'Accept':'application/json'},cache:'no-store'},15000);
@@ -400,8 +402,8 @@ async function findCity(){
   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Invalid map coordinates');
   center={lat,lon,label:item.display_name.split(',').slice(0,2).join(', ')};
  }catch(error){
-   setStatus('City lookup is unavailable. You can search attractions using Google Maps below.',true);
-   await mapFallback(null,null,q,'The public city lookup did not respond. Open a nearby attractions search for '+q+'.');
+   setStatus('City abhi map par nahi mil payi. Neeche Google Maps wala button use karo ya naam ki spelling check karke dobara try karo.',true);
+   await mapFallback(null,null,q,'City lookup server abhi jawab nahi de raha. Neeche wale button se '+q+' ke aas-paas ki jagah Google Maps par dekho.');
    setBusy(false);return;
  }
  setBusy(false);search(center.lat,center.lon,center.label);
