@@ -339,7 +339,8 @@ function render(t, still=false){
  const key=stable?[W,H,c.width,c.height,mode,glow,intensity,ui.bg.value,ui.name.value].join("|"):"";
  if(stable&&holdKey===key&&holdPoints===points&&(!recording||holdFrame)){if(recording){ctx.globalAlpha=1;ctx.drawImage(holdFrame,0,0,W,H)}return}
  if(!stable){holdKey="";holdFrame=null}
- sky(t);prepareParticles();
+ sky(t);const sphereGlow=!still&&showType==="crystal"?appear*(1-smooth((t-3.28)/2.1)):0;
+ if(sphereGlow>.01){const radius=Math.min(W*.34,248)*showScale,hal=ctx.createRadialGradient(W/2,centerY,0,W/2,centerY,radius*1.25);hal.addColorStop(0,"rgba(154,116,246,"+(.11*sphereGlow)+")");hal.addColorStop(.7,"rgba(155,117,255,"+(.14*sphereGlow)+")");hal.addColorStop(.89,"rgba(196,154,255,"+(.19*sphereGlow)+")");hal.addColorStop(1,"rgba(150,100,255,0)");ctx.fillStyle=hal;ctx.fillRect(0,0,W,H)}prepareParticles();
  const motionBudget=particleGPU?1:Math.min(1,6500/Math.max(1,points.length)),visible=still||lastPhase?1:mix(motionBudget,1,smooth((t-5.6)/1.0))*(1-scatter*(1-motionBudget));
  for(const p of points){
   if(!still&&!lastPhase&&p.v>visible)continue;
@@ -359,13 +360,13 @@ function render(t, still=false){
   const zx=z*ca-x*sa,xx=x*ca+z*sa,scale=lastPhase||still?1:960/(960-zx*.68),px=W/2+xx*scale,py=centerY+y*scale;
   if(px<-12||px>W+12||py<-12||py>H+12)continue;
   const inMotion=!(lastPhase||still),pulse=inMotion?(.92+.08*Math.sin(t*4.3+p.seed*2.1)):1;
-  const size=coreSize*scale*(inMotion?(.70+.54*p.v)*pulse:(.91+.20*p.u)),alpha=clamp(p.a*(inMotion?.62+.38*appear:1)*(1-scatter*.28));
+  const size=coreSize*scale*(inMotion?(.70+.54*p.v)*pulse:(.91+.20*p.u))*(1+.64*sphereGlow),alpha=clamp(p.a*(inMotion?.62+.38*appear:1)*(1-scatter*.28));
   const photoGlow=natural?glow*.90:glow;
   const rgb=paletteRGB(p,hue,mode,rgbScratch);
   if(inMotion&&natural){
    const photoMix=smooth((t-3.65)/2.8),spark=.68+.32*p.u,phaseGold=.5+.5*Math.sin(showPalette*.04+p.seed*.1);
    // The rotating sculpture has iridescent blue/violet LEDs; natural photo RGB returns as it assembles.
-   rgb[0]=mix((.44+.32*phaseGold)*spark,rgb[0],photoMix);rgb[1]=mix((.53+.17*p.v)*spark,rgb[1],photoMix);rgb[2]=mix((.93+.07*p.u)*spark,rgb[2],photoMix);
+   rgb[0]=mix((.62+.32*phaseGold)*spark,rgb[0],photoMix);rgb[1]=mix((.63+.20*p.v)*spark,rgb[1],photoMix);rgb[2]=mix((.95+.05*p.u)*spark,rgb[2],photoMix);
   }
   // Multiplicative light intensity preserves relative channels and can be lowered to 100% for exact colour.
   const peak=Math.max(rgb[0],rgb[1],rgb[2]);const gain=intensity<=1?intensity:1+(intensity-1)*(1-peak*.42),limited=peak>0?Math.min(gain,1/peak):gain;
