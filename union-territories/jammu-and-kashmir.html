@@ -79,4 +79,4 @@ async function photo(img){const q=img.dataset.query,tag=img.parentElement.queryS
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){const img=e.target;observer.unobserve(img);photo(img)}}),{rootMargin:'500px'});document.querySelectorAll('.photo img').forEach(img=>observer.observe(img));
 })();
 </script><script src="../assets/region-ui.js?v=5" defer></script>
-</body></html>
+<script src="/assets/click-sound.js?v=1" defer></script></body></html>

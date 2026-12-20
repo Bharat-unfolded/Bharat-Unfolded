@@ -76,4 +76,4 @@ document.querySelectorAll('#apFilters button').forEach(b=>b.addEventListener('cl
 const requested=new URLSearchParams(location.search).get('place');if(requested){query.value=decodeURIComponentSafe(requested);applyFilter();const card=[...grid.children].find(x=>!x.hidden);if(card)setTimeout(()=>card.scrollIntoView({behavior:'instant',block:'start'}),120)}
 function decodeURIComponentSafe(s){try{return decodeURIComponent(s)}catch{return s}}
 </script><script src="../assets/region-ui.js?v=5" defer></script>
-</body></html>
+<script src="/assets/click-sound.js?v=1" defer></script></body></html>

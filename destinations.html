@@ -84,4 +84,4 @@ regions.forEach(([name,slug,places])=>{const section=document.createElement('sec
 document.getElementById('placeCount').textContent=total+'+';
 function filter(){const term=document.getElementById('q').value.trim().toLowerCase();let visible=0;document.querySelectorAll('.group').forEach(g=>{const stateMatch=term&&g.querySelector('h2').textContent.toLowerCase().includes(term);let count=0;g.querySelectorAll('.place').forEach(card=>{const show=!term||stateMatch||card.dataset.search.includes(term);card.style.display=show?'':'none';if(show){count++;visible++}});g.style.display=count?'':'none'});document.getElementById('empty').style.display=visible?'none':'block'}
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();filter()});document.getElementById('q').addEventListener('input',filter);
-</script></body></html>
+</script><script src="/assets/click-sound.js?v=1" defer></script></body></html>
