@@ -16,7 +16,7 @@ panel.setAttribute('aria-label', 'Bharat Unfolded AI chat');
 panel.innerHTML = `
 <div class="bu-ai-grip" role="slider" tabindex="0" aria-label="Chat panel height" aria-orientation="vertical" aria-valuemin="42" aria-valuemax="100" aria-valuenow="58" title="Drag up or down to resize"><span></span></div>
 <div class="bu-ai-header">
-  <img src="${base}assets/bharat-logo-v8.svg" alt="">
+  <img src="${base}assets/bharat-logo-v9.svg" alt="">
   <div><strong>Bharat Unfolded AI</strong><small>Website guide · Online AI</small></div>
   <button class="bu-ai-adjust" type="button" aria-label="Adjust AI ball" aria-expanded="false" aria-controls="buAiSettings" title="Adjust AI ball"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#f1f3ed"/><circle cx="15" cy="17" r="2.5" fill="#f1f3ed"/></svg></button>
   <button class="bu-ai-expand" type="button" aria-label="Expand chat" aria-pressed="false" title="Expand chat"><svg class="bu-ai-expand-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/><path d="m3 3 6 6m12-6-6 6M3 21l6-6m12 6-6-6"/></svg></button>
