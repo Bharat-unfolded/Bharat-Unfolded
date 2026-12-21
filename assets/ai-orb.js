@@ -53,10 +53,15 @@ const input = panel.querySelector('#buAiQuestion');
 
 let indexData = null;
 let indexFailed = false;
-const indexPending = fetch(base + 'assets/destination-index.json', {cache:'no-cache'})
+let indexPending = null;
+function loadIndex(){ if(indexPending) return indexPending;
+  indexPending = fetch(base + 'assets/destination-index.json', {cache:'force-cache'})
   .then(r => { if (!r.ok) throw Error('Index unavailable'); return r.json(); })
   .then(d => { if (!Array.isArray(d.regions) || !Array.isArray(d.places)) throw Error('Invalid index'); indexData = d; })
   .catch(() => { indexFailed = true; });
+  return indexPending; }
+orb.addEventListener('click', loadIndex, {once:true});
+input.addEventListener('focus', loadIndex, {once:true});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function addMsg(html, who){
   const d = document.createElement('div');
@@ -379,7 +384,7 @@ function ask(text){
   addMsg(esc(text), 'user');
   const typing = addMsg('<span class="bu-ai-typing"><i></i><i></i><i></i></span>', 'bot');
   requestQueue=requestQueue.catch(()=>{}).then(async()=>{
-    if(!indexData&&!indexFailed)await Promise.race([indexPending,new Promise(resolve=>setTimeout(resolve,3000))]);
+    if(!indexData&&!indexFailed)await Promise.race([loadIndex(),new Promise(resolve=>setTimeout(resolve,3000))]);
     await new Promise(resolve=>setTimeout(resolve,180));
     let result='',remember='';
     try{
