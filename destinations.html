@@ -40,7 +40,7 @@
 <meta property="og:image:alt" content="Bharat Unfolded logo">
 <meta name="twitter:image" content="https://vezorex.shop/assets/bharat-share-logo-20261221.png">
 <meta name="twitter:image:alt" content="Bharat Unfolded logo">
-<link rel="stylesheet" href="assets/diamond-glass.css?v=1"></head>
+</head>
 <body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NG4D682R" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
@@ -95,4 +95,4 @@ regions.forEach(([name,slug,places])=>{const section=document.createElement('sec
 document.getElementById('placeCount').textContent=total+'+';
 function filter(){const term=document.getElementById('q').value.trim().toLowerCase();let visible=0;document.querySelectorAll('.group').forEach(g=>{const stateMatch=term&&g.querySelector('h2').textContent.toLowerCase().includes(term);let count=0;g.querySelectorAll('.place').forEach(card=>{const show=!term||stateMatch||card.dataset.search.includes(term);card.style.display=show?'':'none';if(show){count++;visible++}});g.style.display=count?'':'none'});document.getElementById('empty').style.display=visible?'none':'block'}
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();filter()});document.getElementById('q').addEventListener('input',filter);
-</script><script src="/assets/click-sound.js?v=1" defer></script><script src="assets/site-chrome.js?v=1" defer></script></body></html>
+</script><script src="/assets/click-sound.js?v=1" defer></script></body></html>
