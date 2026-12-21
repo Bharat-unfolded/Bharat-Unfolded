@@ -78,15 +78,19 @@
    audioContext=audioContext||new AC();
    if(audioContext.state==='suspended')audioContext.resume();
    const now=audioContext.currentTime;
-   [[0,1320,.025,.028],[.035,1760,.012,.024]].forEach(([delay,freq,volume,duration])=>{
-    const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-    osc.type='sine';osc.frequency.setValueAtTime(freq,now+delay);
-    gain.gain.setValueAtTime(.0001,now+delay);
-    gain.gain.exponentialRampToValueAtTime(volume,now+delay+.004);
-    gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);
-    osc.connect(gain);gain.connect(audioContext.destination);
-    osc.start(now+delay);osc.stop(now+delay+duration+.005);
-   });
+   // iPhone keyboard "tak" (bu-tak-v2): 35ms high-frequency noise click, halki volume
+   const dur=.035,len=Math.max(1,Math.floor(audioContext.sampleRate*dur));
+   const buf=audioContext.createBuffer(1,len,audioContext.sampleRate),data=buf.getChannelData(0);
+   for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+   const src=audioContext.createBufferSource();src.buffer=buf;
+   const filter=audioContext.createBiquadFilter();filter.type='highpass';filter.frequency.value=1800;
+   const gain=audioContext.createGain();
+   gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.0001,now+dur);
+   src.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);src.start(now);
+   const osc=audioContext.createOscillator(),oscGain=audioContext.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(2100,now);
+   oscGain.gain.setValueAtTime(.012,now);oscGain.gain.exponentialRampToValueAtTime(.0001,now+.025);
+   osc.connect(oscGain);oscGain.connect(audioContext.destination);osc.start(now);osc.stop(now+.03);
   }catch(_){}
  }
  soundButton.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('bu-ui-sound',soundOn?'on':'off');}catch(_){}renderSoundButton();});
