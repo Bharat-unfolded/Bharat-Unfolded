@@ -354,3 +354,15 @@
     body[data-bu-design] :is(.bu-site-header,.bu-site-footer),body[data-bu-glass="home"] header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   }
 }
+
+/* Photo-bearing region panels retain a contrast scrim; clear glass surrounds it. */
+@media screen {
+  body[data-bu-design="region"] .bu-region-hero:has(img)::after{
+    background:linear-gradient(90deg,rgba(11,34,32,.85),rgba(11,34,32,.72) 55%,rgba(11,34,32,.27))!important;
+  }
+  body[data-bu-design="region"] .bu-region-hero:has(img) :is(h1,h2,small,p),
+  body[data-bu-design="region"] .bu-region-hero:has(img) h1+p,
+  body[data-bu-design="region"] .bu-region-hero:has(img) h1+div:not(.place-card){color:#fffdf4!important}
+  body[data-bu-design="region"] .bu-region-hero:has(img) .eyebrow{color:#ffdf9f!important}
+  :is(body[data-bu-design="region"],body[data-bu-design="paper"]) .bu-site-header :is(.bu-menu-toggle,.bu-sound-toggle,.bu-sound-toggle span){color:#16352f!important}
+}
