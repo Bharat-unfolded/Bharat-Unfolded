@@ -366,3 +366,25 @@
   body[data-bu-design="region"] .bu-region-hero:has(img) .eyebrow{color:#ffdf9f!important}
   :is(body[data-bu-design="region"],body[data-bu-design="paper"]) .bu-site-header :is(.bu-menu-toggle,.bu-sound-toggle,.bu-sound-toggle span){color:#16352f!important}
 }
+
+/* Matching glass on standalone tool headers, form fields and actions. */
+@media screen {
+  :is(body[data-bu-design="forest"],body[data-bu-design="studio"],body[data-bu-design="nearby"]) > header:not(.bu-site-header){
+    background:var(--liquid-dark)!important;border:1px solid var(--liquid-dark-edge)!important;border-radius:18px!important;
+    box-shadow:var(--liquid-depth-dark)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;
+  }
+  :is(body[data-bu-design="forest"],body[data-bu-design="studio"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),select,textarea){
+    background:var(--liquid-dark)!important;color:#fffdf8!important;border-color:#ffffff55!important;
+    box-shadow:inset 0 1px 1px #ffffff70,inset 0 -1px 2px #0003!important;
+  }
+  :is(body[data-bu-design="forest"],body[data-bu-design="studio"]) :is(input,textarea)::placeholder{color:#d0dadb!important}
+  :is(body[data-bu-design="forest"],body[data-bu-design="studio"]) select option{background:#203640;color:#fffdf8}
+  body[data-bu-design="forest"] :is(.btn:not(.secondary),.pill,.bu-info-action,.primary),body[data-bu-design="studio"] .btn.primary{
+    background:linear-gradient(145deg,#ffffff26,#ffffff08)!important;color:#fffdf8!important;border-color:#ffffffb0!important;
+    box-shadow:inset 0 2px 2px #ffffff8c,inset -1px -1px 2px #0003,0 4px 8px #091d2840!important;
+  }
+  @media(prefers-reduced-transparency:reduce){
+    :is(body[data-bu-design="forest"],body[data-bu-design="studio"],body[data-bu-design="nearby"]) > header:not(.bu-site-header){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+    body[data-bu-design="forest"] :is(.btn:not(.secondary),.pill,.bu-info-action,.primary),body[data-bu-design="studio"] .btn.primary{background:#284750!important}
+  }
+}
