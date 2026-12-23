@@ -307,7 +307,7 @@
     box-shadow:var(--liquid-depth-light)!important;border-radius:24px!important;
     backdrop-filter:var(--crystal-blur)!important;-webkit-backdrop-filter:var(--crystal-blur)!important;
   }
-  body[data-bu-design="region"] .bu-region-hero :is(h1,h2,small,p),body[data-bu-design="region"] .bu-region-hero h1+div:not(.place-card){color:#18392f!important}
+  body[data-bu-design="region"] .bu-region-hero :is(h1,h2,small,p),body[data-bu-design="region"] .bu-region-hero h1+p,body[data-bu-design="region"] .bu-region-hero h1+div:not(.place-card){color:#18392f!important}
   body[data-bu-design="region"] :is(.place-card,article.card,.destination-card,article.place,.history-article,.state-card,.bu-page-note,.bu-local-search,.bu-glass-search,.search-panel,.toolbar,.searchbox,.bu-category-filters,.filters,#biharDirectSearch),
   body[data-bu-design="paper"] :is(.card,.panel,.content,.content-card,.info-card,.policy-card,.paper,.news,.bu-guide-panel,.bu-info-card,.bu-small-note,.tile,.era,.stat,.faq,.intro:not(.hero .intro),.section:not(.updates)),
   body[data-bu-design="forest"] :is(.glass,.card,.panel,.content,.bu-info-card,.contact-card,.month,.note,.saved,.guide-matches,.founder),
