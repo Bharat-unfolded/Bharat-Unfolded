@@ -219,3 +219,33 @@
     body[data-bu-glass="home"] header,body[data-bu-design] .bu-site-header{background:#17372e!important}
   }
 }
+
+/* Reference-inspired polished glass: translucent slabs, reflective bevels,
+   and controlled edge highlights rather than neon, preserving brand colours. */
+@media screen {
+  :is(body[data-bu-design],body[data-bu-glass="home"]){
+    --liquid-dark:linear-gradient(135deg,rgba(235,249,239,.15) 0%,rgba(235,249,239,.035) 28%,transparent 47%,rgba(235,249,239,.08) 100%),linear-gradient(150deg,rgba(88,129,112,.28),rgba(21,55,45,.60) 52%,rgba(18,45,38,.64));
+    --liquid-light:linear-gradient(135deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.2) 24%,transparent 51%,rgba(255,255,255,.56) 100%),linear-gradient(150deg,rgba(255,253,245,.65),rgba(246,241,228,.44));
+    --liquid-dark-edge:rgba(235,248,232,.53);
+    --liquid-light-edge:rgba(255,255,255,.98);
+    --liquid-depth-dark:inset 0 2px 2px rgba(255,255,250,.46),inset 1px 0 1px rgba(255,255,255,.20),inset -1px -2px 2px rgba(0,26,20,.24),0 10px 30px rgba(5,25,19,.27);
+    --liquid-depth-light:inset 0 2px 2px #fff,inset 1px 0 1px #fff,inset -1px -2px 2px rgba(166,149,118,.16),0 10px 26px rgba(41,66,48,.10),0 0 0 1px rgba(167,164,145,.35);
+  }
+  body[data-bu-glass="home"] .hero{
+    background:linear-gradient(135deg,#ffffffed,#f9f1dce6 60%,#f3ead9ec)!important;
+  }
+  body[data-bu-design] :is(.bu-site-header,.bu-site-footer),body[data-bu-glass="home"] header{
+    background:linear-gradient(140deg,#6b95835e,#224c3fe0 48%,#17382cd9)!important;
+    box-shadow:var(--liquid-depth-dark),0 0 0 1px #ffffff13!important;
+  }
+  body[data-bu-design] .bu-brand-mark,body[data-bu-glass="home"] .brandmark{
+    border-radius:12px!important;box-shadow:inset 0 1px 1px #ffffff90,0 3px 9px #10261f50!important;
+  }
+  body[data-bu-glass="home"] :is(.budget-spotlight,.tools-feature)::before{
+    border-top-color:#ffffff83;border-left-color:#ffffff66;border-bottom-color:#fff3d325;border-right-color:#fff3d325;
+  }
+  @media(prefers-reduced-transparency:reduce){
+    :is(body[data-bu-design],body[data-bu-glass="home"]){--liquid-light:#fffdf8;--liquid-dark:#193a31}
+    body[data-bu-design] :is(.bu-site-header,.bu-site-footer),body[data-bu-glass="home"] header{background:#17372e!important}
+  }
+}
