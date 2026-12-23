@@ -249,3 +249,13 @@
     body[data-bu-design] :is(.bu-site-header,.bu-site-footer),body[data-bu-glass="home"] header{background:#17372e!important}
   }
 }
+
+@media screen {
+  /* Keep white navigation readable when a clear glass header floats over paper. */
+  :is(body[data-bu-design="region"],body[data-bu-design="paper"]) .bu-site-header {
+    background:linear-gradient(140deg,rgba(50,85,69,.91),rgba(28,67,52,.92) 48%,rgba(23,56,44,.95))!important;
+  }
+  @media(prefers-reduced-transparency:reduce) {
+    :is(body[data-bu-design="region"],body[data-bu-design="paper"]) .bu-site-header{background:#17372e!important}
+  }
+}
