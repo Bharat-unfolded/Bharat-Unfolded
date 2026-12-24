@@ -439,6 +439,18 @@ body .connect{background:radial-gradient(ellipse at 50% 0%,#a5784940,transparent
 #buInstallButton{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;border-radius:20px;border:1px solid #ffe1a0;background:#f0d397;color:#182624;font:700 12px system-ui,sans-serif;cursor:pointer}
 #buInstallButton:focus-visible{outline:2px solid white;outline-offset:3px}
 #buInstallHelp{font-size:11px;line-height:1.5;color:#d9e7db;margin:8px 0 0}
+#buIOSInstall{position:fixed;inset:auto 0 12px;margin:auto;width:min(430px,calc(100% - 26px));max-height:85dvh;overflow:auto;box-sizing:border-box;padding:22px;border:1px solid #ffffff48;border-radius:22px;background:#16372f;color:#fff4dc;box-shadow:0 18px 65px #0009;font:400 13px/1.5 system-ui,sans-serif;z-index:10000}
+#buIOSInstall::backdrop{background:#081614aa}
+#buIOSInstall h2{font:700 18px/1.25 system-ui,sans-serif;margin:0 30px 8px 0}
+#buIOSInstall p{margin:0 0 11px;color:#deebdf;font-size:12px}
+#buIOSInstall ol{display:grid;gap:12px;margin:16px 0;padding:0;list-style:none}
+#buIOSInstall li{display:flex;gap:11px;align-items:center}
+#buIOSInstall li b{display:block;color:#fff4dc;font-size:13px}
+#buIOSInstall li small{display:block;color:#d6e6df;font-size:11px}
+#buIOSInstall .bu-install-symbol{display:grid;place-items:center;width:32px;height:32px;flex:none;color:#17372f;background:#ecd69c;border-radius:10px;font:700 22px/1 system-ui}
+#buIOSInstall .bu-install-close{position:absolute;right:12px;top:10px;background:none;border:0;color:#fff4dc;font-size:24px;cursor:pointer}
+#buIOSInstall .bu-install-done{width:100%;padding:10px;border:0;border-radius:18px;background:#ecd69c;color:#15342c;font:700 13px system-ui;cursor:pointer}
+#buIOSInstall .bu-install-tip{font-size:11px;opacity:.85}
 </style>
 <style id="bu-wordmark">
 .brand .brandname{color:#fff2ce;font-weight:800;font-size:16px;line-height:1.15;letter-spacing:.045em;white-space:nowrap}
@@ -826,6 +838,7 @@ layer.hidden=false;resize();start();window.addEventListener('scroll',function(){
  </div>
 <details class="bu-hero-photo-credits" style="margin:10px auto 0;max-width:1200px;padding:0 16px;font-size:11px;line-height:1.5;color:#d5e0df"><summary>Photo credits</summary><p>Locally hosted, resized and converted to WebP; displayed with a dark overlay.</p><ul><li>Bodh Gaya — Abhishek.venkitaraman, <a href="https://commons.wikimedia.org/wiki/File:Mahabodhi_Temple,Bodh_Gaya.jpg">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Nalanda — Sumitsurai, <a href="https://commons.wikimedia.org/wiki/File:Nalanda_Mahavihara_(73).jpg">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Hampi — © Vyacheslav Argenberg, <a href="https://commons.wikimedia.org/wiki/File:Hampi,_India,_Aerial_view_of_Virupaksha_Temple,_Panorama_of_Hampi.jpg">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li><li>Kerala backwaters — Prasan Padale, <a href="https://commons.wikimedia.org/wiki/File:Backwaters_of_Kerala_India.jpg">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Varanasi ghats at dawn — Dhirajpop, <a href="https://commons.wikimedia.org/wiki/File:Varanasi_Ganga_Ghat.jpg">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li></ul></details>
 </footer>
+<dialog id="buIOSInstall" aria-labelledby="buIOSInstallTitle"><form method="dialog"><button type="submit" class="bu-install-close" aria-label="Close install guide">×</button></form><h2 id="buIOSInstallTitle">Add Bharat Unfolded to iPhone</h2><p>Apple requires the final Add confirmation. You only need these three steps in Safari.</p><ol><li><span class="bu-install-symbol" aria-hidden="true">↑</span><div><b>Share</b><small>Tap Safari’s Share button (or More → Share).</small></div></li><li><span class="bu-install-symbol" aria-hidden="true">＋</span><div><b>Add to Home Screen</b><small>Scroll down to find this option. If missing, use Edit Actions.</small></div></li><li><span class="bu-install-symbol" aria-hidden="true">✓</span><div><b>Add</b><small>Turn on Open as Web App if shown, then tap Add.</small></div></li></ol><p class="bu-install-tip">If you're in Instagram, Facebook or another in-app browser, open vezorex.shop in Safari first.</p><form method="dialog"><button class="bu-install-done" type="submit">Got it</button></form></dialog>
 <script>
 const states=[["Andhra Pradesh","andhra-pradesh"],["Arunachal Pradesh","arunachal-pradesh"],["Assam","assam"],["Bihar","bihar"],["Chhattisgarh","chhattisgarh"],["Goa","goa"],["Gujarat","gujarat"],["Haryana","haryana"],["Himachal Pradesh","himachal-pradesh"],["Jharkhand","jharkhand"],["Karnataka","karnataka"],["Kerala","kerala"],["Madhya Pradesh","madhya-pradesh"],["Maharashtra","maharashtra"],["Manipur","manipur"],["Meghalaya","meghalaya"],["Mizoram","mizoram"],["Nagaland","nagaland"],["Odisha","odisha"],["Punjab","punjab"],["Rajasthan","rajasthan"],["Sikkim","sikkim"],["Tamil Nadu","tamil-nadu"],["Telangana","telangana"],["Tripura","tripura"],["Uttar Pradesh","uttar-pradesh"],["Uttarakhand","uttarakhand"],["West Bengal","west-bengal"]];
 const uts=[["Andaman and Nicobar Islands","andaman-and-nicobar-islands"],["Chandigarh","chandigarh"],["Dadra and Nagar Haveli and Daman and Diu","dadra-nagar-haveli-and-daman-and-diu"],["Delhi","delhi"],["Jammu and Kashmir","jammu-and-kashmir"],["Ladakh","ladakh"],["Lakshadweep","lakshadweep"],["Puducherry","puducherry"]];
@@ -1003,7 +1016,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenu.classLis
 })();
 </script>
 <script src="assets/ai-orb.js?v=14" defer></script>
-<script src="/assets/pwa-install.js?v=compact-install-20261224" defer></script>
+<script src="/assets/pwa-install.js?v=ios-guide-20261224" defer></script>
 <script id="bu-defer-slides">(function(){var hero=document.querySelector('.hero'),slides=Array.from(document.querySelectorAll('.hero-slide[data-defer]')),i=0,visible=true,loading=false,timer=0,ready=document.readyState==='complete';if(!hero||!slides.length)return;
 function queue(delay){if(!ready||!visible||document.hidden||loading||timer||i>=slides.length)return;timer=setTimeout(function(){timer=0;next()},delay);}
 function next(){if(!visible||document.hidden||loading||i>=slides.length)return;var el=slides[i++],mobile=matchMedia('(max-width:600px)').matches,url=getComputedStyle(el).getPropertyValue(mobile?'--bg-m':'--bg-d').trim().match(/^url\(["']?(.+?)["']?\)$/);if(!url){el.classList.add('bu-on');queue(3500);return;}loading=true;var im=new Image();im.decoding='async';im.fetchPriority='low';function done(ok){if(ok)el.classList.add('bu-on');loading=false;queue(3500);}im.onload=function(){done(true)};im.onerror=function(){done(false)};im.src=url[1];}
