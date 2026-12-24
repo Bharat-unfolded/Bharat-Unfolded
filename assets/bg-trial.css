@@ -1,0 +1,14 @@
+/* Bharat Unfolded background trial v1 (2026-12-24) — halka, saaf, bina blur.
+   Sirf homepage par trial. Pasand na aaye to homepage se is file ka <link> hata do,
+   baaki site aur local images par koi asar nahi padega. Koi bahari image nahi, sirf CSS gradient. */
+body{
+  background:#0e1512;
+}
+body:before{
+  background:
+    radial-gradient(ellipse 90% 55% at 12% -5%, rgba(232,184,96,.22), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 95% 30%, rgba(46,125,105,.20), transparent 60%),
+    radial-gradient(ellipse 80% 45% at 50% 105%, rgba(191,120,55,.14), transparent 60%),
+    linear-gradient(160deg,#101a15 0%,#141310 45%,#0c100e 100%);
+}
+body:after{opacity:.05}
