@@ -101,20 +101,20 @@
         ['dadra-nagar-haveli-and-daman-and-diu',195.6,636.4],
         ['puducherry',407.3,939],['lakshadweep',182,950.8],
         ['andaman-and-nicobar-islands',816.8,885.4],
-        ['jammu-and-kashmir',255,165],['ladakh',345,105]
+        ['jammu-and-kashmir',255,165],['ladakh',345,105],['goa',224,797]
       ];
       for (const [slug,x,y] of anchors) {
-        const region = regions.find(r => r[1] === slug && r[2] === 'ut');
+        const region = regions.find(r => r[1] === slug);
         if (!region) continue;
         const marker = document.createElementNS(ns,'a');
-        marker.setAttribute('class','bu-ut-marker');
+        marker.setAttribute('class',slug==='goa'?'bu-ut-marker bu-goa-marker':'bu-ut-marker');
         marker.setAttribute('href',href(region));
         marker.setAttribute('aria-label','Open ' + region[0] + ' guide');
         marker.setAttribute('tabindex','0');
         const title = document.createElementNS(ns,'title');
         title.textContent = region[0];
         marker.append(title);
-        for (const [cls,radius] of [['ut-pulse',26],['ut-ring',16],['ut-center',8]]) {
+        for (const [cls,radius] of [['ut-pulse',26],['ut-ring',slug==='goa'?13:17],['ut-center',slug==='goa'?7:9]]) {
           const circle = document.createElementNS(ns,'circle');
           circle.setAttribute('class',cls);
           circle.setAttribute('cx',String(x));
@@ -122,8 +122,8 @@
           circle.setAttribute('r',String(radius));
           marker.append(circle);
         }
-        marker.addEventListener('pointerenter', () => { status.textContent = region[0] + ' · Union Territory · Open travel guide ↗'; });
-        marker.addEventListener('focus', () => { status.textContent = region[0] + ' · Union Territory · Open travel guide ↗'; });
+        marker.addEventListener('pointerenter', () => { status.textContent = region[0] + ' · ' + (region[2]==='ut'?'Union Territory':'State') + ' · Open travel guide ↗'; });
+        marker.addEventListener('focus', () => { status.textContent = region[0] + ' · ' + (region[2]==='ut'?'Union Territory':'State') + ' · Open travel guide ↗'; });
         marker.addEventListener('click', event => {event.preventDefault();openRegion(region);});
         marker.addEventListener('keydown', event => {if(event.key===' '||event.key==='Enter'){event.preventDefault();openRegion(region);}});
         svg.append(marker);
@@ -131,7 +131,7 @@
 
       // Abbreviated state names are drawn over the original SVG, not its hit areas.
       // Anchors use the map's 1000 × 1100 coordinate system.
-      const labels = [["AP",456,803],["AR",866,353],["AS",812,410],["BR",599,433],["CG",482,608],["GA",199,797,16],["GJ",134,560],["HR",287,317,19],["HP",329,232,19],["JH",591,525],["KA",297,800],["KL",286,950,18],["MP",354,518],["MH",321,667],["MN",847,482,17],["ML",756,452,17],["MZ",817,540,17],["NL",874,433,17],["OD",554,633],["PB",266,257,19],["RJ",216,413],["SK",679,382,16],["TN",364,947],["TS",391,708],["TR",782,517,16],["UP",446,412],["UK",394,295,19],["WB",669,522,18]];
+      const labels = [["AP",425,777],["AR",866,353],["AS",812,410],["BR",599,433],["CG",482,608],["GA",185,797,16],["GJ",134,560],["HR",287,317,19],["HP",329,232,19],["JH",591,525],["KA",297,800],["KL",296,950,18],["MP",354,518],["MH",321,667],["MN",847,482,17],["ML",756,452,17],["MZ",817,540,17],["NL",874,433,17],["OD",554,633],["PB",266,257,19],["RJ",216,413],["SK",679,382,16],["TN",364,947],["TS",391,708],["TR",782,517,16],["UP",446,412],["UK",394,295,19],["WB",669,522,18]];
       const labelGroup = document.createElementNS(ns,'g');
       labelGroup.setAttribute('class','bu-map-state-labels');
       labelGroup.setAttribute('aria-hidden','true');
@@ -156,7 +156,7 @@
       }
       // Goa is very narrow, so the abbreviation sits just offshore with a small leader.
       const goaLeader=document.createElementNS(ns,'line');
-      for (const [k,v] of Object.entries({x1:'208',y1:'797',x2:'225',y2:'797',stroke:'#244139','stroke-width':'1.7'})) goaLeader.setAttribute(k,v);
+      for (const [k,v] of Object.entries({x1:'198',y1:'797',x2:'212',y2:'797',stroke:'#244139','stroke-width':'1.7'})) goaLeader.setAttribute(k,v);
       labelGroup.prepend(goaLeader);
       svg.append(labelGroup);
 
@@ -185,7 +185,7 @@
       for (const [code,mx,my,x,y] of utLabels) {
         const line = document.createElementNS(ns,'line');
         const dx=x-mx,dy=y-my,d=Math.hypot(dx,dy);
-        const endOffset=code.length>2?35:17;
+        const endOffset=code.length>2?22:11;
         for (const [k,v] of Object.entries({x1:mx+dx/d*15,y1:my+dy/d*15,x2:x-dx/d*endOffset,y2:y-dy/d*endOffset,stroke:'#9ce9da','stroke-width':'1.8','stroke-opacity':'.9'})) line.setAttribute(k,String(v));
         const text = document.createElementNS(ns,'text');
         for (const [k,v] of Object.entries({x,y,'font-size':code.length>2?'19':'25','pointer-events':'none'})) text.setAttribute(k,String(v));
@@ -193,6 +193,21 @@
         utGroup.append(line,text);
       }
       svg.append(utGroup);
+
+      // Mumbai is a city, not a state/UT. The small coastal marker opens Maharashtra.
+      const city=document.createElementNS(ns,'a');
+      city.setAttribute('class','bu-map-city');
+      city.setAttribute('href','states/maharashtra.html');
+      city.setAttribute('aria-label','Mumbai — open Maharashtra travel guide');
+      const cityTitle=document.createElementNS(ns,'title');cityTitle.textContent='Mumbai';city.append(cityTitle);
+      const cityDot=document.createElementNS(ns,'circle');
+      for(const [k,v] of Object.entries({cx:'200',cy:'683',r:'7',fill:'#fff6d9',stroke:'#2c4e42','stroke-width':'2'}))cityDot.setAttribute(k,v);
+      const cityLine=document.createElementNS(ns,'line');
+      for(const [k,v] of Object.entries({x1:'193',y1:'686',x2:'171',y2:'700',stroke:'#fff6d9','stroke-width':'1.5','pointer-events':'none'}))cityLine.setAttribute(k,v);
+      const cityName=document.createElementNS(ns,'text');
+      for(const [k,v] of Object.entries({x:'164',y:'706','text-anchor':'end','dominant-baseline':'central','font-family':'system-ui,sans-serif','font-weight':'650',fill:'#fff6d9',stroke:'#153b38','stroke-width':'1.6','paint-order':'stroke fill','pointer-events':'none'}))cityName.setAttribute(k,v);
+      cityName.textContent='Mumbai';
+      city.append(cityLine,cityDot,cityName);svg.append(city);
 
       svgHost.replaceChildren(svg);
       root.classList.add('map-ready');
