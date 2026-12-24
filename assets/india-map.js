@@ -131,7 +131,7 @@
 
       // Abbreviated state names are drawn over the original SVG, not its hit areas.
       // Anchors use the map's 1000 × 1100 coordinate system.
-      const labels = [["AP",425,777],["AR",866,353],["AS",812,410],["BR",599,433],["CG",482,608],["GA",185,797,16],["GJ",134,560],["HR",287,317,19],["HP",329,232,19],["JH",591,525],["KA",297,800],["KL",296,950,18],["MP",354,518],["MH",321,667],["MN",847,482,17],["ML",756,452,17],["MZ",817,540,17],["NL",874,433,17],["OD",554,633],["PB",266,257,19],["RJ",216,413],["SK",679,382,16],["TN",364,947],["TS",391,708],["TR",782,517,16],["UP",446,412],["UK",394,295,19],["WB",669,522,18]];
+      const labels = [["AP",407,774],["AR",866,353],["AS",818,428],["BR",599,433],["CG",473,599],["GA",185,797,16],["GJ",134,560],["HR",287,317,19],["HP",329,232,19],["JH",578,524],["KA",297,800],["KL",300,947,18],["MP",354,518],["MH",321,667],["MN",847,482,17],["ML",750,453,17],["MZ",817,540,17],["NL",874,433,17],["OD",554,633],["PB",266,257,19],["RJ",216,413],["SK",679,382,16],["TN",364,947],["TS",391,708],["TR",780,516,16],["UP",446,412],["UK",394,295,19],["WB",669,522,18]];
       const labelGroup = document.createElementNS(ns,'g');
       labelGroup.setAttribute('class','bu-map-state-labels');
       labelGroup.setAttribute('aria-hidden','true');
@@ -151,6 +151,7 @@
         label.setAttribute('y',String(y));
         label.setAttribute('font-size',String(fontSize));
         label.setAttribute('pointer-events','none');
+        label.setAttribute('data-code',code);
         label.textContent=code;
         labelGroup.append(label);
       }
