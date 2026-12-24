@@ -169,4 +169,4 @@ $('photos').addEventListener('change',e=>{addFiles(Array.from(e.target.files));e
 $('drop').addEventListener('dragover',e=>{e.preventDefault();if(!busy)$('drop').classList.add('drag')});$('drop').addEventListener('dragleave',()=> $('drop').classList.remove('drag'));$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');addFiles(Array.from(e.dataTransfer.files))});
 $('clear').addEventListener('click',clearAll);$('generate').addEventListener('click',generate);$('prev').addEventListener('click',()=>go(current-1));$('next').addEventListener('click',()=>go(current+1));$('pageNo').addEventListener('change',()=>go(Math.floor(Number($('pageNo').value)||1)-1));$('pdf').addEventListener('click',()=>save(true));$('pageJpg').addEventListener('click',()=>save(false));drawPlaceholder();sync();
 })();
-</script><script src="/assets/click-sound.js?v=crisp-click-20261224" defer></script></body></html>
+</script><script src="/assets/click-sound.js?v=crisp-click-20261224" defer></script><script src="/assets/site-back.js?v=1" defer></script></body></html>
