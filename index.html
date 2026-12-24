@@ -614,10 +614,12 @@ html.bu-android-browser body[data-bu-glass="home"] :is(header,main .glass,footer
 html.bu-android-browser body[data-bu-glass="home"] header{background:linear-gradient(140deg,rgba(23,46,59,.88),rgba(30,52,61,.80))!important}
 html.bu-android-browser .bu-seasonal-snow{position:absolute;inset:0 0 auto;height:100vh;height:100lvh;contain:layout paint}
 html.bu-android-browser body[data-bu-glass="home"]{--liquid-depth-dark:inset 0 1px 2px #ffffff90,inset 0 0 0 1px #ffffff1c,0 5px 12px #071e3033}
-html.bu-android-browser :is(.bu-ai-orb-surface,.bu-ai-orb-ring,.bu-ai-orb-dot){animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;will-change:auto!important}
-html.bu-android-browser .hero-slide{animation:none!important;opacity:0!important;transform:none!important}
-html.bu-android-browser .hero-slide:first-child{opacity:1!important}
-html.bu-android-browser .bu-drone-sphere{animation:none!important;filter:none!important}
+html.bu-android-browser :is(.bu-ai-orb-surface,.bu-ai-orb-ring,.bu-ai-orb-dot){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;will-change:auto!important}
+html.bu-android-browser.bu-android-scrolling :is(.bu-ai-orb-surface,.bu-ai-orb-ring,.bu-ai-orb-dot){animation-play-state:paused!important}
+html.bu-android-browser .hero-slide{animation-name:bu-android-hero-fade!important;transform:none!important}
+@keyframes bu-android-hero-fade{0%{opacity:0}3%{opacity:1}16.6%{opacity:1}20%,100%{opacity:0}}
+html.bu-android-browser .bu-drone-sphere{filter:none!important}
+@media(prefers-reduced-motion:reduce){html.bu-android-browser .hero-slide{animation:none!important}html.bu-android-browser .hero-slide:first-child{opacity:1!important}}
 html.bu-android-browser .bu-offscreen-motion,html.bu-android-browser .bu-offscreen-motion .hero-slide,html.bu-android-browser.bu-android-scrolling :is(.hero-slide,.bu-drone-sphere){animation-play-state:paused!important}
 html.bu-android-browser main section{content-visibility:visible!important;contain-intrinsic-size:none!important}
 }
@@ -970,7 +972,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 
-<script src="/assets/click-sound.js?v=3" defer></script><script id="bu-lazy-video">(function(){var vids=document.querySelectorAll('video[data-bu-video]');if(document.documentElement.classList.contains('bu-android-browser')&&innerWidth<=820){vids.forEach(function(v){v.pause();v.preload='none';});return;}if(!('IntersectionObserver' in window)){vids.forEach(function(v){v.src=v.dataset.buVideo});return}var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&e.intersectionRatio>=.15){if(!v.src){v.src=v.dataset.buVideo}v.play().catch(function(){})}else{v.pause()}})},{rootMargin:'0px',threshold:.15});vids.forEach(function(v){io.observe(v)})})();</script><script id="bu-visible-motion">
+<script src="/assets/click-sound.js?v=3" defer></script><script id="bu-lazy-video">(function(){var vids=Array.from(document.querySelectorAll('video[data-bu-video]'));var android=document.documentElement.classList.contains('bu-android-browser')&&innerWidth<=820;
+if(android&&'IntersectionObserver' in window){var ratios=new Map(),timer=0,scrolling=false,active=null;function pause(){if(active){active.pause();active=null;}}function update(){if(scrolling||document.hidden){pause();return;}var best=null,bestRatio=.15;vids.forEach(function(v){var ratio=ratios.get(v)||0;if(ratio>=bestRatio){bestRatio=ratio;best=v;}});if(best===active)return;pause();if(best){active=best;if(!best.src)best.src=best.dataset.buVideo;best.play().catch(function(){});}}
+var obs=new IntersectionObserver(function(es){es.forEach(function(e){ratios.set(e.target,e.isIntersecting?e.intersectionRatio:0);});update();},{rootMargin:'0px',threshold:[0,.15,.3,.6,.9,1]});vids.forEach(function(v){obs.observe(v);});
+window.addEventListener('scroll',function(){if(!scrolling){scrolling=true;pause();}clearTimeout(timer);timer=setTimeout(function(){scrolling=false;update();},220);},{passive:true});document.addEventListener('visibilitychange',update);return;}
+if(!('IntersectionObserver' in window)){vids.forEach(function(v){v.src=v.dataset.buVideo});return}var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&e.intersectionRatio>=.15){if(!v.src){v.src=v.dataset.buVideo}v.play().catch(function(){})}else{v.pause()}})},{rootMargin:'0px',threshold:.15});vids.forEach(function(v){io.observe(v)})})();</script><script id="bu-visible-motion">
 (function(){if(!('IntersectionObserver' in window))return;var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){e.target.classList.toggle('bu-offscreen-motion',!e.isIntersecting);});},{threshold:0});document.querySelectorAll('.hero,.bu-drone-sphere').forEach(function(el){observer.observe(el);});})();
 </script>
 </body>
