@@ -22,11 +22,11 @@
   if(!width||!height)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
   px+=(goalX-px)*.1;py+=(goalY-py)*.1;
-  const radius=Math.min(width*.31,height*.365),cx=width*.51+Math.sin(t*.73)*width*.12+px*width*.065,cy=height*.50+Math.cos(t*.81)*height*.06+py*height*.045;
+  const radius=Math.min(width*.25,height*.345),travel=Math.max(0,width*.5-radius*1.35-8),cx=width*.5+Math.sin(t*.61)*travel+px*Math.min(10,width*.02),cy=height*.50+Math.cos(t*.81)*height*.06+py*height*.045;
   const yaw=t*.76+px*.55,roll=.36*Math.sin(t*.54)+px*.12,tilt=.14*Math.sin(t*.7)+py*.24;
   const cyaw=Math.cos(yaw),syaw=Math.sin(yaw),cr=Math.cos(roll),sr=Math.sin(roll),ct=Math.cos(tilt),st=Math.sin(tilt);
   ctx.save();
-  const halo=ctx.createRadialGradient(cx,cy,radius*.1,cx,cy,radius*1.7);halo.addColorStop(0,'rgba(110,240,212,.10)');halo.addColorStop(.55,'rgba(232,188,114,.07)');halo.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+  const halo=ctx.createRadialGradient(cx,cy,radius*.1,cx,cy,radius*1.7);halo.addColorStop(0,'rgba(110,240,212,.15)');halo.addColorStop(.55,'rgba(232,188,114,.12)');halo.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
   for(let i=0;i<2;i++){
    ctx.beginPath();ctx.ellipse(cx,cy,radius*(1.55+i*.21),radius*(.55+i*.12),i===0?-.43+Math.sin(t*.23)*.18:.68+Math.sin(t*.19)*.12,0,Math.PI*2);ctx.strokeStyle=i?'rgba(255,211,146,.30)':'rgba(146,247,226,.28)';ctx.lineWidth=.8;ctx.stroke();
   }
@@ -38,7 +38,7 @@
   }
   projected.sort((a,b)=>a.z-b.z);
   for(const p of projected){
-   const bright=Math.max(.12,Math.min(1,.23+p.front*.74)),size=Math.max(.72,Math.min(2.7,(radius/73)*(.70+p.front*.62)*p.scale));
+   const bright=Math.max(.26,Math.min(1,.36+p.front*.79)),size=Math.max(1.02,Math.min(3.1,(radius/68)*(.87+p.front*.72)*p.scale));
    ctx.fillStyle=rgb(p.gold,bright);ctx.beginPath();ctx.arc(p.x,p.y,size,0,Math.PI*2);ctx.fill();
   }
   for(let i=0;i<7;i++){const a=t*.75+i*Math.PI*2/7,rx=radius*1.57,ry=radius*.55,ox=Math.cos(a)*rx,oy=Math.sin(a)*ry,ang=-.43,s=Math.sin(ang),c=Math.cos(ang);ctx.beginPath();ctx.arc(cx+ox*c-oy*s,cy+ox*s+oy*c,1.5+(i%2)*.4,0,Math.PI*2);ctx.fillStyle=rgb(i%2===0,.88);ctx.fill();}
