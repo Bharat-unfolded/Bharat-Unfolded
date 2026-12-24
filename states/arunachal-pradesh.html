@@ -88,5 +88,5 @@ query.addEventListener('input',applyFilter);document.getElementById('apSearch').
 document.querySelectorAll('#apFilters button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.filter;document.querySelectorAll('#apFilters button').forEach(x=>x.classList.toggle('active',x===b));applyFilter()}));
 const requested=new URLSearchParams(location.search).get('place');if(requested){query.value=decodeURIComponentSafe(requested);applyFilter();const card=[...grid.children].find(x=>!x.hidden);if(card)setTimeout(()=>card.scrollIntoView({behavior:'instant',block:'start'}),120)}
 function decodeURIComponentSafe(s){try{return decodeURIComponent(s)}catch{return s}}
-</script><script src="../assets/region-ui.js?v=6" defer></script>
-<script src="/assets/click-sound.js?v=1" defer></script></body></html>
+</script><script src="../assets/region-ui.js?v=unified-click-20261224" defer></script>
+<script src="/assets/click-sound.js?v=crisp-click-20261224" defer></script></body></html>
