@@ -128,6 +128,38 @@
         marker.addEventListener('keydown', event => {if(event.key===' '||event.key==='Enter'){event.preventDefault();openRegion(region);}});
         svg.append(marker);
       }
+
+      // Abbreviated state names are drawn over the original SVG, not its hit areas.
+      // Anchors use the map's 1000 × 1100 coordinate system.
+      const labels = [["AP",456,803],["AR",866,353],["AS",812,410],["BR",599,433],["CG",482,608],["GA",199,797,16],["GJ",134,560],["HR",287,317,19],["HP",329,232,19],["JH",591,525],["KA",297,800],["KL",286,950,18],["MP",354,518],["MH",321,667],["MN",847,482,17],["ML",756,452,17],["MZ",817,540,17],["NL",874,433,17],["OD",554,633],["PB",266,257,19],["RJ",216,413],["SK",679,382,16],["TN",364,947],["TS",391,708],["TR",782,517,16],["UP",446,412],["UK",394,295,19],["WB",669,522,18]];
+      const labelGroup = document.createElementNS(ns,'g');
+      labelGroup.setAttribute('class','bu-map-state-labels');
+      labelGroup.setAttribute('aria-hidden','true');
+      labelGroup.setAttribute('pointer-events','none');
+      labelGroup.setAttribute('font-family','system-ui, sans-serif');
+      labelGroup.setAttribute('font-weight','700');
+      labelGroup.setAttribute('text-anchor','middle');
+      labelGroup.setAttribute('dominant-baseline','central');
+      labelGroup.setAttribute('fill','#244139');
+      labelGroup.setAttribute('stroke','#fff1cb');
+      labelGroup.setAttribute('stroke-width','2.2');
+      labelGroup.setAttribute('stroke-linejoin','round');
+      labelGroup.setAttribute('paint-order','stroke fill');
+      for (const [code,x,y,fontSize=25] of labels) {
+        const label = document.createElementNS(ns,'text');
+        label.setAttribute('x',String(x));
+        label.setAttribute('y',String(y));
+        label.setAttribute('font-size',String(fontSize));
+        label.setAttribute('pointer-events','none');
+        label.textContent=code;
+        labelGroup.append(label);
+      }
+      // Goa is very narrow, so the abbreviation sits just offshore with a small leader.
+      const goaLeader=document.createElementNS(ns,'line');
+      for (const [k,v] of Object.entries({x1:'208',y1:'797',x2:'225',y2:'797',stroke:'#244139','stroke-width':'1.7'})) goaLeader.setAttribute(k,v);
+      labelGroup.prepend(goaLeader);
+      svg.append(labelGroup);
+
       svgHost.replaceChildren(svg);
       root.classList.add('map-ready');
       root.classList.remove('map-fallback');
