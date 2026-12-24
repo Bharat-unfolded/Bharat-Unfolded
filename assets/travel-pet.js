@@ -40,7 +40,7 @@
  function scheduleRoutine(ms=random(7500,15500)){clearTimeout(routineTimer);if(!hidden&&!document.hidden)routineTimer=setTimeout(runRoutine,ms)}
  function availablePerches(){
   const candidates=[],maxY=floor()-65;
-  for(const el of document.querySelectorAll('#states .state,.feature,.place,.topic,.bu-drone-card,.card,.panel,.glass,.directory-panel,.budget-spotlight,.tools-feature-link')){
+  for(const el of document.querySelectorAll('#states .state,.feature,.place,.topic,.bu-drone-card,.card,.panel,.glass,.directory-panel,.budget-spotlight,.tools-feature-link,.bu-info-card,main [class*="card"],main [class*="panel"],main article.content')){
    if(root.contains(el)||el.closest('#bu-travel-pet,dialog,[hidden]'))continue;
    const r=el.getBoundingClientRect();if(r.width<100||r.height<50||r.top<height()+26||r.top>maxY||r.right<60||r.left>window.innerWidth-65)continue;
    const px=clamp(r.left+Math.min(r.width*.45,145)-width()*.5,8,window.innerWidth-width()-10),py=clamp(r.top-height()+9,10,maxY);
