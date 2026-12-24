@@ -679,6 +679,23 @@ body[data-bu-glass="home"] .hero-search .bu-search-small{display:inline!importan
 #india-map .bu-map-city:hover circle,#india-map .bu-map-city:focus-visible circle{fill:#ffe08a;stroke:white}
 @media(max-width:800px){#india-map .bu-map-state-labels text{font-size:19px;stroke-width:1.6}#india-map .bu-map-ut-labels text,#india-map .bu-map-city text{font-size:18px}}
 </style>
+<style id="bu-map-reference-pastels">
+/* Soft colors inspired by the supplied reference; the original 36-region paths stay unchanged. */
+#india-map .map-region path{stroke:#526350!important;stroke-width:.7!important;stroke-linejoin:round!important}
+#india-map .map-region[data-slug="andhra-pradesh"] path,#india-map .map-region[data-slug="arunachal-pradesh"] path,#india-map .map-region[data-slug="haryana"] path,#india-map .map-region[data-slug="jharkhand"] path,#india-map .map-region[data-slug="kerala"] path,#india-map .map-region[data-slug="madhya-pradesh"] path,#india-map .map-region[data-slug="manipur"] path,#india-map .map-region[data-slug="meghalaya"] path{fill:#bedfaf!important}
+#india-map .map-region[data-slug="himachal-pradesh"] path,#india-map .map-region[data-slug="maharashtra"] path,#india-map .map-region[data-slug="mizoram"] path,#india-map .map-region[data-slug="odisha"] path,#india-map .map-region[data-slug="rajasthan"] path,#india-map .map-region[data-slug="sikkim"] path,#india-map .map-region[data-slug="tamil-nadu"] path,#india-map .map-region[data-slug="goa"] path{fill:#f6c9ca!important}
+#india-map .map-region[data-slug="gujarat"] path,#india-map .map-region[data-slug="karnataka"] path,#india-map .map-region[data-slug="nagaland"] path,#india-map .map-region[data-slug="punjab"] path,#india-map .map-region[data-slug="tripura"] path,#india-map .map-region[data-slug="uttar-pradesh"] path,#india-map .map-region[data-slug="west-bengal"] path{fill:#faf3b5!important}
+#india-map .map-region[data-slug="assam"] path,#india-map .map-region[data-slug="bihar"] path,#india-map .map-region[data-slug="chhattisgarh"] path,#india-map .map-region[data-slug="telangana"] path,#india-map .map-region[data-slug="uttarakhand"] path{fill:#e8c7de!important}
+#india-map .map-region[data-type="Union Territory"] path{fill:#addad6!important}
+#india-map .map-region[data-slug="jammu-and-kashmir"] path{fill:#bedfaf!important}
+#india-map .map-region[data-slug="ladakh"] path{fill:#c2d9e9!important}
+#india-map .map-region:hover path,#india-map .map-region:focus-visible path{fill:#fff7d6!important;stroke:#fff!important;stroke-width:2!important;filter:drop-shadow(0 0 4px rgba(255,244,211,.65))}
+#india-map .bu-map-state-labels text{font-size:11.5px;font-weight:600;fill:#293b2e;stroke:#fff8e7;stroke-width:.6}
+#india-map .bu-map-state-labels text[data-code="GA"]{fill:#fff6d7;stroke:#153b38;stroke-width:1.3}
+#india-map .bu-map-ut-labels text,#india-map .bu-map-city text{font-size:11.5px;font-weight:650;stroke-width:1.2}
+#india-map .india-map-legend i:not(.ut-dot){background:linear-gradient(90deg,#bedfaf 0 25%,#f6c9ca 25% 50%,#faf3b5 50% 75%,#e8c7de 75%);}
+@media(max-width:800px){#india-map .bu-map-state-labels text{font-size:18px;stroke-width:.7}#india-map .bu-map-ut-labels text,#india-map .bu-map-city text{font-size:17px;stroke-width:1.3}}
+</style>
 </head>
 <body data-bu-glass="home">
 <div class="bu-seasonal-snow" id="buChristmasSnow" aria-hidden="true" hidden><canvas></canvas></div>
@@ -861,7 +878,7 @@ mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMo
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenu.classList.contains('open'))setMobileMenu(false,true);});
 </script>
 <script src="assets/destination-search.js?v=20261207-hindi-v1" defer></script>
-<script src="assets/india-map.js?v=small-names-city-20261224" defer></script>
+<script src="assets/india-map.js?v=pastel-regions-20261224" defer></script>
 <script>
 (function(){
  const card=document.querySelector('.surprise-feature');
