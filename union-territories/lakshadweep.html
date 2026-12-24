@@ -141,25 +141,7 @@
 <script>(()=>{const input=document.getElementById('search'),button=document.getElementById('search-button'),cards=[...document.querySelectorAll('.card')],count=document.getElementById('count');function runSearch(){let n=0;const q=input.value.toLowerCase().trim();cards.forEach(c=>{const ok=c.innerText.toLowerCase().includes(q);c.hidden=!ok;if(ok)n++});count.textContent=n+' destination'+(n===1?'':'s')}input.addEventListener('input',runSearch);button.addEventListener('click',runSearch);input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runSearch()}})})();</script>
 <script>
 (()=> {
- let audio;
- function doubleTick(){
-  try{
-   const Ctx=window.AudioContext||window.webkitAudioContext;
-   if(!Ctx)return;
-   audio=audio||new Ctx();
-   if(audio.state==="suspended")audio.resume();
-   const now=audio.currentTime;
-   [[0,1480,.045],[.095,1120,.035]].forEach(([delay,freq,volume])=>{
-    const osc=audio.createOscillator(),gain=audio.createGain();
-    osc.type="sine";osc.frequency.setValueAtTime(freq,now+delay);
-    gain.gain.setValueAtTime(.0001,now+delay);
-    gain.gain.exponentialRampToValueAtTime(volume,now+delay+.004);
-    gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.032);
-    osc.connect(gain);gain.connect(audio.destination);
-    osc.start(now+delay);osc.stop(now+delay+.036);
-   });
-  }catch(_){}
- }
+
  document.addEventListener("click",event=>{
   const link=event.target.closest("a[data-jelly]");
   if(!link)return;
@@ -168,9 +150,8 @@
   if(!href)return;
   event.preventDefault();
   link.classList.remove("jelly-pop");void link.offsetWidth;link.classList.add("jelly-pop");
-  doubleTick();
   window.setTimeout(()=>{window.location.href=href},190);
  });
 })();
-</script><script src="../assets/region-ui.js?v=6" defer></script>
-<script src="/assets/click-sound.js?v=1" defer></script></body></html>
+</script><script src="../assets/region-ui.js?v=unified-click-20261224" defer></script>
+<script src="/assets/click-sound.js?v=crisp-click-20261224" defer></script></body></html>
