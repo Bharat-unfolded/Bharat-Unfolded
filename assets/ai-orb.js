@@ -444,7 +444,7 @@ const viewportProbe=document.createElement('span');
 viewportProbe.className='bu-ai-viewport-probe';viewportProbe.setAttribute('aria-hidden','true');
 document.body.append(viewportProbe);
 function ballBounds(){
-  const {w,h}=viewport(),s=orb.offsetWidth||84,cs=getComputedStyle(orb);
+  const {w,h}=viewport(),s=orb.offsetWidth||60,cs=getComputedStyle(orb);
   const safe=k=>parseFloat(cs.getPropertyValue('--bu-ai-safe-'+k))||0;
   const vv=window.visualViewport;
   const mobile=w<=768;
@@ -478,7 +478,7 @@ function applyPosition(){
 function applySize(){
   if(layout.size)orb.style.setProperty('--bu-ai-size',layout.size+'px');
   else orb.style.removeProperty('--bu-ai-size');
-  const n=orb.offsetWidth||84;
+  const n=orb.offsetWidth||60;
   sizeInput.value=String(clamp(n,52,108));sizeValue.textContent=n+' px';
   applyPosition();
 }
@@ -602,7 +602,7 @@ panel.querySelector('.bu-ai-reset').addEventListener('click',()=>{
 let resizeFrame=0;
 function queueLayout(){
   if(resizeFrame)return;
-  resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;applyPosition();if(!layout.size){const n=orb.offsetWidth||84;sizeInput.value=String(clamp(n,52,108));sizeValue.textContent=n+' px';}});
+  resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;applyPosition();if(!layout.size){const n=orb.offsetWidth||60;sizeInput.value=String(clamp(n,52,108));sizeValue.textContent=n+' px';}});
 }
 window.addEventListener('resize',queueLayout,{passive:true});
 window.addEventListener('orientationchange',queueLayout,{passive:true});

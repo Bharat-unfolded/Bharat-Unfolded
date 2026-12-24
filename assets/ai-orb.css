@@ -76,7 +76,7 @@
 
 /* Floating glass launcher: the inner surface bounces, not the touch target. */
 .bu-ai-orb{
-  --bu-ai-default-size:88px;
+  --bu-ai-default-size:60px;
   --bu-ai-safe-top:env(safe-area-inset-top,0px);
   --bu-ai-safe-bottom:env(safe-area-inset-bottom,0px);
   --bu-ai-safe-left:env(safe-area-inset-left,0px);
@@ -145,7 +145,7 @@
 .bu-ai-reset{flex:none;border:1px solid #c4d6ca;border-radius:20px;background:#fff;color:#265343;padding:5px 10px;font:600 11px system-ui;cursor:pointer}
 .bu-ai-settings p{margin:7px 0 0;color:#60756a;font-size:11px}
 @media(max-width:600px){
-  .bu-ai-orb{--bu-ai-default-size:84px}
+  .bu-ai-orb{--bu-ai-default-size:60px}
   .bu-ai-panel .bu-ai-header{gap:8px}
   .bu-ai-panel .bu-ai-header strong{font-size:14px}
   .bu-ai-panel .bu-ai-header small{font-size:8px;letter-spacing:.8px}
