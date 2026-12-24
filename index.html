@@ -641,6 +641,23 @@ body[data-bu-glass="home"] .hero-meta{max-width:520px;text-shadow:0 1px 7px #000
 @media(prefers-reduced-motion:reduce){body[data-bu-glass="home"] .hero-slide{animation:none!important}body[data-bu-glass="home"] .hero-slide:first-child{opacity:1!important}}
 }
 </style>
+<style id="bu-phone-cinematic-hero">
+@media(max-width:820px){
+body[data-bu-glass="home"] .hero{display:flex!important;align-items:center!important;justify-content:center!important;min-height:clamp(395px,106vw,525px)!important;max-width:720px;width:calc(100% - 28px)!important;padding:0!important;margin:14px auto 0!important;background:#112b36!important;isolation:isolate;overflow:hidden}
+body[data-bu-glass="home"] :is(.hero-bg,.hero-slideshow){inset:0!important;width:100%!important;height:100%!important;border:0!important;background-repeat:no-repeat!important}
+body[data-bu-glass="home"] :is(.hero-bg,.hero-slide){background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;filter:none!important}
+body[data-bu-glass="home"] .hero-slide{animation-name:bu-phone-full-photo!important;transform:none!important}
+@keyframes bu-phone-full-photo{0%{opacity:0}3%{opacity:1}16.6%{opacity:1}20%,100%{opacity:0}}
+body[data-bu-glass="home"] .hero-slide-shade{display:block!important;z-index:1;background:linear-gradient(0deg,rgba(8,23,31,.78) 0%,rgba(8,23,31,.42) 40%,rgba(8,23,31,.47) 66%,rgba(8,23,31,.68) 100%)!important}
+body[data-bu-glass="home"] .hero-content{position:relative;z-index:3;width:100%;max-width:520px;margin:0 auto;padding:24px 22px!important;align-self:center;text-align:left}
+body[data-bu-glass="home"] .hero h1{font-size:clamp(34px,7.8vw,52px)!important;line-height:1.07!important;margin:12px 0 10px!important;text-shadow:0 2px 9px #0009!important}
+body[data-bu-glass="home"] .hero-copy{font-size:13px!important;line-height:1.5!important;text-shadow:0 1px 5px #000c}
+body[data-bu-glass="home"] .hero-search{margin-top:16px!important;max-width:100%;background:rgba(17,41,50,.76)!important}
+body[data-bu-glass="home"] .hero-meta{margin-top:17px!important;gap:18px;justify-content:flex-start;text-shadow:0 1px 5px #000b}
+body[data-bu-glass="home"] .hero-meta strong{font-size:23px!important}
+@media(prefers-reduced-motion:reduce){body[data-bu-glass="home"] .hero-slide{animation:none!important}body[data-bu-glass="home"] .hero-slide:first-child{opacity:1!important}}
+}
+</style>
 </head>
 <body data-bu-glass="home">
 <div class="bu-seasonal-snow" id="buChristmasSnow" aria-hidden="true" hidden><canvas></canvas></div>
