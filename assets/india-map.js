@@ -160,6 +160,40 @@
       labelGroup.prepend(goaLeader);
       svg.append(labelGroup);
 
+
+      // Existing turquoise markers retain their hit areas. Compact UT names use
+      // nearby callouts so Delhi and Chandigarh remain distinct at phone scale.
+      const utLabels = [
+        ['DL',322.8,344.2,370,344],['CH',312.2,268.7,351,244],
+        ['JK',255,165,215,130],['LA',345,105,394,74],
+        ['DNHDD',195.6,636.4,120,653],['PY',407.3,939,459,948],
+        ['LD',182,950.8,124,976],['AN',816.8,885.4,875,905]
+      ];
+      const utGroup = document.createElementNS(ns,'g');
+      utGroup.setAttribute('class','bu-map-ut-labels');
+      utGroup.setAttribute('aria-hidden','true');
+      utGroup.setAttribute('pointer-events','none');
+      utGroup.setAttribute('font-family','system-ui, sans-serif');
+      utGroup.setAttribute('font-weight','750');
+      utGroup.setAttribute('text-anchor','middle');
+      utGroup.setAttribute('dominant-baseline','central');
+      utGroup.setAttribute('fill','#b9fff2');
+      utGroup.setAttribute('stroke','#153b38');
+      utGroup.setAttribute('stroke-width','2.8');
+      utGroup.setAttribute('stroke-linejoin','round');
+      utGroup.setAttribute('paint-order','stroke fill');
+      for (const [code,mx,my,x,y] of utLabels) {
+        const line = document.createElementNS(ns,'line');
+        const dx=x-mx,dy=y-my,d=Math.hypot(dx,dy);
+        const endOffset=code.length>2?35:17;
+        for (const [k,v] of Object.entries({x1:mx+dx/d*15,y1:my+dy/d*15,x2:x-dx/d*endOffset,y2:y-dy/d*endOffset,stroke:'#9ce9da','stroke-width':'1.8','stroke-opacity':'.9'})) line.setAttribute(k,String(v));
+        const text = document.createElementNS(ns,'text');
+        for (const [k,v] of Object.entries({x,y,'font-size':code.length>2?'19':'25','pointer-events':'none'})) text.setAttribute(k,String(v));
+        text.textContent=code;
+        utGroup.append(line,text);
+      }
+      svg.append(utGroup);
+
       svgHost.replaceChildren(svg);
       root.classList.add('map-ready');
       root.classList.remove('map-fallback');
