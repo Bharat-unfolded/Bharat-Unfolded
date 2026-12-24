@@ -8,6 +8,14 @@
 <meta property="og:title" content="Free Photo Album Studio | Bharat Unfolded"><meta property="og:description" content="Turn your photos into a custom printable photo book, right in your browser."><meta property="og:image" content="https://vezorex.shop/assets/bharat-share-logo-20261221.png"><meta property="og:url" content="https://vezorex.shop/photo-album.html">
 <link rel="icon" href="/favicon-20261221.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Photo Album Studio","url":"https://vezorex.shop/photo-album.html","applicationCategory":"MultimediaApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<!-- Google Analytics 4: usage tracking only; no uploaded photo data or album titles. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4JZHV0MGTX"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-4JZHV0MGTX', {allow_google_signals:false, allow_ad_personalization_signals:false, page_location:'https://vezorex.shop/photo-album.html'});
+</script>
 <style>
 :root{color-scheme:dark;--ink:#f8f5ee;--muted:#b7bbc9;--gold:#f2d094;--line:rgba(255,255,255,.19);--glass:rgba(255,255,255,.055);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 12% 5%,#453454 0,transparent 38%),radial-gradient(ellipse at 100% 65%,#183b43 0,transparent 40%),#111323}a{color:inherit}button,select,input{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.44;cursor:not-allowed}
@@ -133,6 +141,7 @@ function generate(){
  const theme=$('theme').value==='random'?pick(r,Object.keys(palettes)):$('theme').value;
  let pages=[],at=0;for(let i=0;i<n;i++){let len=Math.floor(items.length/n)+(i<items.length%n?1:0);pages.push(items.slice(at,at+len));at+=len}
  album={seed,theme,pages,title:($('title').value.trim()||'Our Beautiful Memories'),border:$('border').value,crop:$('crop').checked};current=0;sync();preview();
+ gtag('event','album_generate');
  status(n+' pages generated · '+photos.length+' photos · '+theme+' theme.'+(n<Math.ceil(photos.length/12)?' Tip: choose more pages for larger photos.':''));
 }
 function preview(){let v=++renderVersion,book=album,index=current;renderQueue=renderQueue.catch(()=>{}).then(async()=>{if(v!==renderVersion)return;if(!book){drawPlaceholder();return}let temp=document.createElement('canvas');temp.width=cv.width;temp.height=cv.height;await drawPage(temp,book,index);if(v===renderVersion&&album===book){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(temp,0,0)}temp.width=1;temp.height=1}).catch(()=>status('Could not render this page. Please try generating again.'))}
@@ -152,8 +161,8 @@ class PDF{
 async function save(exportAll){
  if(!album||busy)return;const book=album;busy=true;sync();const p=$('progress');p.hidden=false;p.max=exportAll?book.pages.length:1;p.value=0;
  const c=document.createElement('canvas'),dpi=Number($('dpi').value);c.width=dpi*16;c.height=dpi*12;
- try{if(exportAll){const pdf=new PDF();for(let i=0;i<book.pages.length;i++){status('Rendering page '+(i+1)+' of '+book.pages.length+'…');await drawPage(c,book,i);const jpg=await canvasBlob(c,.9);pdf.addPage(i,c,jpg);p.value=i+1;await new Promise(res=>setTimeout(res,0))}const blob=pdf.end(book.pages.length);download(blob,nameOf(book.title)+' - 16x12.pdf');status('PDF ready · '+book.pages.length+' pages · '+(blob.size/1048576).toFixed(1)+' MB.')}
- else {await drawPage(c,book,current);download(await canvasBlob(c,.94),nameOf(book.title)+' - page '+(current+1)+'.jpg');status('Page '+(current+1)+' is ready to save.')}
+ try{if(exportAll){const pdf=new PDF();for(let i=0;i<book.pages.length;i++){status('Rendering page '+(i+1)+' of '+book.pages.length+'…');await drawPage(c,book,i);const jpg=await canvasBlob(c,.9);pdf.addPage(i,c,jpg);p.value=i+1;await new Promise(res=>setTimeout(res,0))}const blob=pdf.end(book.pages.length);download(blob,nameOf(book.title)+' - 16x12.pdf');gtag('event','album_pdf_download');status('PDF ready · '+book.pages.length+' pages · '+(blob.size/1048576).toFixed(1)+' MB.')}
+ else {await drawPage(c,book,current);download(await canvasBlob(c,.94),nameOf(book.title)+' - page '+(current+1)+'.jpg');gtag('event','album_jpg_download');status('Page '+(current+1)+' is ready to save.')}
  }catch(e){status('Export could not finish. Try lower PDF quality or fewer pages.')}finally{c.width=1;c.height=1;busy=false;p.hidden=true;sync()}
 }
 $('photos').addEventListener('change',e=>{addFiles(Array.from(e.target.files));e.target.value=''});
