@@ -76,11 +76,16 @@ ctx.strokeStyle=p[2];ctx.lineWidth=4;rr(34,34,1012,1852,30);ctx.stroke();ctx.glo
 text('H A P P Y  N E W  Y E A R',112,34,p[3],'system-ui',700,850);
 ctx.save();ctx.shadowColor=p[2];ctx.shadowBlur=18;text('2027',265,196,p[2],'Georgia,serif',700);ctx.restore();
 text('A  N E W  C H A P T E R',391,25,p[3],'system-ui',600);
-const x=145,y=465,w=790,h=760;ctx.fillStyle=p[4];rr(x-8,y-8,w+16,h+16,47);ctx.fill();
-ctx.save();rr(x,y,w,h,39);ctx.clip();ctx.fillStyle=p[0];ctx.fillRect(x,y,w,h);
-if(img){const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
+// Resize the actual gold photo frame to match the uploaded photo, not a fixed box.
+const maxW=900,maxH=805,areaCenterY=845;
+const scale=img?Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight):1;
+const w=img?img.naturalWidth*scale:790,h=img?img.naturalHeight*scale:760;
+const x=(1080-w)/2,y=areaCenterY-h/2,r=Math.min(39,w/5,h/5);
+ctx.fillStyle=p[4];rr(x-8,y-8,w+16,h+16,r+8);ctx.fill();
+ctx.save();rr(x,y,w,h,r);ctx.clip();ctx.fillStyle=p[0];ctx.fillRect(x,y,w,h);
+if(img){ctx.drawImage(img,x,y,w,h);}
 else{const gr=ctx.createRadialGradient(540,800,30,540,800,400);gr.addColorStop(0,p[4]);gr.addColorStop(1,p[0]);ctx.fillStyle=gr;ctx.fillRect(x,y,w,h);ctx.strokeStyle=p[2];ctx.lineWidth=5;ctx.beginPath();ctx.arc(540,765,92,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(540,991,162,109,0,Math.PI,Math.PI*2);ctx.stroke();text('YOUR PHOTO',1095,32,p[3]);}
-ctx.restore();ctx.lineWidth=5;ctx.strokeStyle=p[2];rr(x,y,w,h,39);ctx.stroke();
+ctx.restore();ctx.lineWidth=5;ctx.strokeStyle=p[2];rr(x,y,w,h,r);ctx.stroke();
 text(lines[0],1325,58,p[2],'system-ui',750,950);text(lines[1],1424,43,p[3],'system-ui',550);text(lines[2],1494,43,p[3],'system-ui',550);
 ctx.strokeStyle=p[2];ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(280,1570);ctx.lineTo(800,1570);ctx.stroke();ctx.globalAlpha=1;
 text('WITH LOVE',1624,29,p[3],'system-ui',500);text($('name').value.trim()||'Your Name',1695,65,p[2],'Georgia,system-ui',700,860);
