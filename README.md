@@ -2,6 +2,8 @@
 
 <a href="https://vezorex.shop/"><img src="docs/readme-banner.svg" alt="Bharat Unfolded — Discover India, a colorful travel journal" width="100%" /></a>
 
+<img src="apple-touch-icon.png" alt="Bharat Unfolded logo" width="120" />
+
 # Bharat Unfolded 🇮🇳
 
 **A closer look at India.**
@@ -16,7 +18,7 @@ An independent travel and heritage journal for discovering India's destinations,
 ![CSS](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 
-![28 states](https://img.shields.io/badge/28-STATES-F39C35?style=for-the-badge&labelColor=73412C) ![8 union territories](https://img.shields.io/badge/8-UNION_TERRITORIES-31B6A1?style=for-the-badge&labelColor=17675E) ![93 public pages](https://img.shields.io/badge/93-PUBLIC_PAGES-BA83BE?style=for-the-badge&labelColor=684C89)
+![28 states](https://img.shields.io/badge/28-STATES-F39C35?style=for-the-badge&labelColor=73412C) ![8 union territories](https://img.shields.io/badge/8-UNION_TERRITORIES-31B6A1?style=for-the-badge&labelColor=17675E) ![94 public pages](https://img.shields.io/badge/94-PUBLIC_PAGES-BA83BE?style=for-the-badge&labelColor=684C89)
 
 </div>
 
@@ -39,6 +41,11 @@ India's travel information is scattered across many sources. Bharat Unfolded bri
 | [📰 News and stories](https://vezorex.shop/news-stories.html) | Read regional news, heritage stories and India-wide updates. |
 | [🎨 Drone Art Studio](https://vezorex.shop/drone-art.html) | Turn a photo into a creative simulated drone-light animation. |
 | [📸 Photo Album Studio](https://vezorex.shop/photo-album.html) | Create a personalized 16 × 12 photo album in the browser. |
+| [🔮 Future Places](https://vezorex.shop/future-places.html) | India's upcoming temples, corridors and mega projects. |
+| [🎉 Festival calendar](https://vezorex.shop/festival-calendar.html) | Major festivals of India, month by month. |
+| [🍛 Food & flavours](https://vezorex.shop/food-flavours.html) | Regional dishes and food stories from every corner. |
+| [🛡️ Travel safety](https://vezorex.shop/travel-safety.html) | Practical safety tips and emergency help for travellers. |
+| [🐱 Meow Musafir](https://vezorex.shop/) | Our little cat companion who climbs cards and shares travel lines. |
 
 <p align="center">
   <a href="https://vezorex.shop/states/bihar.html"><img src="docs/screenshots/bihar.jpg" alt="Bihar guide showing the History of Bihar section and heritage guide navigation" width="100%" /></a>
@@ -52,6 +59,9 @@ India's travel information is scattered across many sources. Bharat Unfolded bri
 - **Progressive web app:** Web app manifest, service worker and supported-device home screen installation.
 - **Travel features:** Destination search, interactive map, optional browser geolocation and an AI-assisted planner backed by an online service.
 - **Quality checks:** GitHub Actions for SEO metadata, sitemap validity, canonical-domain health and Lighthouse audits.
+- **Fast on phones:** Images are served from the site itself (no slow external image links), compressed and lazy-loaded; heavy data loads only when needed.
+- **Hindi-friendly assistant:** The on-site AI assistant understands Hindi and Hinglish place searches and can speak answers aloud.
+- **Android app:** An offline Android build with bundled pages and photos is in development for the Play Store.
 
 ## 🧩 Source code at a glance
 
