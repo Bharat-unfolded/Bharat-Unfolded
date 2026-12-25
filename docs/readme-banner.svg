@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="460" viewBox="0 0 1280 460" role="img" aria-labelledby="title desc">
+<title id="title">Bharat Unfolded — Discover the incredible</title>
+<desc id="desc">A vibrant India-inspired travel banner with ochre, coral, turquoise and forest-green mountains, architecture and a rising sun.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFD65C"/><stop offset=".44" stop-color="#FF9E76"/><stop offset="1" stop-color="#F58CBA"/></linearGradient>
+ <linearGradient id="hill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#45CFB4"/><stop offset="1" stop-color="#168B9C"/></linearGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF8E9"/><stop offset="1" stop-color="#FFF1C8"/></linearGradient>
+ <pattern id="dots" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#ffffff" opacity=".24"/></pattern>
+ <clipPath id="rounded"><rect x="0" y="0" width="1280" height="460" rx="30"/></clipPath>
+</defs>
+<g clip-path="url(#rounded)">
+ <rect width="1280" height="460" fill="url(#sky)"/>
+ <rect x="750" y="0" width="530" height="460" fill="url(#dots)"/>
+ <circle cx="1055" cy="127" r="105" fill="#FFE781" opacity=".98"/>
+ <circle cx="1055" cy="127" r="134" fill="none" stroke="#FFF5DC" stroke-width="2" stroke-dasharray="3 9"/>
+ <path d="M656 303 821 128 917 227 984 168 1135 315 1280 189 1280 460 656 460Z" fill="#9E72AD" opacity=".72"/>
+ <path d="M747 336 900 202 1004 311 1102 216 1280 350 1280 460 647 460Z" fill="#518BA2"/>
+ <path d="M650 365 Q800 267 935 343 T1280 300 V460 H650Z" fill="url(#hill)"/>
+ <path d="M630 412 Q805 318 963 402 T1280 361 V460 H630Z" fill="#136C69"/>
+ <path d="M0 422 Q250 371 455 423 T820 413 1058 450 1280 427 V460 H0Z" fill="#174F52"/>
+ <g transform="translate(950 242)" fill="#FFF1D1" stroke="#A96C72" stroke-width="2">
+ <path d="M-146 128 H146 V144 H-146Z" fill="#E7D3AF"/>
+ <path d="M-75 0 H75 V124 H-75Z"/>
+ <path d="M-76 1 C-90 -34 -47 -34 0 -79 C47 -34 90 -34 76 1Z"/>
+ <path d="M0 -79 V-101" stroke="#FFF1D1" stroke-width="5"/>
+ <path d="M-115 21 H-78 V124 H-115Z M78 21 H115 V124 H78Z"/>
+ <path d="M-117 21 Q-122 4 -97 -16 Q-72 4 -78 21Z M78 21 Q72 4 97 -16 Q122 4 117 21Z"/>
+ <path d="M-140 7 H-126 V124 H-140Z M126 7 H140 V124 H126Z"/>
+ <path d="M-145 8 H-121 M121 8 H145 M-145 38 H-121 M121 38 H145" fill="none" stroke="#FFF1D1" stroke-width="5"/>
+ <path d="M-144 7 Q-148 -8 -133 -19 Q-118 -8 -122 7Z M122 7 Q118 -8 133 -19 Q148 -8 144 7Z"/>
+ <path d="M-26 124 V68 Q-26 43 0 28 Q26 43 26 68 V124Z" fill="#886986"/>
+ <path d="M-63 94 V72 Q-63 62 -49 53 Q-35 62 -35 72 V94Z M35 94 V72 Q35 62 49 53 Q63 62 63 72 V94Z" fill="#B18A91"/>
+ </g>
+ <g fill="none" stroke="#FFF6DA" stroke-width="3" stroke-linecap="round" opacity=".95">
+ <path d="M795 103q9-7 18 0q9-7 18 0M1144 76q8-6 16 0q8-6 16 0"/>
+ <path d="M770 175l9-9m-9 0 9 9M1196 151l10-10m-10 0 10 10"/>
+ </g>
+ <rect x="38" y="36" width="670" height="388" rx="28" fill="url(#paper)"/>
+ <rect x="38" y="36" width="12" height="388" rx="6" fill="#F29549"/>
+ <rect x="66" y="63" width="194" height="40" rx="20" fill="#197F79"/>
+ <text x="163" y="88" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="15" letter-spacing="2.5" fill="#FFFFFF">DISCOVER INDIA</text>
+ <text x="72" y="176" font-family="Georgia,serif" font-size="72" font-weight="700" letter-spacing="-2" fill="#174C50">Bharat</text>
+ <text x="72" y="251" font-family="Georgia,serif" font-size="72" font-weight="700" letter-spacing="-2" fill="#B95251">Unfolded.</text>
+ <text x="76" y="288" font-family="Arial,sans-serif" font-size="23" font-weight="500" fill="#41645F">A closer look at India.</text>
+ <rect x="75" y="324" width="162" height="57" rx="12" fill="#F0AB4E"/>
+ <rect x="248" y="324" width="177" height="57" rx="12" fill="#57B9A9"/>
+ <rect x="436" y="324" width="229" height="57" rx="12" fill="#D9A0C3"/>
+ <g font-family="Arial,sans-serif" fill="#173E42" font-size="17" font-weight="700" text-anchor="middle">
+  <text x="156" y="348" font-size="22">28</text><text x="156" y="367" font-size="12" letter-spacing="1.2">STATES</text>
+  <text x="336.5" y="348" font-size="22">8</text><text x="336.5" y="367" font-size="12" letter-spacing="1.1">TERRITORIES</text>
+  <text x="550.5" y="348" font-size="22">∞</text><text x="550.5" y="367" font-size="12" letter-spacing="1">WAYS TO EXPLORE</text>
+ </g>
+ <rect x="0" y="445" width="428" height="15" fill="#F2A044"/><rect x="428" y="445" width="424" height="15" fill="#FFF3DC"/><rect x="852" y="445" width="428" height="15" fill="#32AC88"/>
+</g>
+</svg>

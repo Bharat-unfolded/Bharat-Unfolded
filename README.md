@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/bharat-share-logo-20261221.png" alt="Bharat Unfolded logo" width="110" />
+<a href="https://vezorex.shop/"><img src="docs/readme-banner.svg" alt="Bharat Unfolded — Discover India, a colorful travel journal" width="100%" /></a>
 
 # Bharat Unfolded 🇮🇳
 
@@ -16,7 +16,7 @@ An independent travel and heritage journal for discovering India's destinations,
 ![CSS](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 
-**28 states · 8 union territories · 93 public sitemap pages**
+![28 states](https://img.shields.io/badge/28-STATES-F39C35?style=for-the-badge&labelColor=73412C) ![8 union territories](https://img.shields.io/badge/8-UNION_TERRITORIES-31B6A1?style=for-the-badge&labelColor=17675E) ![93 public pages](https://img.shields.io/badge/93-PUBLIC_PAGES-BA83BE?style=for-the-badge&labelColor=684C89)
 
 </div>
 
@@ -25,7 +25,7 @@ An independent travel and heritage journal for discovering India's destinations,
   <br><sub>Homepage · live website capture, December 2026</sub>
 </p>
 
-## What makes Bharat Unfolded different?
+## 🌈 What makes Bharat Unfolded different?
 
 India's travel information is scattered across many sources. Bharat Unfolded brings regional destinations, heritage, food, festivals and planning tools into one place, including lesser-known places beyond the usual tourist circuits.
 
@@ -45,7 +45,7 @@ India's travel information is scattered across many sources. Bharat Unfolded bri
   <br><sub>Regional guide · Bihar</sub>
 </p>
 
-## Built for the web
+## ⚡ Built for the web
 
 - **Frontend:** HTML, CSS and vanilla JavaScript; responsive layouts for phones, tablets and computers.
 - **Deployment:** GitHub Pages with a custom domain; no build step for the core static site.
@@ -53,7 +53,7 @@ India's travel information is scattered across many sources. Bharat Unfolded bri
 - **Travel features:** Destination search, interactive map, optional browser geolocation and an AI-assisted planner backed by an online service.
 - **Quality checks:** GitHub Actions for SEO metadata, sitemap validity, canonical-domain health and Lighthouse audits.
 
-## Source code at a glance
+## 🧩 Source code at a glance
 
 ```text
 Bharat-Unfolded/
@@ -70,7 +70,7 @@ Bharat-Unfolded/
 └── .github/workflows/     # Automated quality checks
 ```
 
-## Preview locally
+## 🚀 Preview locally
 
 A standard local HTTP server can preview the static pages. If you already have an authorized copy of the source, run this from its root:
 
@@ -80,7 +80,7 @@ python -m http.server 8000
 
 Then visit [http://localhost:8000](http://localhost:8000). Features that depend on external services, location permission, the production domain or HTTPS may behave differently locally.
 
-## Help us improve
+## 💬 Help us improve
 
 Have you found a broken link, incorrect travel fact, accessibility issue or a destination that deserves more attention?
 
@@ -90,7 +90,7 @@ Have you found a broken link, incorrect travel fact, accessibility issue or a de
 
 For suggestions about India's villages, temples and lesser-known places, visit the [contact page](https://vezorex.shop/contact.html).
 
-## Credits & rights
+## 📜 Credits & rights
 
 Founded and maintained by **Vikash Kumar**. Map data and other third-party resources retain their respective terms and attributions, including the [India map notice](assets/india-map-LICENSE.txt). The repository is public; no repository-wide open-source license has been declared. Please seek the maintainer's permission for reuse or redistribution of project material.
 
@@ -104,7 +104,8 @@ Founded and maintained by **Vikash Kumar**. Map data and other third-party resou
 
 If you find the project useful or want to follow its progress, consider giving the repository a **⭐ Star**. Your support helps more people discover Bharat Unfolded.
 
-[**Visit Bharat Unfolded**](https://vezorex.shop/) · [**Star on GitHub**](https://github.com/Bharat-unfolded/Bharat-Unfolded)
+[![Explore Bharat Unfolded](https://img.shields.io/badge/EXPLORE-BHARAT_UNFOLDED-1B8F77?style=for-the-badge&logo=googlechrome&logoColor=white)](https://vezorex.shop/)
+[![Star on GitHub](https://img.shields.io/badge/Give_a-STAR-FFB53E?style=for-the-badge&logo=github&logoColor=white&labelColor=244E53)](https://github.com/Bharat-unfolded/Bharat-Unfolded)
 
 Made with care in India 🇮🇳
 
