@@ -32,3 +32,9 @@
 }
 @media(prefers-reduced-motion:reduce){.bu-2027-inview .bu-2027-art,.bu-2027-inview .bu-2027-decor,.bu-2027-inview .bu-2027-friends{animation:none!important}}
 @media print{.bu-2027-ribbon,.bu-2027-decor,.bu-2027-mini,.bu-2027-title,.bu-2027-friends{display:none!important}}
+
+/* Keep the countdown artwork and the two children separate, even on narrow phones. */
+.bu-2027-main-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+#new-year-2027 .bu-2027-main-art .ny-art{width:min(100%,220px);max-height:155px!important;animation:none!important;transform:none!important}
+.bu-2027-main-art .bu-2027-friends{position:relative;width:min(67%,192px);left:auto;bottom:auto;flex-shrink:0;margin-top:-2px}
+@media(max-width:700px){#new-year-2027 .bu-2027-main-art .ny-art{max-height:90px!important}.bu-2027-main-art .bu-2027-friends{width:100%;margin-top:3px}}
