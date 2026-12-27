@@ -10,6 +10,9 @@
  const greeting=['New year, new adventures','New year, new destinations','Here’s to beautiful memories','Travel, smile and explore','A fresh start, a brighter journey'];
  const path=location.pathname,seed=Array.from(path).reduce((a,c)=>a+c.charCodeAt(0),0);let i=0;
  function addRibbon(){const home=document.querySelector('#new-year-2027');if(home){
+  const hero=document.querySelector('.hero-content .hero-eyebrow');
+  if(hero){const a=document.createElement('a');a.className='bu-2027-hero';a.href='#new-year-2027';a.setAttribute('aria-label','Welcome 2027, create a free New Year card');const txt=document.createElement('span'),sub=document.createElement('small');txt.textContent='WELCOME 2027';sub.className='bu-2027-hero-status';sub.textContent=Date.now()<midnight?'Coming soon · Celebrate with us':'Happy New Year · Celebrate with us';txt.append(sub);a.append(svg('friends','bu-2027-hero-art'),txt);hero.before(a);watch(a);document.querySelector('.hero')?.classList.add('bu-2027-hero-frame');}
+
   const art=home.querySelector('.ny-art');if(art){const wrap=document.createElement('div');wrap.className='bu-2027-main-art';art.before(wrap);wrap.append(art,svg('friends','bu-2027-friends'));watch(wrap);}
   const badge=home.querySelector('#ny-badge');if(badge&&Date.now()<midnight)badge.textContent='✦ Welcome 2027 · Coming soon';
   return;
@@ -32,10 +35,28 @@
    e.classList.add('bu-2027-feature');const d=document.createElement('span'),kind=motifs[(seed+i++)%motifs.length];d.className='bu-2027-decor';d.dataset.motif=kind;d.setAttribute('aria-hidden','true');d.append(svg(kind));parent.append(d);watch(parent);
   });
  }
- function boot(){addRibbon();decorate();document.querySelectorAll('h2').forEach(h=>{if(h.closest('#new-year-2027')||!h.matches('#states h2,#places h2,#stories h2,#explore h2'))return;const w=document.createElement('span');w.className='bu-2027-title';w.textContent='2027 ✦';w.setAttribute('aria-hidden','true');h.append(w);});
+ // January 1 IST only. One small celebration per visiting browser tab/session.
+ const partyEnd=Date.parse('2027-01-02T00:00:00+05:30');let partyDone=false,partyTimer=0;
+ function celebrate(){
+  const time=Date.now();if(partyDone||time<midnight||time>=partyEnd||document.hidden)return;
+  try{if(sessionStorage.getItem('bu-new-year-2027-party')==='1'){partyDone=true;return;}sessionStorage.setItem('bu-new-year-2027-party','1');}catch(_){}
+  partyDone=true;
+  const layer=document.createElement('div');layer.className='bu-2027-party';layer.setAttribute('aria-hidden','true');
+  const message=document.createElement('div');message.className='bu-2027-party-message';message.textContent='Happy New Year 2027!';layer.append(message);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced){
+   const colors=['#ff73aa','#ffe077','#9ce7fd','#a7f0b2','#b9a2ff','#fd8e58'];const mobile=innerWidth<700;const total=mobile?26:44;
+   for(let n=0;n<total;n++){const p=document.createElement('i');p.className='bu-2027-confetti';p.style.setProperty('--x',((n*37)%100)+'vw');p.style.setProperty('--d',((n%7)*.085)+'s');p.style.setProperty('--drift',((n%2?1:-1)*(22+(n%5)*23))+'px');p.style.setProperty('--spin',((n%2?1:-1)*(290+n*14))+'deg');p.style.background=colors[n%colors.length];p.style.borderRadius=n%3===0?'50%':'1px';layer.append(p);}
+   for(let n=0;n<(mobile?4:7);n++){const p=document.createElement('div');p.className='bu-2027-balloon';p.style.setProperty('--x',(8+n*(mobile?26:14))+'vw');p.style.setProperty('--d',(n*.15)+'s');p.style.setProperty('--drift',(n%2?20:-20)+'px');p.style.setProperty('--balloon',colors[n%colors.length]);layer.append(p);}
+   for(let n=0;n<3;n++){const p=document.createElement('div');p.className='bu-2027-firework';p.style.setProperty('--x',[17,78,51][n]+'vw');p.style.setProperty('--y',[27,33,17][n]+'vh');p.style.setProperty('--d',(n*.35)+'s');for(let j=0;j<10;j++){const q=document.createElement('i');q.style.setProperty('--angle',(j*36)+'deg');q.style.background=colors[(j+n)%colors.length];p.append(q);}layer.append(p);}
+  }
+  document.body.append(layer);setTimeout(()=>layer.remove(),reduced?1300:4200);
+ }
+ function scheduleParty(){clearTimeout(partyTimer);const wait=midnight-Date.now();if(wait<=0){celebrate();return;}partyTimer=setTimeout(scheduleParty,Math.min(wait,2147483647));}
+ function boot(){addRibbon();decorate();scheduleParty();document.addEventListener('visibilitychange',scheduleParty);document.addEventListener('click',celebrate,{passive:true});document.querySelectorAll('h2').forEach(h=>{if(h.closest('#new-year-2027')||!h.matches('#states h2,#places h2,#stories h2,#explore h2'))return;const w=document.createElement('span');w.className='bu-2027-title';w.textContent='2027 ✦';w.setAttribute('aria-hidden','true');h.append(w);});
   // Date rollover while an open page remains active. One timer, no per-card intervals.
-  const remove=()=>{if(Date.now()>=end){document.querySelectorAll('.bu-2027-ribbon,.bu-2027-mini,.bu-2027-decor,.bu-2027-title,.bu-2027-friends').forEach(e=>e.remove());document.querySelectorAll('.bu-2027-region,.bu-2027-feature,.bu-2027-relative,.bu-2027-inview').forEach(e=>e.classList.remove('bu-2027-region','bu-2027-feature','bu-2027-relative','bu-2027-inview'));document.querySelectorAll('.bu-2027-main-art').forEach(w=>{const art=w.querySelector('.ny-art');if(art)w.replaceWith(art);else w.remove();});visible?.disconnect();clearInterval(timer);}
-   else if(Date.now()>=midnight){const k=document.querySelector('.bu-2027-kicker');if(k)k.textContent='Happy New Year';}};
+  const remove=()=>{if(Date.now()>=end){document.querySelectorAll('.bu-2027-ribbon,.bu-2027-mini,.bu-2027-decor,.bu-2027-title,.bu-2027-friends,.bu-2027-hero,.bu-2027-party').forEach(e=>e.remove());document.querySelectorAll('.bu-2027-region,.bu-2027-feature,.bu-2027-relative,.bu-2027-inview,.bu-2027-hero-frame').forEach(e=>e.classList.remove('bu-2027-region','bu-2027-feature','bu-2027-relative','bu-2027-inview','bu-2027-hero-frame'));document.querySelectorAll('.bu-2027-main-art').forEach(w=>{const art=w.querySelector('.ny-art');if(art)w.replaceWith(art);else w.remove();});visible?.disconnect();clearInterval(timer);}
+   else if(Date.now()>=midnight){const k=document.querySelector('.bu-2027-kicker');if(k)k.textContent='Happy New Year';const h=document.querySelector('.bu-2027-hero-status');if(h)h.textContent='Happy New Year · Celebrate with us';}};
   const timer=setInterval(remove,60000);document.addEventListener('visibilitychange',remove);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
