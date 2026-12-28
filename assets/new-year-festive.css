@@ -58,3 +58,26 @@
 @keyframes bu-2027-burst{0%{transform:rotate(var(--angle)) translateX(0);opacity:0}14%{opacity:1}85%{opacity:.8}100%{transform:rotate(var(--angle)) translateX(90px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.bu-2027-inview .bu-2027-hero-art{animation:none!important}}
 @media print{.bu-2027-hero,.bu-2027-party{display:none!important}}
+
+/* Festive header: rising glossy balloons and soft sparkles behind navigation, clipped to its rounded edge. */
+.bu-2027-header{isolation:isolate}
+.bu-2027-header-relative{position:relative}
+.bu-2027-header-sky{position:absolute;z-index:-1;inset:0 0 auto;height:100%;max-height:82px;border-radius:inherit;overflow:hidden;pointer-events:none!important;contain:layout paint;isolation:isolate;background:radial-gradient(ellipse at 5% 0%,#be507e75,transparent 48%),radial-gradient(ellipse at 95% 100%,#a16ac074,transparent 48%),linear-gradient(95deg,#8c305e43,#17473f18 48%,#553c7d51)}
+.bu-2027-header-balloon{position:absolute;display:block;left:var(--x);bottom:-58px;width:var(--size);height:calc(var(--size)*1.28);border-radius:52% 52% 48% 48%;background:radial-gradient(ellipse at 30% 20%,#fff9 0 11%,transparent 37%),var(--color);box-shadow:inset -3px -4px 5px #26334755;opacity:.81;transform:translate3d(0,-65px,0);animation:bu-2027-header-rise var(--duration) var(--delay) linear infinite;animation-play-state:paused}
+.bu-2027-header-balloon::before{content:"";position:absolute;bottom:-3px;left:calc(50% - 3px);border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:4px solid var(--color)}
+.bu-2027-header-balloon::after{content:"";position:absolute;top:calc(100% + 4px);left:50%;width:5px;height:16px;border-left:1px solid #fff9;border-radius:50%;transform:rotate(8deg)}
+.bu-2027-header-star{position:absolute;left:var(--x);top:var(--y);width:9px;height:9px;background:#ffe7a6;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 37%);opacity:.7;animation:bu-2027-header-glint 3.4s var(--delay) ease-in-out infinite;animation-play-state:paused}
+.bu-2027-header.bu-2027-inview :is(.bu-2027-header-balloon,.bu-2027-header-star){animation-play-state:running}
+@keyframes bu-2027-header-rise{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}10%,85%{opacity:.81}50%{transform:translate3d(var(--drift),-72px,0) rotate(7deg)}100%{transform:translate3d(0,-153px,0) rotate(-5deg);opacity:0}}
+@keyframes bu-2027-header-glint{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:.94;transform:scale(1.16)}}
+@media(max-width:700px){.bu-2027-header-sky{max-height:68px}.bu-2027-header-balloon{width:calc(var(--size)*.88);height:calc(var(--size)*1.13)}.bu-2027-header-balloon:nth-child(2),.bu-2027-header-balloon:nth-child(6){display:none}}
+@media(prefers-reduced-motion:reduce){.bu-2027-header-balloon{animation:none!important;bottom:auto;top:var(--rest);transform:rotate(-6deg);opacity:.7}.bu-2027-header-star{animation:none!important}}
+@media print{.bu-2027-header-sky{display:none!important}}
+
+/* Entry balloons cross the full display without capturing taps, changing layout or playing audio. */
+.bu-2027-entrance{position:fixed;inset:0;z-index:10020;overflow:hidden;pointer-events:none!important;contain:strict}
+.bu-2027-entrance-balloon{position:absolute;display:block;left:var(--x);bottom:var(--start);width:var(--size);height:calc(var(--size)*1.28);border-radius:52% 52% 48% 48%;background:radial-gradient(ellipse at 30% 20%,#fff9 0 11%,transparent 37%),var(--color);box-shadow:inset -5px -4px 8px #26334745;opacity:0;animation:bu-2027-entrance-rise 3.5s var(--delay) ease-out both}
+.bu-2027-entrance-balloon::before{content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid var(--color)}
+.bu-2027-entrance-balloon::after{content:"";position:absolute;top:calc(100% + 5px);left:50%;width:6px;height:30px;border-left:1px solid #8b8192b0;border-radius:50%;transform:rotate(8deg)}
+@keyframes bu-2027-entrance-rise{0%{transform:translate3d(0,85px,0) rotate(-7deg);opacity:0}12%,72%{opacity:.9}100%{transform:translate3d(var(--drift),-116vh,0) rotate(10deg);opacity:0}}
+@media(prefers-reduced-motion:reduce),print{.bu-2027-entrance{display:none!important}}
