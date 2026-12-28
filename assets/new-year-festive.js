@@ -30,6 +30,22 @@
   }
   header.prepend(layer);watch(header);
  }
+ // Tiny glossy bubbles pop into light and mini fireworks burst inside the hero photo only.
+ function addHeroSparkles(){
+  const hero=document.querySelector('body[data-bu-glass="home"] .hero')||document.querySelector('main > .hero');
+  if(!hero||hero.querySelector('.bu-2027-hero-sky'))return;
+  const layer=document.createElement('div');layer.className='bu-2027-hero-sky';layer.setAttribute('aria-hidden','true');
+  const bubbleColors=['#87dffb','#ffd68d','#ff9bd0','#bca6ff','#a1f2cf'];
+  [[4,18,8.2,-3.2],[12,13,8.9,-7.2],[37,15,9,-4.5],[57,19,7.8,-1.1],[76,23,9.5,-5.4],[91,16,8.4,-2.8],[96,12,7.3,-6.7],[84,14,8.8,-8.1]].forEach(([x,size,dur,delay],n)=>{
+   const wrap=document.createElement('i');wrap.className='bu-2027-hero-bubble';wrap.style.setProperty('--x',x+'%');wrap.style.setProperty('--size',size+'px');wrap.style.setProperty('--duration',dur+'s');wrap.style.setProperty('--delay',delay+'s');wrap.style.setProperty('--tint',bubbleColors[n%bubbleColors.length]);wrap.style.setProperty('--drift',(n%2?18:-13)+'px');layer.append(wrap);
+  });
+  [[90,18,-2],[81,66,-5.4],[11,83,-7.2]].forEach(([x,y,delay],n)=>{
+   const fire=document.createElement('span');fire.className='bu-2027-hero-firework';fire.style.setProperty('--x',x+'%');fire.style.setProperty('--y',y+'%');fire.style.setProperty('--delay',delay+'s');
+   for(let j=0;j<8;j++){const ray=document.createElement('i');ray.style.setProperty('--angle',(j*45)+'deg');ray.style.setProperty('--spark-color',bubbleColors[(n+j)%bubbleColors.length]);fire.append(ray);}
+   layer.append(fire);
+  });
+  hero.append(layer);watch(hero);
+ }
  function addRibbon(){const home=document.querySelector('#new-year-2027');if(home){
   const hero=document.querySelector('.hero-content .hero-eyebrow');
   if(hero){const a=document.createElement('a');a.className='bu-2027-hero';a.href='#new-year-2027';a.setAttribute('aria-label','Welcome 2027, create a free New Year card');const txt=document.createElement('span'),sub=document.createElement('small');txt.textContent='WELCOME 2027';sub.className='bu-2027-hero-status';sub.textContent=Date.now()<midnight?'Coming soon · Celebrate with us':'Happy New Year · Celebrate with us';txt.append(sub);a.append(svg('friends','bu-2027-hero-art'),txt);hero.before(a);watch(a);document.querySelector('.hero')?.classList.add('bu-2027-hero-frame');}
@@ -89,9 +105,9 @@
   document.body.append(layer);setTimeout(()=>layer.remove(),reduced?1300:4200);
  }
  function scheduleParty(){clearTimeout(partyTimer);const wait=midnight-Date.now();if(wait<=0){celebrate();return;}partyTimer=setTimeout(scheduleParty,Math.min(wait,2147483647));}
- function boot(){addHeaderBalloons();addRibbon();decorate();entrance();scheduleParty();document.addEventListener('visibilitychange',()=>{entrance();scheduleParty();});document.addEventListener('click',celebrate,{passive:true});document.querySelectorAll('h2').forEach(h=>{if(h.closest('#new-year-2027')||!h.matches('#states h2,#places h2,#stories h2,#explore h2'))return;const w=document.createElement('span');w.className='bu-2027-title';w.textContent='2027 ✦';w.setAttribute('aria-hidden','true');h.append(w);});
+ function boot(){addHeaderBalloons();addHeroSparkles();addRibbon();decorate();entrance();scheduleParty();document.addEventListener('visibilitychange',()=>{entrance();scheduleParty();});document.addEventListener('click',celebrate,{passive:true});document.querySelectorAll('h2').forEach(h=>{if(h.closest('#new-year-2027')||!h.matches('#states h2,#places h2,#stories h2,#explore h2'))return;const w=document.createElement('span');w.className='bu-2027-title';w.textContent='2027 ✦';w.setAttribute('aria-hidden','true');h.append(w);});
   // Date rollover while an open page remains active. One timer, no per-card intervals.
-  const remove=()=>{if(Date.now()>=end){document.querySelectorAll('.bu-2027-ribbon,.bu-2027-mini,.bu-2027-decor,.bu-2027-title,.bu-2027-friends,.bu-2027-hero,.bu-2027-party,.bu-2027-header-sky,.bu-2027-entrance').forEach(e=>e.remove());document.querySelectorAll('.bu-2027-region,.bu-2027-feature,.bu-2027-relative,.bu-2027-inview,.bu-2027-hero-frame,.bu-2027-header,.bu-2027-header-relative').forEach(e=>e.classList.remove('bu-2027-region','bu-2027-feature','bu-2027-relative','bu-2027-inview','bu-2027-hero-frame','bu-2027-header','bu-2027-header-relative'));document.querySelectorAll('.bu-2027-main-art').forEach(w=>{const art=w.querySelector('.ny-art');if(art)w.replaceWith(art);else w.remove();});visible?.disconnect();clearInterval(timer);}
+  const remove=()=>{if(Date.now()>=end){document.querySelectorAll('.bu-2027-ribbon,.bu-2027-mini,.bu-2027-decor,.bu-2027-title,.bu-2027-friends,.bu-2027-hero,.bu-2027-party,.bu-2027-header-sky,.bu-2027-entrance,.bu-2027-hero-sky').forEach(e=>e.remove());document.querySelectorAll('.bu-2027-region,.bu-2027-feature,.bu-2027-relative,.bu-2027-inview,.bu-2027-hero-frame,.bu-2027-header,.bu-2027-header-relative').forEach(e=>e.classList.remove('bu-2027-region','bu-2027-feature','bu-2027-relative','bu-2027-inview','bu-2027-hero-frame','bu-2027-header','bu-2027-header-relative'));document.querySelectorAll('.bu-2027-main-art').forEach(w=>{const art=w.querySelector('.ny-art');if(art)w.replaceWith(art);else w.remove();});visible?.disconnect();clearInterval(timer);}
    else if(Date.now()>=midnight){const k=document.querySelector('.bu-2027-kicker');if(k)k.textContent='Happy New Year';const h=document.querySelector('.bu-2027-hero-status');if(h)h.textContent='Happy New Year · Celebrate with us';}};
   const timer=setInterval(remove,60000);document.addEventListener('visibilitychange',remove);
  }
