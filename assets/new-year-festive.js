@@ -30,18 +30,19 @@
   }
   header.prepend(layer);watch(header);
  }
- // Tiny glossy bubbles pop into light and mini fireworks burst inside the hero photo only.
+ // Solid floating balloons with knots and strings; bright fireworks cycle around the card edges.
  function addHeroSparkles(){
   const hero=document.querySelector('body[data-bu-glass="home"] .hero')||document.querySelector('main > .hero');
   if(!hero||hero.querySelector('.bu-2027-hero-sky'))return;
   const layer=document.createElement('div');layer.className='bu-2027-hero-sky';layer.setAttribute('aria-hidden','true');
-  const bubbleColors=['#87dffb','#ffd68d','#ff9bd0','#bca6ff','#a1f2cf'];
-  [[4,18,8.2,-3.2],[12,13,8.9,-7.2],[37,15,9,-4.5],[57,19,7.8,-1.1],[76,23,9.5,-5.4],[91,16,8.4,-2.8],[96,12,7.3,-6.7],[84,14,8.8,-8.1]].forEach(([x,size,dur,delay],n)=>{
-   const wrap=document.createElement('i');wrap.className='bu-2027-hero-bubble';wrap.style.setProperty('--x',x+'%');wrap.style.setProperty('--size',size+'px');wrap.style.setProperty('--duration',dur+'s');wrap.style.setProperty('--delay',delay+'s');wrap.style.setProperty('--tint',bubbleColors[n%bubbleColors.length]);wrap.style.setProperty('--drift',(n%2?18:-13)+'px');layer.append(wrap);
+  const colors=['#ff6694','#ffd16d','#61dcef','#bd9bff','#6de6b1','#ff9774'];
+  [[3,30,8.2,-3.2],[12,25,9.1,-6.2],[29,30,9,-1.4],[61,26,8.6,-7.5],[77,34,9.5,-5.4],[90,29,8.4,-2.8],[95,22,7.3,-6.7],[85,26,8.8,-8.1]].forEach(([x,size,dur,delay],n)=>{
+   const track=document.createElement('span');track.className='bu-2027-hero-balloon-track';track.style.setProperty('--x',x+'%');track.style.setProperty('--size',size+'px');track.style.setProperty('--duration',dur+'s');track.style.setProperty('--delay',delay+'s');track.style.setProperty('--color',colors[n%colors.length]);track.style.setProperty('--drift',(n%2?14:-12)+'px');track.style.setProperty('--tilt',(n%2?7:-8)+'deg');
+   const balloon=document.createElement('i');balloon.className='bu-2027-hero-balloon';track.append(balloon);layer.append(track);
   });
-  [[90,18,-2],[81,66,-5.4],[11,83,-7.2]].forEach(([x,y,delay],n)=>{
+  [[84,17,-.25],[82,66,-2.05],[15,78,-3.85]].forEach(([x,y,delay],n)=>{
    const fire=document.createElement('span');fire.className='bu-2027-hero-firework';fire.style.setProperty('--x',x+'%');fire.style.setProperty('--y',y+'%');fire.style.setProperty('--delay',delay+'s');
-   for(let j=0;j<8;j++){const ray=document.createElement('i');ray.style.setProperty('--angle',(j*45)+'deg');ray.style.setProperty('--spark-color',bubbleColors[(n+j)%bubbleColors.length]);fire.append(ray);}
+   for(let j=0;j<12;j++){const ray=document.createElement('i');ray.style.setProperty('--angle',(j*30)+'deg');ray.style.setProperty('--spark-color',colors[(n+j)%colors.length]);fire.append(ray);}
    layer.append(fire);
   });
   hero.append(layer);watch(hero);
