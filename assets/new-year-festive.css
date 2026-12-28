@@ -81,3 +81,14 @@
 .bu-2027-entrance-balloon::after{content:"";position:absolute;top:calc(100% + 5px);left:50%;width:6px;height:30px;border-left:1px solid #8b8192b0;border-radius:50%;transform:rotate(8deg)}
 @keyframes bu-2027-entrance-rise{0%{transform:translate3d(0,85px,0) rotate(-7deg);opacity:0}12%,72%{opacity:.9}100%{transform:translate3d(var(--drift),-116vh,0) rotate(10deg);opacity:0}}
 @media(prefers-reduced-motion:reduce),print{.bu-2027-entrance{display:none!important}}
+
+/* Decorative mini fireworks only inside the hero card, in front of the image but behind its text/search. */
+.bu-2027-hero-sky{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;contain:layout paint;pointer-events:none!important;--burst-radius:42px}
+.bu-2027-hero-bubble{display:block;position:absolute;left:var(--x);bottom:-24px;width:var(--size);height:var(--size);border-radius:50%;border:1px solid var(--tint);background:radial-gradient(circle at 29% 23%,#fff9 0 10%,transparent 35%),radial-gradient(circle at 78% 83%,var(--tint),transparent 64%);box-shadow:inset 0 0 4px #ffffff75,0 0 9px var(--tint);opacity:0;animation:bu-2027-hero-bubble-rise var(--duration) var(--delay) linear infinite;animation-play-state:paused}
+.bu-2027-hero-firework{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
+.bu-2027-hero-firework i{position:absolute;width:4px;height:10px;top:0;left:0;border-radius:50%;background:linear-gradient(#fff,var(--spark-color),transparent);box-shadow:0 0 6px var(--spark-color);opacity:0;transform-origin:50% 0;animation:bu-2027-hero-burst 8.8s var(--delay) ease-out infinite;animation-play-state:paused}
+.hero.bu-2027-inview :is(.bu-2027-hero-bubble,.bu-2027-hero-firework i){animation-play-state:running}
+@keyframes bu-2027-hero-bubble-rise{0%{transform:translate3d(0,0,0) scale(.65);opacity:0}12%{opacity:.62}50%{transform:translate3d(var(--drift),-150px,0) scale(1);opacity:.58}76%{transform:translate3d(0,-230px,0) scale(1.08);opacity:.6}81%{transform:translate3d(0,-246px,0) scale(1.5);opacity:0}100%{opacity:0}}
+@keyframes bu-2027-hero-burst{0%,8%{transform:rotate(var(--angle)) translateY(1px) scale(.25);opacity:0}11%{opacity:.94}21%{transform:rotate(var(--angle)) translateY(var(--burst-radius)) scale(1);opacity:.82}30%,100%{transform:rotate(var(--angle)) translateY(calc(var(--burst-radius)*1.25)) scale(.45);opacity:0}}
+@media(max-width:700px){.bu-2027-hero-sky{--burst-radius:29px}.bu-2027-hero-bubble{width:calc(var(--size)*.8);height:calc(var(--size)*.8)}.bu-2027-hero-firework i{width:3px;height:7px}}
+@media(prefers-reduced-motion:reduce),print{.bu-2027-hero-sky{display:none!important}}
