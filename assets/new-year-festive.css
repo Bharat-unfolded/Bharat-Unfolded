@@ -1,99 +1,31 @@
-/* Short-lived, non-blocking New Year decorations. Only added by the date-gated script. */
-.bu-2027-ribbon{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;max-width:1220px;width:calc(100% - 32px);margin:12px auto 18px;padding:10px 18px;min-height:76px;box-sizing:border-box;border:1px solid #e9c37eaa;border-radius:18px;background:radial-gradient(ellipse at 95% 0%,#9a4b8a66,transparent 65%),linear-gradient(115deg,#142944,#39315e 55%,#16585b);color:#fff5da!important;text-decoration:none!important;box-shadow:0 5px 18px #14213826;overflow:hidden;position:relative;isolation:isolate}
-.bu-2027-ribbon:focus-visible{outline:3px solid #f4c877;outline-offset:3px}
-.bu-2027-kicker{display:block;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.15em;color:#ffe5a5;text-transform:uppercase}
-.bu-2027-ribbon strong{display:block;font:700 clamp(19px,3vw,28px)/1.2 Georgia,serif;color:#fff5df!important;margin:2px 0}
-.bu-2027-ribbon small{display:block;font:500 12px/1.45 system-ui,sans-serif;color:#ffedcd}
-.bu-2027-art{display:block;height:76px;width:128px;pointer-events:none;flex-shrink:0;transform-origin:50% 90%}
-.bu-2027-decor{position:absolute;z-index:3;pointer-events:none;top:7px;right:9px;width:72px;height:72px;filter:drop-shadow(0 2px 3px #16263766);opacity:.98;transform-origin:50% 90%;contain:layout paint}
-.bu-2027-decor svg{width:100%;height:100%;display:block}
-.bu-2027-relative{position:relative!important}
-.bu-2027-feature{border-color:#f4c8759c!important}
-.bu-2027-region{border-color:color-mix(in srgb,var(--region-accent,#d9b870) 75%,#ffe3a2 25%)!important}
-.bu-2027-mini{position:absolute!important;top:7px;left:50%;transform:translateX(-50%);width:30px;height:30px;pointer-events:none;z-index:1;opacity:.94}
-.bu-2027-mini svg{width:100%;height:100%;display:block}
-.bu-2027-title{display:inline-block;font:800 10px/1.3 system-ui,sans-serif;letter-spacing:.09em;margin-left:8px;padding:4px 7px;border-radius:50px;color:#fff4d4;background:linear-gradient(105deg,#9b527f,#287971);vertical-align:middle;white-space:nowrap}
-.bu-2027-main-art{position:relative;min-width:0;align-self:center;display:grid;justify-items:center}
-.bu-2027-main-art .ny-art{grid-area:1/1;max-height:215px!important}
-.bu-2027-main-art .bu-2027-friends{position:absolute;width:66%;height:auto;aspect-ratio:240/144;bottom:-5px;left:17%;filter:drop-shadow(0 4px 6px #37284166);pointer-events:none}
-#new-year-2027 .bu-2027-main-art .ny-art{transform:translateY(-18px)}
-.bu-2027-inview .bu-2027-art,.bu-2027-inview .bu-2027-decor,.bu-2027-inview .bu-2027-friends{animation:bu-2027-bob 3.8s ease-in-out infinite}
-.bu-2027-inview .bu-2027-decor[data-motif="balloons"],.bu-2027-inview .bu-2027-decor[data-motif="gift"]{animation:bu-2027-sway 4.8s ease-in-out infinite}
-@keyframes bu-2027-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-@keyframes bu-2027-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
-@media(max-width:700px){
- .bu-2027-ribbon{width:calc(100% - 24px);padding:9px 11px;margin:9px auto 14px;min-height:66px;border-radius:14px}
- .bu-2027-art{width:86px;height:59px}
- .bu-2027-ribbon small{font-size:11px}
- .bu-2027-decor{width:52px;height:52px;top:5px;right:6px}
- .bu-2027-mini{width:25px;height:25px;top:8px}
- .bu-2027-main-art .bu-2027-friends{width:100%;left:0;bottom:-14px}
- #new-year-2027 .bu-2027-main-art .ny-art{transform:translateY(-15px)}
-}
-@media(prefers-reduced-motion:reduce){.bu-2027-inview .bu-2027-art,.bu-2027-inview .bu-2027-decor,.bu-2027-inview .bu-2027-friends{animation:none!important}}
-@media print{.bu-2027-ribbon,.bu-2027-decor,.bu-2027-mini,.bu-2027-title,.bu-2027-friends{display:none!important}}
+/* Seasonal compatibility stylesheet: Makar Sankranti 2027. */
+.bu-2027-ribbon,.bu-2027-mini,.bu-2027-decor,.bu-2027-title,.bu-2027-friends,.bu-2027-hero,.bu-2027-party,.bu-2027-header-sky,.bu-2027-entrance,.bu-2027-hero-sky,#new-year-2027{display:none!important}
+.bu-sankranti-banner{box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,31%);align-items:center;gap:12px;max-width:1120px;margin:16px auto 0;padding:clamp(14px,2.5vw,30px) clamp(16px,4vw,36px);border:1px solid #e2ad5a;border-radius:22px;background:linear-gradient(115deg,#fff1ce 0%,#fff8e9 56%,#f9d98d 100%);color:#382c24!important;box-shadow:0 6px 20px #5e3f1f15;text-decoration:none!important;min-width:0;}
+.bu-sankranti-banner::before{content:"";position:absolute;inset:6px;border:1px solid #bd713333;border-radius:16px;pointer-events:none;z-index:-1}
+.bu-sankranti-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:6px;line-height:1.35}
+.bu-sankranti-kicker{font:750 11px/1.3 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8b3f17}
+.bu-sankranti-heading{font:800 clamp(21px,3vw,36px)/1.14 Georgia,serif;color:#733c23;letter-spacing:-.025em;}
+.bu-sankranti-desc{font:500 clamp(12px,1.35vw,15px)/1.5 system-ui,sans-serif;color:#514338;max-width:52ch;}
+.bu-sankranti-link{display:inline-flex;align-items:center;gap:6px;margin-top:4px;color:#155e54;font:750 12px/1.35 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;}
+.bu-sankranti-banner:focus-visible{outline:3px solid #0c6359;outline-offset:3px}
+.bu-sankranti-art{display:block;width:100%;height:auto;max-height:168px;overflow:visible;pointer-events:none;user-select:none}
+.bu-sankranti-kite{transform-box:fill-box;transform-origin:50% 50%;animation:buSankrantiSway 4.8s ease-in-out infinite alternate}
+.bu-sankranti-kite:nth-of-type(2){animation-delay:-1.4s;animation-duration:5.6s}.bu-sankranti-kite:nth-of-type(3){animation-delay:-2.6s;animation-duration:4.4s}
+@keyframes buSankrantiSway{from{transform:translate(-1px,1px) rotate(-4deg)}to{transform:translate(2px,-3px) rotate(5deg)}}
+.bu-sankranti-banner:not(.bu-sankranti-visible) .bu-sankranti-kite,.bu-sankranti-paused .bu-sankranti-kite{animation-play-state:paused}
+.bu-sankranti-ribbon{max-width:unset;margin:0 0 18px;padding:12px 18px;border-radius:15px;grid-template-columns:minmax(0,1fr) 92px;gap:6px}
+.bu-sankranti-ribbon .bu-sankranti-heading{font-size:clamp(17px,2vw,23px)}
+.bu-sankranti-ribbon .bu-sankranti-desc{font-size:12px}
+.bu-sankranti-ribbon .bu-sankranti-art{max-height:74px}
+.bu-sankranti-home{padding:0 16px;margin:0 auto;max-width:1240px}
+@media(max-width:600px){.bu-sankranti-home{padding:0 12px}.bu-sankranti-banner{grid-template-columns:minmax(0,1fr) 100px;padding:15px 13px;gap:5px;border-radius:16px;margin-top:10px}.bu-sankranti-ribbon{margin:0 0 14px;grid-template-columns:minmax(0,1fr) 68px;padding:10px}.bu-sankranti-copy{gap:4px}.bu-sankranti-heading{font-size:22px}.bu-sankranti-ribbon .bu-sankranti-heading{font-size:17px}.bu-sankranti-kicker{font-size:10px}.bu-sankranti-desc{font-size:12px}.bu-sankranti-art{max-height:120px}}
+@media(prefers-reduced-motion:reduce){.bu-sankranti-kite{animation:none!important}}
 
-/* Keep the countdown artwork and the two children separate, even on narrow phones. */
-.bu-2027-main-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
-#new-year-2027 .bu-2027-main-art .ny-art{width:min(100%,220px);max-height:155px!important;animation:none!important;transform:none!important}
-.bu-2027-main-art .bu-2027-friends{position:relative;width:min(67%,192px);left:auto;bottom:auto;flex-shrink:0;margin-top:-2px}
-@media(max-width:700px){#new-year-2027 .bu-2027-main-art .ny-art{max-height:90px!important}.bu-2027-main-art .bu-2027-friends{width:100%;margin-top:3px}}
-
-/* Above-the-fold welcome is part of the hero, not a new obstructive popup. */
-.bu-2027-hero{display:inline-flex!important;align-items:center;gap:7px;max-width:100%;margin:0 0 9px;padding:3px 11px 3px 5px;border:1px solid #ffdb93c9;border-radius:16px;background:linear-gradient(100deg,#813e7ccc,#224d70de 58%,#1d6c63ee);box-shadow:0 5px 16px #14223b30;color:#fff4cf!important;text-decoration:none!important;font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.12em;vertical-align:middle;text-align:left}
-.bu-2027-hero small{display:block;font-size:10px;font-weight:600;letter-spacing:0;line-height:1.4;color:#fff2d2}
-.bu-2027-hero-art{display:block;width:70px;height:43px;flex:none;pointer-events:none;transform-origin:50% 90%}
-.bu-2027-hero-frame{border-color:#f6d38ea1!important}
-.bu-2027-inview .bu-2027-hero-art{animation:bu-2027-bob 3.5s ease-in-out infinite}
-@media(max-width:700px){.bu-2027-hero{font-size:12px;padding:2px 8px 2px 4px;margin-bottom:7px}.bu-2027-hero-art{width:54px;height:35px}.bu-2027-hero small{font-size:9px}}
-.bu-2027-party{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none!important;contain:strict}
-.bu-2027-party-message{position:absolute;top:11%;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 clamp(20px,5vw,46px)/1.1 Georgia,serif;color:#fff8d9;padding:13px 20px;border-radius:18px;border:1px solid #ffdb8f;background:linear-gradient(110deg,#32294eee,#2b5867ee);text-shadow:0 2px 8px #000;box-shadow:0 12px 30px #1e254b66}
-.bu-2027-confetti{position:absolute;left:var(--x);top:-25px;width:7px;height:12px;animation:bu-2027-paper 3.1s var(--d) ease-in forwards}
-@keyframes bu-2027-paper{from{transform:translate3d(0,-20px,0) rotate(0)}to{transform:translate3d(var(--drift),105vh,0) rotate(var(--spin));opacity:0.3}}
-.bu-2027-balloon{position:absolute;left:var(--x);bottom:-90px;width:34px;height:46px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 30% 20%,#ffffffa0,transparent 30%),var(--balloon);box-shadow:inset -5px -4px 7px #0002;animation:bu-2027-float 3.8s var(--d) ease-out forwards}
-.bu-2027-balloon::after{content:"";position:absolute;height:31px;width:1px;background:#e4e0c6;left:50%;top:100%}
-@keyframes bu-2027-float{0%{transform:translate3d(0,0,0) rotate(-5deg)}100%{transform:translate3d(var(--drift),-115vh,0) rotate(6deg);opacity:.25}}
-.bu-2027-firework{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
-.bu-2027-firework i{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;transform:rotate(var(--angle));opacity:0;animation:bu-2027-burst 1.4s var(--d) ease-out forwards}
-@keyframes bu-2027-burst{0%{transform:rotate(var(--angle)) translateX(0);opacity:0}14%{opacity:1}85%{opacity:.8}100%{transform:rotate(var(--angle)) translateX(90px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.bu-2027-inview .bu-2027-hero-art{animation:none!important}}
-@media print{.bu-2027-hero,.bu-2027-party{display:none!important}}
-
-/* Festive header: rising glossy balloons and soft sparkles behind navigation, clipped to its rounded edge. */
-.bu-2027-header{isolation:isolate}
-.bu-2027-header-relative{position:relative}
-.bu-2027-header-sky{position:absolute;z-index:-1;inset:0 0 auto;height:100%;max-height:82px;border-radius:inherit;overflow:hidden;pointer-events:none!important;contain:layout paint;isolation:isolate;background:radial-gradient(ellipse at 5% 0%,#be507e75,transparent 48%),radial-gradient(ellipse at 95% 100%,#a16ac074,transparent 48%),linear-gradient(95deg,#8c305e43,#17473f18 48%,#553c7d51)}
-.bu-2027-header-balloon{position:absolute;display:block;left:var(--x);bottom:-58px;width:var(--size);height:calc(var(--size)*1.28);border-radius:52% 52% 48% 48%;background:radial-gradient(ellipse at 30% 20%,#fff9 0 11%,transparent 37%),var(--color);box-shadow:inset -3px -4px 5px #26334755;opacity:.81;transform:translate3d(0,-65px,0);animation:bu-2027-header-rise var(--duration) var(--delay) linear infinite;animation-play-state:paused}
-.bu-2027-header-balloon::before{content:"";position:absolute;bottom:-3px;left:calc(50% - 3px);border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:4px solid var(--color)}
-.bu-2027-header-balloon::after{content:"";position:absolute;top:calc(100% + 4px);left:50%;width:5px;height:16px;border-left:1px solid #fff9;border-radius:50%;transform:rotate(8deg)}
-.bu-2027-header-star{position:absolute;left:var(--x);top:var(--y);width:9px;height:9px;background:#ffe7a6;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 37%);opacity:.7;animation:bu-2027-header-glint 3.4s var(--delay) ease-in-out infinite;animation-play-state:paused}
-.bu-2027-header.bu-2027-inview :is(.bu-2027-header-balloon,.bu-2027-header-star){animation-play-state:running}
-@keyframes bu-2027-header-rise{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}10%,85%{opacity:.81}50%{transform:translate3d(var(--drift),-72px,0) rotate(7deg)}100%{transform:translate3d(0,-153px,0) rotate(-5deg);opacity:0}}
-@keyframes bu-2027-header-glint{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:.94;transform:scale(1.16)}}
-@media(max-width:700px){.bu-2027-header-sky{max-height:68px}.bu-2027-header-balloon{width:calc(var(--size)*.88);height:calc(var(--size)*1.13)}.bu-2027-header-balloon:nth-child(2),.bu-2027-header-balloon:nth-child(6){display:none}}
-@media(prefers-reduced-motion:reduce){.bu-2027-header-balloon{animation:none!important;bottom:auto;top:var(--rest);transform:rotate(-6deg);opacity:.7}.bu-2027-header-star{animation:none!important}}
-@media print{.bu-2027-header-sky{display:none!important}}
-
-/* Entry balloons cross the full display without capturing taps, changing layout or playing audio. */
-.bu-2027-entrance{position:fixed;inset:0;z-index:10020;overflow:hidden;pointer-events:none!important;contain:strict}
-.bu-2027-entrance-balloon{position:absolute;display:block;left:var(--x);bottom:var(--start);width:var(--size);height:calc(var(--size)*1.28);border-radius:52% 52% 48% 48%;background:radial-gradient(ellipse at 30% 20%,#fff9 0 11%,transparent 37%),var(--color);box-shadow:inset -5px -4px 8px #26334745;opacity:0;animation:bu-2027-entrance-rise 3.5s var(--delay) ease-out both}
-.bu-2027-entrance-balloon::before{content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid var(--color)}
-.bu-2027-entrance-balloon::after{content:"";position:absolute;top:calc(100% + 5px);left:50%;width:6px;height:30px;border-left:1px solid #8b8192b0;border-radius:50%;transform:rotate(8deg)}
-@keyframes bu-2027-entrance-rise{0%{transform:translate3d(0,85px,0) rotate(-7deg);opacity:0}12%,72%{opacity:.9}100%{transform:translate3d(var(--drift),-116vh,0) rotate(10deg);opacity:0}}
-@media(prefers-reduced-motion:reduce),print{.bu-2027-entrance{display:none!important}}
-
-/* Glossy, solid balloons with visible knots/strings and bright, staggered fireworks inside the hero. */
-.bu-2027-hero-sky{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;contain:layout paint;pointer-events:none!important;--burst-radius:54px}
-.bu-2027-hero-balloon-track{position:absolute;left:var(--x);top:100%;height:100%;width:var(--size);animation:bu-2027-hero-rise var(--duration) var(--delay) linear infinite;animation-play-state:paused;opacity:0}
-.bu-2027-hero-balloon{position:absolute;top:0;left:0;display:block;width:100%;height:calc(var(--size)*1.28);border-radius:52% 52% 48% 48%;background:radial-gradient(ellipse at 29% 20%,#fff 0 4%,#ffffffa0 5% 12%,transparent 34%),var(--color);box-shadow:inset -5px -5px 8px #33152b55,0 2px 6px #181c3244;border:1px solid #ffffff50;transform:rotate(var(--tilt))}
-.bu-2027-hero-balloon::before{content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:6px solid var(--color)}
-.bu-2027-hero-balloon::after{content:"";position:absolute;top:calc(100% + 4px);left:50%;width:7px;height:23px;border-left:1.5px solid #ffe8d9;border-radius:55%;transform:rotate(10deg)}
-.bu-2027-hero-firework{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
-.bu-2027-hero-firework::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:#fff3bb;border-radius:50%;box-shadow:0 0 18px 5px #ffdb70;opacity:0;animation:bu-2027-hero-flash 5.4s var(--delay) linear infinite;animation-play-state:paused}
-.bu-2027-hero-firework i{position:absolute;width:4px;height:14px;top:0;left:-2px;border-radius:4px;background:linear-gradient(#fff,var(--spark-color) 38%,transparent);box-shadow:0 0 7px var(--spark-color);opacity:0;transform-origin:50% 0;animation:bu-2027-hero-burst 5.4s var(--delay) ease-out infinite;animation-play-state:paused}
-.hero.bu-2027-inview :is(.bu-2027-hero-balloon-track,.bu-2027-hero-firework i),.hero.bu-2027-inview .bu-2027-hero-firework::before{animation-play-state:running}
-@keyframes bu-2027-hero-rise{0%{transform:translate3d(0,0,0);opacity:0}8%,84%{opacity:.96}50%{transform:translate3d(var(--drift),-57%,0)}100%{transform:translate3d(0,-122%,0);opacity:0}}
-@keyframes bu-2027-hero-burst{0%{transform:rotate(var(--angle)) translateY(0) scale(.25);opacity:0}4%{opacity:1}18%{transform:rotate(var(--angle)) translateY(var(--burst-radius)) scale(1);opacity:1}34%{transform:rotate(var(--angle)) translateY(calc(var(--burst-radius)*1.3)) scale(.5);opacity:0}100%{opacity:0}}
-@keyframes bu-2027-hero-flash{0%{opacity:0;transform:scale(.5)}4%{opacity:1;transform:scale(1.2)}13%,100%{opacity:0;transform:scale(.3)}}
-@media(max-width:700px){.bu-2027-hero-sky{--burst-radius:36px}.bu-2027-hero-balloon-track{width:calc(var(--size)*.82)}.bu-2027-hero-balloon{height:calc(var(--size)*1.05)}.bu-2027-hero-balloon::after{height:18px}.bu-2027-hero-firework i{width:3px;height:10px}}
-@media(prefers-reduced-motion:reduce),print{.bu-2027-hero-sky{display:none!important}}
+.bu-sankranti-header-relative{position:relative!important}
+.bu-sankranti-header-mark{position:absolute;pointer-events:none;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#fac34b 0%,#dc5b42 25%,#137e78 50%,#9c55c8 75%,#fac34b 100%);opacity:.85;border-radius:0 0 3px 3px}
+.bu-sankranti-chip{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:0 0 9px;padding:5px 10px;border:1px solid #ffd37d;color:#fff2cb!important;background:#3b3026e6;border-radius:99px;text-decoration:none!important;font:650 11px/1.2 system-ui,sans-serif}
+.bu-sankranti-chip svg{width:15px;height:18px;flex:none;animation:buSankrantiSway 4s ease-in-out infinite alternate}
+.bu-sankranti-chip:focus-visible{outline:2px solid #ffe0a0;outline-offset:3px}
+.bu-sankranti-paused .bu-sankranti-chip svg{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.bu-sankranti-chip svg{animation:none!important}}
+#bu-sankranti-festival{scroll-margin-top:115px}

@@ -1,116 +1,42 @@
-/* Welcome 2027: one lightweight local SVG sprite, no extra photo/video or autoplay sound. */
+/* Seasonal site decoration; stable asset URL keeps all public pages in sync. */
 (()=>{'use strict';
- const start=Date.parse('2026-12-27T00:00:00+05:30'), end=Date.parse('2027-01-08T00:00:00+05:30'), midnight=Date.parse('2027-01-01T00:00:00+05:30');
- const now=Date.now();if(now<start||now>=end||document.documentElement.dataset.buNewYear==='on')return;
- document.documentElement.dataset.buNewYear='on';
- const NS='http://www.w3.org/2000/svg',href='/assets/new-year-festive.svg?v=20261227',motifs=['girl-wave','boy-wave','balloons','gift','friends'];
- const svg=(kind,cls)=>{const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',kind==='friends'?'0 0 240 144':'0 0 144 144');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');if(cls)s.setAttribute('class',cls);const u=document.createElementNS(NS,'use');u.setAttribute('href',href+'#'+kind);s.append(u);return s;};
- const visible=('IntersectionObserver' in window)?new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('bu-2027-inview',e.isIntersecting)),{rootMargin:'25px'}):null;
- const watch=el=>{if(visible)visible.observe(el);};
- const greeting=['New year, new adventures','New year, new destinations','Here’s to beautiful memories','Travel, smile and explore','A fresh start, a brighter journey'];
- const path=location.pathname,seed=Array.from(path).reduce((a,c)=>a+c.charCodeAt(0),0);let i=0;
- // A single clipped decoration behind the real header controls. No canvas, listeners per balloon, or external assets.
- function addHeaderBalloons(){
-  const header=document.querySelector('.bu-site-header')||document.querySelector('body > header');
-  if(!header||header.classList.contains('bu-2027-header'))return;
-  header.classList.add('bu-2027-header');
-  if(getComputedStyle(header).position==='static')header.classList.add('bu-2027-header-relative');
-  const layer=document.createElement('div');layer.className='bu-2027-header-sky';layer.setAttribute('aria-hidden','true');
-  const balloons=[
-   [7,26,'#fa739f',7.4,-2.2,-13],[16,20,'#ffc865',6.9,-5.1,11],
-   [28,29,'#52d9eb',8.1,-3.8,-12],[42,22,'#c49aff',7.5,-6.4,10],
-   [58,26,'#ff80ad',7.8,-1.3,-16],[72,22,'#6de6b1',7.1,-4.5,13],
-   [85,29,'#f8cb70',8.4,-2.8,-11],[94,22,'#9dd7ff',7.4,-5.7,10]
-  ];
-  balloons.forEach(([x,size,color,duration,delay,drift],i)=>{
-   const b=document.createElement('i');b.className='bu-2027-header-balloon';b.style.setProperty('--x',x+'%');b.style.setProperty('--size',size+'px');b.style.setProperty('--color',color);b.style.setProperty('--duration',duration+'s');b.style.setProperty('--delay',delay+'s');b.style.setProperty('--drift',drift+'px');b.style.setProperty('--rest',((i%3)*18-5)+'px');layer.append(b);
-  });
-  for(const [x,y,delay] of [[4,21,-1],[22,10,-2],[51,20,-.4],[78,12,-2.6],[97,39,-1.6]]){
-   const star=document.createElement('i');star.className='bu-2027-header-star';star.style.setProperty('--x',x+'%');star.style.setProperty('--y',y+'px');star.style.setProperty('--delay',delay+'s');layer.append(star);
+ const start=Date.parse('2027-01-02T00:00:00+05:30');
+ const greeting=Date.parse('2027-01-14T00:00:00+05:30');
+ const end=Date.parse('2027-01-16T00:00:00+05:30');
+ const now=Date.now();if(now<start||now>=end||document.documentElement.dataset.buSankranti==='on')return;
+ document.documentElement.dataset.buSankranti='on';
+ const art='<svg class="bu-sankranti-art" viewBox="0 0 250 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="bu-sk-sun"><stop stop-color="#ffec9a"/><stop offset="1" stop-color="#efad36"/></radialGradient><linearGradient id="bu-sk-gud" x2="1" y2="1"><stop stop-color="#b96a35"/><stop offset="1" stop-color="#854420"/></linearGradient></defs><circle cx="180" cy="49" r="35" fill="url(#bu-sk-sun)" opacity=".95"/><g stroke="#d98a31" stroke-width="2.4" stroke-linecap="round" opacity=".75"><path d="M180 6V0M180 96v-6M137 49h-7M223 49h7M150 19l-6-6M210 19l6-6M150 79l-6 6M210 79l6 6"/></g><g fill="none" stroke="#806138" stroke-width="1.1" opacity=".7"><path d="M59 66Q73 88 48 111T34 163M112 43Q123 76 95 108T95 166M202 89Q219 121 188 161"/></g><g class="bu-sankranti-kite"><path d="M59 10L90 40 59 78 27 40Z" fill="#dc5b42" stroke="#8e3c28" stroke-width="1.8"/><path d="M59 10L59 78 27 40Z" fill="#fac34b"/><path d="M27 40Q59 21 90 40M59 10v68" fill="none" stroke="#fff4ce" stroke-width="1.4"/><path d="M59 77l-9 11 10-3 6 6z" fill="#bc4a37"/></g><g class="bu-sankranti-kite"><path d="M116 0L139 24 112 57 92 27Z" fill="#137e78" stroke="#176760" stroke-width="1.6"/><path d="M116 0L112 57 92 27Z" fill="#58c4a7"/><path d="M92 27Q116 13 139 24M116 0l-4 57" fill="none" stroke="#e8fff2" stroke-width="1.2"/><path d="M112 57l-6 8 7-2 6 5z" fill="#137e78"/></g><g class="bu-sankranti-kite"><path d="M203 33L230 61 202 100 175 62Z" fill="#9c55c8" stroke="#613582" stroke-width="1.8"/><path d="M203 33L202 100 175 62Z" fill="#ec829f"/><path d="M175 62Q203 44 230 61M203 33l-1 67" fill="none" stroke="#ffe5f5" stroke-width="1.3"/><path d="M202 100l-8 10 10-4 7 7z" fill="#8050ac"/></g><ellipse cx="154" cy="150" rx="67" ry="15" fill="#ac732c" opacity=".19"/><ellipse cx="154" cy="145" rx="67" ry="19" fill="#a85826"/><ellipse cx="154" cy="141" rx="64" ry="16" fill="#f9cf78" stroke="#d99b3c" stroke-width="2"/><g fill="url(#bu-sk-gud)" stroke="#8c4f29" stroke-width="1.2"><circle cx="126" cy="135" r="17"/><circle cx="151" cy="131" r="20"/><circle cx="175" cy="137" r="18"/></g><g fill="#ffe4a5" opacity=".87"><ellipse cx="120" cy="128" rx="2.6" ry="1.2" transform="rotate(-30 120 128)"/><ellipse cx="130" cy="138" rx="2" ry="1.1"/><ellipse cx="143" cy="123" rx="2.8" ry="1.2"/><ellipse cx="155" cy="129" rx="2.2" ry="1.1" transform="rotate(40 155 129)"/><ellipse cx="147" cy="138" rx="2.2" ry="1"/><ellipse cx="169" cy="130" rx="2.5" ry="1.2"/><ellipse cx="181" cy="140" rx="2.4" ry="1"/><ellipse cx="175" cy="144" rx="2" ry="1"/><ellipse cx="158" cy="117" rx="2.5" ry="1"/><ellipse cx="116" cy="138" rx="2.2" ry="1"/></g></svg>';
+ let banner=null,wrap=null,chip=null,headerMark=null,header=null,observer=null,timer=0;
+ function update(){
+  clearTimeout(timer);
+  const t=Date.now();if(t>=end){wrap?.remove();banner?.remove();chip?.remove();headerMark?.remove();header?.classList.remove('bu-sankranti-header-relative');observer?.disconnect();delete document.documentElement.dataset.buSankranti;document.documentElement.classList.remove('bu-sankranti-paused');document.removeEventListener('visibilitychange',visibility);return;}
+  const festive=t>=greeting;
+  banner.querySelector('.bu-sankranti-kicker').textContent=festive?'Festival of the sun · 14–15 January':'Upcoming festival · 14–15 January';
+  banner.querySelector('.bu-sankranti-heading').textContent=festive?'Happy Makar Sankranti!':'Makar Sankranti is coming!';
+  if(chip)chip.querySelector('span').textContent=festive?'Happy Makar Sankranti · 14–15 Jan':'Coming soon · Makar Sankranti · 14–15 Jan';
+  timer=setTimeout(update,Math.max(1,Math.min((festive?end:greeting)-t,2147483647)));
+ }
+ function visibility(){document.documentElement.classList.toggle('bu-sankranti-paused',document.hidden);update();}
+ function boot(){
+  if(Date.now()>=end||document.querySelector('.bu-sankranti-banner'))return;
+  // Fetch the revisioned stylesheet for pages whose older stylesheet is still cached.
+  if(!document.querySelector('link[href="/assets/new-year-festive.css?v=20270102-sankranti"]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/new-year-festive.css?v=20270102-sankranti';document.head.append(link);}
+  const home=document.querySelector('body[data-bu-glass="home"] .hero');
+  const title=document.querySelector('main h1, .wrap h1, h1');
+  if(!home&&!title)return;
+  banner=document.createElement('a');banner.href='/festival-calendar.html';banner.className='bu-sankranti-banner'+(home?'':' bu-sankranti-ribbon');
+  banner.innerHTML='<span class="bu-sankranti-copy"><span class="bu-sankranti-kicker"></span><span class="bu-sankranti-heading"></span><span class="bu-sankranti-desc">'+(home?'Golden skies, colourful kites and the sweetness of til-gud. Discover India’s harvest traditions.':'Colourful kites, sunshine and sweet til-gud.')+'</span><span class="bu-sankranti-link">Explore festival traditions ↗</span></span>'+art;
+  if(home){wrap=document.createElement('div');wrap.className='bu-sankranti-home';wrap.append(banner);const stories=document.querySelector('#stories');(stories||home).insertAdjacentElement(stories?'beforebegin':'afterend',wrap);}
+  else title.before(banner);
+  if(home){
+   const eyebrow=home.querySelector('.hero-eyebrow');
+   if(eyebrow){chip=document.createElement('a');chip.href='#bu-sankranti-festival';chip.className='bu-sankranti-chip';chip.innerHTML='<svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1L24 11 13 24 2 11Z" fill="#e36b4f" stroke="#fff0be"/><path d="M13 1v23L2 11Z" fill="#ffd263"/><path d="M2 11Q13 5 24 11M13 1v23M13 24q-7 4 0 6" fill="none" stroke="#fff3cb" stroke-width="1"/></svg><span></span>';wrap.id='bu-sankranti-festival';eyebrow.before(chip);}
   }
-  header.prepend(layer);watch(header);
- }
- // Solid floating balloons with knots and strings; bright fireworks cycle around the card edges.
- function addHeroSparkles(){
-  const hero=document.querySelector('body[data-bu-glass="home"] .hero')||document.querySelector('main > .hero');
-  if(!hero||hero.querySelector('.bu-2027-hero-sky'))return;
-  const layer=document.createElement('div');layer.className='bu-2027-hero-sky';layer.setAttribute('aria-hidden','true');
-  const colors=['#ff6694','#ffd16d','#61dcef','#bd9bff','#6de6b1','#ff9774'];
-  [[3,30,8.2,-3.2],[12,25,9.1,-6.2],[29,30,9,-1.4],[61,26,8.6,-7.5],[77,34,9.5,-5.4],[90,29,8.4,-2.8],[95,22,7.3,-6.7],[85,26,8.8,-8.1]].forEach(([x,size,dur,delay],n)=>{
-   const track=document.createElement('span');track.className='bu-2027-hero-balloon-track';track.style.setProperty('--x',x+'%');track.style.setProperty('--size',size+'px');track.style.setProperty('--duration',dur+'s');track.style.setProperty('--delay',delay+'s');track.style.setProperty('--color',colors[n%colors.length]);track.style.setProperty('--drift',(n%2?14:-12)+'px');track.style.setProperty('--tilt',(n%2?7:-8)+'deg');
-   const balloon=document.createElement('i');balloon.className='bu-2027-hero-balloon';track.append(balloon);layer.append(track);
-  });
-  [[84,17,-.25],[82,66,-2.05],[15,78,-3.85]].forEach(([x,y,delay],n)=>{
-   const fire=document.createElement('span');fire.className='bu-2027-hero-firework';fire.style.setProperty('--x',x+'%');fire.style.setProperty('--y',y+'%');fire.style.setProperty('--delay',delay+'s');
-   for(let j=0;j<12;j++){const ray=document.createElement('i');ray.style.setProperty('--angle',(j*30)+'deg');ray.style.setProperty('--spark-color',colors[(n+j)%colors.length]);fire.append(ray);}
-   layer.append(fire);
-  });
-  hero.append(layer);watch(hero);
- }
- function addRibbon(){const home=document.querySelector('#new-year-2027');if(home){
-  const hero=document.querySelector('.hero-content .hero-eyebrow');
-  if(hero){const a=document.createElement('a');a.className='bu-2027-hero';a.href='#new-year-2027';a.setAttribute('aria-label','Welcome 2027, create a free New Year card');const txt=document.createElement('span'),sub=document.createElement('small');txt.textContent='WELCOME 2027';sub.className='bu-2027-hero-status';sub.textContent=Date.now()<midnight?'Coming soon · Celebrate with us':'Happy New Year · Celebrate with us';txt.append(sub);a.append(svg('friends','bu-2027-hero-art'),txt);hero.before(a);watch(a);document.querySelector('.hero')?.classList.add('bu-2027-hero-frame');}
-
-  const art=home.querySelector('.ny-art');if(art){const wrap=document.createElement('div');wrap.className='bu-2027-main-art';art.before(wrap);wrap.append(art,svg('friends','bu-2027-friends'));watch(wrap);}
-  const badge=home.querySelector('#ny-badge');if(badge&&Date.now()<midnight)badge.textContent='✦ Welcome 2027 · Coming soon';
-  return;
- }
- // Avoid changing tool forms, share/export templates and site navigation. Add before the first meaningful H1.
- const h=document.querySelector('main h1, .wrap h1, h1');if(!h)return;
- const anchor=document.createElement('a');anchor.className='bu-2027-ribbon';anchor.href='/new-year.html';anchor.setAttribute('aria-label','Welcome 2027, create your free New Year wishes card');
- const c=document.createElement('div'),k=document.createElement('span'),b=document.createElement('strong'),p=document.createElement('small');k.className='bu-2027-kicker';k.textContent=now<midnight?'2027 · Coming soon':'Happy New Year';b.textContent='Welcome 2027 ✨';p.textContent=greeting[seed%greeting.length]+' · Make your wishes card ↗';c.append(k,b,p);anchor.append(c,svg(motifs[seed%motifs.length],'bu-2027-art'));
- const host=h.closest('section,article')||h;host.before(anchor);watch(anchor);
- }
- function decorate(){
-  // Preserve every existing region icon and its search/arrow layout.
-  document.querySelectorAll('#stateGrid .state,#utGrid .state').forEach((e,j)=>{if(e.classList.contains('bu-2027-region'))return;e.classList.add('bu-2027-region');const s=document.createElement('span');s.className='bu-2027-mini';s.setAttribute('aria-hidden','true');s.append(svg(motifs[j%motifs.length]));e.append(s);});
-  // Decorative art on media, never on text, controls, forms, map or Drone Art canvas.
-  document.querySelectorAll('.feature,.place,.place-card,.destination-card,.topic').forEach(e=>{
-   if(e.classList.contains('bu-2027-feature')||e.closest('#new-year-2027,form,.bu-drone-card,#india-map'))return;
-   const media=e.querySelector(':scope > img, :scope > .card-video-wrap, :scope > .place-image, :scope > .place-media, :scope > picture');
-   if(!media)return;const parent=media.matches('img,picture')?e:media;
-   if(getComputedStyle(parent).position==='static')parent.classList.add('bu-2027-relative');
-   e.classList.add('bu-2027-feature');const d=document.createElement('span'),kind=motifs[(seed+i++)%motifs.length];d.className='bu-2027-decor';d.dataset.motif=kind;d.setAttribute('aria-hidden','true');d.append(svg(kind));parent.append(d);watch(parent);
-  });
- }
- // January 1 IST only. One small celebration per visiting browser tab/session.
- const partyEnd=Date.parse('2027-01-02T00:00:00+05:30');let partyDone=false,partyTimer=0;
- // Before New Year, a short full-screen balloon welcome, just once per visiting tab.
- let entranceDone=false;
- function entrance(){
-  const time=Date.now();if(entranceDone||time<start||time>=midnight||document.hidden)return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){entranceDone=true;return;}
-  try{if(sessionStorage.getItem('bu-new-year-2027-entrance')==='1'){entranceDone=true;return;}sessionStorage.setItem('bu-new-year-2027-entrance','1');}catch(_){}
-  entranceDone=true;
-  const layer=document.createElement('div');layer.className='bu-2027-entrance';layer.setAttribute('aria-hidden','true');
-  const colors=['#fa739f','#ffd16d','#52d9eb','#bda0ff','#6de6b1','#ff8e70'];
-  const mobile=innerWidth<700,total=mobile?10:16;
-  for(let n=0;n<total;n++){
-   const b=document.createElement('i');b.className='bu-2027-entrance-balloon';b.style.setProperty('--x',(3+((n*41)%91))+'%');b.style.setProperty('--size',(mobile?28+(n%4)*6:40+(n%4)*9)+'px');b.style.setProperty('--color',colors[n%colors.length]);b.style.setProperty('--delay',(n%5*.12)+'s');b.style.setProperty('--drift',((n%2?1:-1)*(18+(n%4)*13))+'px');b.style.setProperty('--start',-(n%3)*35+'px');layer.append(b);
-  }
-  document.body.append(layer);setTimeout(()=>layer.remove(),4300);
- }
- function celebrate(){
-  const time=Date.now();if(partyDone||time<midnight||time>=partyEnd||document.hidden)return;
-  try{if(sessionStorage.getItem('bu-new-year-2027-party')==='1'){partyDone=true;return;}sessionStorage.setItem('bu-new-year-2027-party','1');}catch(_){}
-  partyDone=true;
-  const layer=document.createElement('div');layer.className='bu-2027-party';layer.setAttribute('aria-hidden','true');
-  const message=document.createElement('div');message.className='bu-2027-party-message';message.textContent='Happy New Year 2027!';layer.append(message);
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced){
-   const colors=['#ff73aa','#ffe077','#9ce7fd','#a7f0b2','#b9a2ff','#fd8e58'];const mobile=innerWidth<700;const total=mobile?26:44;
-   for(let n=0;n<total;n++){const p=document.createElement('i');p.className='bu-2027-confetti';p.style.setProperty('--x',((n*37)%100)+'vw');p.style.setProperty('--d',((n%7)*.085)+'s');p.style.setProperty('--drift',((n%2?1:-1)*(22+(n%5)*23))+'px');p.style.setProperty('--spin',((n%2?1:-1)*(290+n*14))+'deg');p.style.background=colors[n%colors.length];p.style.borderRadius=n%3===0?'50%':'1px';layer.append(p);}
-   for(let n=0;n<(mobile?4:7);n++){const p=document.createElement('div');p.className='bu-2027-balloon';p.style.setProperty('--x',(8+n*(mobile?26:14))+'vw');p.style.setProperty('--d',(n*.15)+'s');p.style.setProperty('--drift',(n%2?20:-20)+'px');p.style.setProperty('--balloon',colors[n%colors.length]);layer.append(p);}
-   for(let n=0;n<3;n++){const p=document.createElement('div');p.className='bu-2027-firework';p.style.setProperty('--x',[17,78,51][n]+'vw');p.style.setProperty('--y',[27,33,17][n]+'vh');p.style.setProperty('--d',(n*.35)+'s');for(let j=0;j<10;j++){const q=document.createElement('i');q.style.setProperty('--angle',(j*36)+'deg');q.style.background=colors[(j+n)%colors.length];p.append(q);}layer.append(p);}
-  }
-  document.body.append(layer);setTimeout(()=>layer.remove(),reduced?1300:4200);
- }
- function scheduleParty(){clearTimeout(partyTimer);const wait=midnight-Date.now();if(wait<=0){celebrate();return;}partyTimer=setTimeout(scheduleParty,Math.min(wait,2147483647));}
- function boot(){addHeaderBalloons();addHeroSparkles();addRibbon();decorate();entrance();scheduleParty();document.addEventListener('visibilitychange',()=>{entrance();scheduleParty();});document.addEventListener('click',celebrate,{passive:true});document.querySelectorAll('h2').forEach(h=>{if(h.closest('#new-year-2027')||!h.matches('#states h2,#places h2,#stories h2,#explore h2'))return;const w=document.createElement('span');w.className='bu-2027-title';w.textContent='2027 ✦';w.setAttribute('aria-hidden','true');h.append(w);});
-  // Date rollover while an open page remains active. One timer, no per-card intervals.
-  const remove=()=>{if(Date.now()>=end){document.querySelectorAll('.bu-2027-ribbon,.bu-2027-mini,.bu-2027-decor,.bu-2027-title,.bu-2027-friends,.bu-2027-hero,.bu-2027-party,.bu-2027-header-sky,.bu-2027-entrance,.bu-2027-hero-sky').forEach(e=>e.remove());document.querySelectorAll('.bu-2027-region,.bu-2027-feature,.bu-2027-relative,.bu-2027-inview,.bu-2027-hero-frame,.bu-2027-header,.bu-2027-header-relative').forEach(e=>e.classList.remove('bu-2027-region','bu-2027-feature','bu-2027-relative','bu-2027-inview','bu-2027-hero-frame','bu-2027-header','bu-2027-header-relative'));document.querySelectorAll('.bu-2027-main-art').forEach(w=>{const art=w.querySelector('.ny-art');if(art)w.replaceWith(art);else w.remove();});visible?.disconnect();clearInterval(timer);}
-   else if(Date.now()>=midnight){const k=document.querySelector('.bu-2027-kicker');if(k)k.textContent='Happy New Year';const h=document.querySelector('.bu-2027-hero-status');if(h)h.textContent='Happy New Year · Celebrate with us';}};
-  const timer=setInterval(remove,60000);document.addEventListener('visibilitychange',remove);
+  header=document.querySelector('.bu-site-header')||document.querySelector('body > header');
+  if(header){if(getComputedStyle(header).position==='static')header.classList.add('bu-sankranti-header-relative');headerMark=document.createElement('div');headerMark.className='bu-sankranti-header-mark';headerMark.setAttribute('aria-hidden','true');header.append(headerMark);}
+  banner.classList.add('bu-sankranti-visible');
+  if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('bu-sankranti-visible',e.isIntersecting)),{rootMargin:'20px'});observer.observe(banner);}
+  document.addEventListener('visibilitychange',visibility);visibility();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
